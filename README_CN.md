@@ -1,0 +1,143 @@
+# 极简钩子标题图双擎制版室 · X Minimal Visual
+
+> **双阶混合制版通用 Agent Skill（`v7.0` 旗舰大师版）** — 专为 X（Twitter）长文封面（`5:2` `1500×600`）与推文头图（`16:9` `1600×900`）打造，将**「文图强呼应」博物馆级无字极简艺术**与 **100.000% 绝对零变形的 `4×` Retina 真字库排印**合二为一。
+
+<p align="left">
+  <a href="./README.md">English</a> · <strong>简体中文</strong>
+</p>
+
+[![Version: 7.0.0](https://img.shields.io/badge/Version-v7.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-C9372C.svg)](./LICENSE)
+[![Styles & Palettes: 15 × 18](https://img.shields.io/badge/Matrix-15%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2018%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#15-大东西方极简艺术流派)
+[![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
+
+纯 AI 生图写中文字体必变形、笔画必粘连粗笨；纯代码画几何图形又过于单薄简陋。**X Minimal Visual（`v7.0`）** 复刻《纽约客》《Monocle》《Kinfolk》与宋画「计白当黑」的真实杂志双工序制版流：
+
+1. **Stage 1 · 极简艺术插画师**：绘制全幅无缝肌理底纸 + **100% 纯无字极简主视觉**，并在数量、比例、物理状态与唯一焦点色上直接呼应标题矛盾——**简约而绝不简单**；
+2. **Stage 2 · `4×` Retina 真字库排印师**：直接调用本地矢量字库（`Noto Serif SC` + `Bodoni` 或 `Source Han Sans` + `Inter`）做 `6000×2400` 4 倍超采样叠印，内置 `getbbox` 像素级基线对齐、中英原生字偶距（Kerning）与 4% 纸纤维油墨微咬合——**字体 0.000% 变形，电脑端与手机端 `358×143px` 窄屏 `0.00%` 安全区零遮挡**。
+
+```bash
+# 一行命令安装（支持 Antigravity / OpenAI Codex / Claude Code / Cursor）
+npx skills add rch618/x-minimal-visual
+```
+
+![Master Exhibition Lookbook](./assets/master_lookbook_v7.jpg)
+
+---
+
+## 精选流派实测画廊（文图强呼应 · 原寸直出）
+
+| 01 · 宋韵宣纸飞白水墨（`oriental-zen-ink`） | 02 · 侘寂黑陶 24K 金缮（`kintsugi-ceramic`） |
+| --- | --- |
+| ![宋韵水墨](./assets/showcase_examples/01_oriental_zen_ink.jpg) | ![侘寂金缮](./assets/showcase_examples/02_kintsugi_ceramic.jpg) |
+
+| 03 · 马格利特超现实诗意极简（`surreal-poetic`） | 04 · Kinfolk 植物标本晨窗影（`botanical-herbarium`） |
+| --- | --- |
+| ![马格利特超现实](./assets/showcase_examples/03_surreal_poetic.jpg) | ![植物标本](./assets/showcase_examples/04_botanical_herbarium.jpg) |
+
+| 05 · 普鲁士蓝晒星盘 · 左画右文反向构图（`cinematic-right`） | 06 · 宋韵汝窑天青水晶焦散（`refractive-caustics`） |
+| --- | --- |
+| ![普鲁士蓝晒](./assets/showcase_examples/05_cyanotype_cinematic_right.jpg) | ![水晶焦散](./assets/showcase_examples/06_refractive_caustics.jpg) |
+
+| 07 · 瑞士 80/20 磨砂减法（`swiss-grid`） | 08 · 巴黎高定丝绒价值天平（`parisian-luxury`） |
+| --- | --- |
+| ![瑞士减法](./assets/showcase_examples/07_swiss_grid_reduction.jpg) | ![价值天平](./assets/showcase_examples/08_parisian_luxury_scale.jpg) |
+
+| 09 · 百页消散与未闭口 `0` 环（`architectural-light`） | 10 · 纯英文原生字偶距 `10x` 支点杠杆（`tech-futurist`） |
+| --- | --- |
+| ![未闭环 0 环](./assets/showcase_examples/09_architectural_light_zero.jpg) | ![英文杠杆](./assets/showcase_examples/10_english_futurist_leverage.jpg) |
+
+| 11 · 雾紫盲压 9 空 1 留排除盘（`lavender-slate`） | 12 · Dieter Rams 博朗减法旋钮（`industrial-precision`） |
+| --- | --- |
+| ![雾紫排除盘](./assets/showcase_examples/11_lavender_elimination_grid.jpg) | ![博朗旋钮](./assets/showcase_examples/12_braun_industrial_dial.jpg) |
+
+---
+
+## 电脑端 `760px` + 手机端 `358×143px` 1:1 真实窄屏安全区验收
+
+内置梯度硬边检测器，严防四周出血裁切与左下角 **`X 文章` 胶囊徽标区（`x: 0%–28%, y: 68%–100%`）** 遮挡：
+
+| `classic-left` 经典构图验收板（`0.00%` 零侵入） | `cinematic-right` 电影感反向构图验收板（`0.00%` 零侵入） |
+| --- | --- |
+| ![经典构图验收](./assets/showcase_examples/qa_classic_left_safezone.jpg) | ![反向构图验收](./assets/showcase_examples/qa_cinematic_right_safezone.jpg) |
+
+---
+
+## 核心特性（`v7.0` 旗舰封板）
+
+- **15 大东西方博物馆级极简艺术流派**：彻底跳出单一几何方块——涵盖**宋韵宣纸飞白水墨**、**侘寂黑陶 24K 金缮**、**汝窑天青水晶焦散**、**马格利特超现实诗意极简**、**Kinfolk 压花植物标本**、**19 世纪普鲁士蓝晒星盘**、**三宅一生雕塑丝绸**、**包豪斯手工撕边拼贴**、**原研哉手工纸浮雕**、**纽约客丝网叠印**、**安藤忠雄建筑狭缝天光**、**瑞士磨砂透叠**、**博朗拉丝金属旋钮**、**巴黎高定丝绒天平**与 **Linear 暗夜光学玻璃**。
+- **18 套大师高定色盘 + 无限自定义 Hex**：严守 `70 : 20 : 6 : 4` 黄金色彩配比，支持 `--custom-palette "#底色,#字色,#辅色,#焦点色"`。
+- **强制「文图强呼应」隐喻引擎**：自动将标题里的具体比值（`80%`、`100 → 0`、`10 删 9`、`10x`）、核心转折与 `--highlight` 焦点色映射为右侧图形的物理结构。
+- **放大版光学自适应真字库排印（中 / 英 / 双语全兼容）**：
+  - `5:2` 画幅下主标题 `71–79px`、副标 `26px`，根据每行真实渲染宽度与高度自动收敛防越界；
+  - `getbbox` 像素级对齐副标竖线 `|`，纯英文原生 OpenType GPOS 字偶距 + 中西混排 `0.19em` 盘古之白；
+  - 内置去油腻文案门禁（自动拦截 `哥删了吧`、`市面四位数`、`！！！` 等低质营销词）。
+- **3 种杂志构图 × `.md` 长文直读 × 多流派并行比稿 × 全览展板**：
+  - 支持 `--layout classic-left | editorial-split | cinematic-right`；
+  - 支持 `--md-file` 直接解析 Markdown 长文草稿（自动剥离 BOM/YAML/MD 语法，完美衔接推特长文发布流）；
+  - 支持 `--variants 2/3` 多线程并行生成不同流派供比稿，以及 `--contact-sheet` 一键合成 `3×6` 博物馆级全览展板。
+
+---
+
+## 快速安装
+
+### 方式一：通过 `skills` CLI 一键安装（推荐）
+
+```bash
+npx skills add rch618/x-minimal-visual
+```
+
+### 方式二：手动克隆到对应 Agent 技能目录
+
+```bash
+# Antigravity:   ~/.gemini/config/skills/x-minimal-visual
+# OpenAI Codex:  ~/.codex/skills/x-minimal-visual
+# Claude Code:   ~/.claude/skills/x-minimal-visual
+# 通用目录:       ~/.agents/skills/x-minimal-visual
+
+git clone https://github.com/rch618/x-minimal-visual.git ~/.agents/skills/x-minimal-visual
+pip install pillow numpy
+```
+
+---
+
+## 使用指南
+
+### 1. 在对话中直接唤起（最省心）
+
+> “用 `x-minimal-visual` 给这篇 `.md` 长文生成一张 `5:2` 推特封面，走侘寂金缮风或宋韵水墨风”  
+> “帮我用 `x-minimal-visual` 并行出 3 套不同极简流派的标题图比稿（`--variants 3`）”
+
+### 2. 命令行调用（`scripts/generate.py`）
+
+```bash
+# 1. 环境、Codex CLI 与本地字库自检
+python scripts/generate.py --self-check
+
+# 2. 指定流派与色盘生成 5:2 标题图 + 双端安全区验收板
+python scripts/generate.py \
+  --style surreal-poetic --palette magritte-sky \
+  --eyebrow "01 / PARADOX" \
+  --hook-title "看起来最轻的捷径，\n代价往往最重" --highlight "最重" \
+  --sub-hook "所有命运馈赠的安逸，都在暗中标好了重量" \
+  --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_paradox
+
+# 3. 直接读取 .md 长文草稿 + 电影感左图右字反向构图 + 可选安全角微署名
+python scripts/generate.py \
+  --md-file ./my_article.md --style cyanotype-blueprint --layout cinematic-right \
+  --byline "@yourhandle" --ratio both --safe-zone-check --out-dir ./output --name article_cover
+
+# 4. 一键合成 3 列 Retina 博物馆级全览大师展板
+python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook
+```
+
+---
+
+## 开源许可与商业授权声明（License）
+
+本项目采用 **[CC BY-NC-SA 4.0（知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议）](./LICENSE)** 开源发布，中英双语摘要见 **[NOTICE](./NOTICE)**：
+
+1. **个人非商业免费使用**：个人学习、研究与个人自媒体非商业创作可免费自由使用。
+2. **修改与再分发必须署名并同协议开源（Attribution + ShareAlike）**：任何修改、二次开发、汉化/翻译或再分发，**必须**保留原作者 **[rch618](https://github.com/rch618)** 署名及原始仓库链接（`https://github.com/rch618/x-minimal-visual`），并以相同的 **CC BY-NC-SA 4.0** 协议公开开源，严禁抹除署名或闭源打包售卖。
+3. **商业用途需单独授权**：企业/机构商业交付、付费软件/SaaS/插件集成、付费课程/社群打包等商业行为均需通过 GitHub Issues 联系作者 `rch618` 获取书面商业授权。
+4. **字库合规说明**：本仓库不打包分发任何第三方商业字体文件，排版脚本仅在用户本机调用系统内置字体或开源 SIL OFL 字体。

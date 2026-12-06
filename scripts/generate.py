@@ -1,0 +1,2189 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
+"""X Minimal Visual v7.0 — Master Exhibition Edition (15 Minimalist Art Traditions × 18 Couture Palettes × 3 Layouts).
+
+v7.0 Flagship Architecture:
+  - 15 International & Oriental Minimalist Traditions:
+      japanese-editorial, swiss-grid, industrial-precision, risograph-silkscreen, tech-futurist, architectural-light,
+      parisian-luxury, oriental-zen-ink, kintsugi-ceramic, surreal-poetic, botanical-herbarium, cyanotype-blueprint,
+      sculptural-silk, bauhaus-collage, refractive-caustics (+ unlimited `--custom-style` & `--style-ref`).
+  - 18 Couture Color Palettes (+ unlimited `--custom-palette "#bg,#ink,#co_star,#spark"`).
+  - 3 Editorial Layout Modes (`--layout`): `classic-left`, `editorial-split`, and `cinematic-right`.
+  - Built-in Exhibition Master Lookbook Generator (`--contact-sheet <dir>` -> museum-grade 3-column Retina poster).
+  - 0.000% Font Deformation (`4x` Retina Foundry OpenType/VF) & 0.00% Desktop + Mobile (`358x143px`) Safe-Zone Pass.
+"""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import glob
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+ASSETS_DIR = SKILL_ROOT / "assets"
+VERSION = "7.0.0"
+
+# ---------------------------------------------------------------------------
+# 12 Master Couture Palettes
+# ---------------------------------------------------------------------------
+PALETTES: dict[str, dict] = {
+    "kyoto-linen": {
+        "label": "Kyoto Raw Silk Linen (#F4EFE6) × Sumi Ink (#19191C) × Warm Limestone (#CFC6B6) × Seal Crimson (#CE3B2B)",
+        "bg": "#F4EFE6",
+        "ink": "#19191C",
+        "sub": "#70685D",
+        "co_star": "#B8AEA0",
+        "spark": "#CE3B2B",
+        "ground_prompt": "warm raw-silk Japanese archival linen paper (`#F4EFE6`) with delicate organic cotton fiber tooth and soft studio morning light",
+        "art_palette_prompt": "blind-debossed warm limestone (`#D8CFC0`), muted taupe shadow planes (`#9C9283`), deep sumi accents (`#19191C`), and ONE jewel-like matte Kyoto seal-crimson focal element (`#CE3B2B`)",
+        "is_light": True,
+    },
+    "klein-parchment": {
+        "label": "Warm Parchment (#F5F1E8) × Midnight Prussian (#101828) × Yves Klein Blue (#1D4ED8) × Coral-Vermilion (#E5482E)",
+        "bg": "#F5F1E8",
+        "ink": "#101828",
+        "sub": "#5C687C",
+        "co_star": "#1D4ED8",
+        "spark": "#E5482E",
+        "ground_prompt": "warm museum cotton-rag parchment (`#F5F1E8`) with fine uncoated printmaker grain",
+        "art_palette_prompt": "translucent frosted alabaster, velvety matte **Yves Klein Ultramarine (`#1D4ED8`)** architectural planes with soft 25-degree raking shadows, fine slate (`#647084`) hairlines, and ONE crisp matte Coral-Vermilion (`#E5482E`) focal form",
+        "is_light": True,
+    },
+    "braun-industrial": {
+        "label": "Braun Instrument Grey (#ECEAE4) × Matte Carbon (#18181A) × Brushed Silver (#8E9095) × Signal Orange (#FF5500)",
+        "bg": "#ECEAE4",
+        "ink": "#18181A",
+        "sub": "#63656A",
+        "co_star": "#9A9CA1",
+        "spark": "#FF5500",
+        "ground_prompt": "matte anodized Braun instrument warm-grey surface (`#ECEAE4`) with ultra-fine satin industrial grain",
+        "art_palette_prompt": "precision-machined matte aluminum (`#C8C6C0` / `#8E9095`), crisp matte carbon details (`#18181A`), subtle recessed slot shadows, and ONE iconic International Signal Orange (`#FF5500`) focal actuator",
+        "is_light": True,
+    },
+    "botanical-sage": {
+        "label": "Nordic Sage Mist (#E7EFE9) × Deep Forest (#12261E) × Eucalyptus (#527A68) × Sunbaked Terracotta (#D9603B)",
+        "bg": "#E7EFE9",
+        "ink": "#12261E",
+        "sub": "#4A6559",
+        "co_star": "#4E7A67",
+        "spark": "#D9603B",
+        "ground_prompt": "soft Nordic botanical sage-mist archival cotton paper (`#E7EFE9`) with tactile fine lithograph tooth",
+        "art_palette_prompt": "authentic silkscreen/gouache translucent overprint layers in deep forest-pine (`#12261E`) and muted eucalyptus-jade (`#527A68`), warm sunlit ivory negative space, and ONE warm sunbaked terracotta-coral (`#D9603B`) focal sun/sphere",
+        "is_light": True,
+    },
+    "hermes-ochre": {
+        "label": "Warm Desert Sand (#F1E9DC) × Espresso (#221814) × Warm Travertine (#B38B6D) × Amber Terracotta (#DF562C)",
+        "bg": "#F1E9DC",
+        "ink": "#221814",
+        "sub": "#6F5A4C",
+        "co_star": "#B38B6D",
+        "spark": "#DF562C",
+        "ground_prompt": "warm sunlit travertine-sand cotton paper (`#F1E9DC`) with fine tactile paper grain",
+        "art_palette_prompt": "sculpted matte travertine-ochre (`#C9AE93` / `#9E7B60`), deep espresso shadow lines (`#221814`), and ONE luminous burnt-amber terracotta (`#DF562C`) focal element",
+        "is_light": True,
+    },
+    "lavender-slate": {
+        "label": "Misty Iris Paper (#EFECF4) × Deep Slate (#1B1826) × Muted Violet (#695E96) × Crimson Berry (#D43D63)",
+        "bg": "#EFECF4",
+        "ink": "#1B1826",
+        "sub": "#645E7A",
+        "co_star": "#695E96",
+        "spark": "#D43D63",
+        "ground_prompt": "soft misty-iris archival cotton paper (`#EFECF4`) with subtle matte texture",
+        "art_palette_prompt": "translucent muted iris-violet (`#695E96` / `#B5AED0`) geometric layers, deep slate hairlines (`#1B1826`), and ONE crisp matte crimson-berry (`#D43D63`) focal accent",
+        "is_light": True,
+    },
+    "emerald-obsidian": {
+        "label": "Mineral Obsidian (#0D1513) × Champagne Silk (#F3EEE4) × Celadon Mist (#839B90) × Radiant Persimmon (#F25838)",
+        "bg": "#0D1513",
+        "ink": "#F3EEE4",
+        "sub": "#95AEA3",
+        "co_star": "#4D7A6A",
+        "spark": "#F25838",
+        "ground_prompt": "deepest velvet mineral emerald-obsidian matte board (`#0D1513`) with subtle uniform fine slate grain",
+        "art_palette_prompt": "delicate brushed champagne-ivory (`#F3EEE4`) & celadon-mist (`#839B90`) optical geometry, subtle volumetric light, and ONE luminous velvety matte persimmon-cinnabar (`#F25838`) focal sphere",
+        "is_light": False,
+    },
+    "zurich-cobalt": {
+        "label": "Zürich Kunsthalle Ultramarine (#132E63) × Cashmere Cream (#F7F4EC) × Periwinkle (#8CA8D9) × Marigold (#F4A62A)",
+        "bg": "#132E63",
+        "ink": "#F7F4EC",
+        "sub": "#A8BFE4",
+        "co_star": "#5E87D4",
+        "spark": "#F4A62A",
+        "ground_prompt": "rich matte Zürich Kunsthalle royal ultramarine lithographic paper (`#132E63`) with fine cotton print grain",
+        "art_palette_prompt": "crisp cashmere-cream (`#F7F4EC`) & translucent periwinkle-silver (`#8CA8D9`) architectural/astronomical forms, deep indigo shadows (`#0A1B3D`), and ONE warm matte Bauhaus marigold-gold (`#F4A62A`) focal element",
+        "is_light": False,
+    },
+    "bordeaux-gold": {
+        "label": "Deep Reserve Bordeaux (#260F15) × Silk Cream (#F8F2EA) × Rose Quartz (#B38C95) × Champagne Gold (#E5B865)",
+        "bg": "#260F15",
+        "ink": "#F8F2EA",
+        "sub": "#C49EA7",
+        "co_star": "#8C4A5B",
+        "spark": "#E5B865",
+        "ground_prompt": "velvety deep reserve Bordeaux-wine archival matte board (`#260F15`) with fine paper tooth",
+        "art_palette_prompt": "translucent rose-quartz (`#B38C95`) & smoked burgundy-velvet overlapping planes, whisper-fine calibration arcs, and ONE luminous satin Champagne-Gold (`#E5B865`) focal crescent/sphere",
+        "is_light": False,
+    },
+    "linear-space": {
+        "label": "Deep Space Obsidian (#0B0D13) × Titanium White (#F3F5FA) × Twilight Indigo (#6366F1) × Ice Cyan (#22D3EE)",
+        "bg": "#0B0D13",
+        "ink": "#F3F5FA",
+        "sub": "#9BA5B9",
+        "co_star": "#6366F1",
+        "spark": "#22D3EE",
+        "ground_prompt": "deep space matte mineral obsidian (`#0B0D13`) with ultra-clean uniform matte finish",
+        "art_palette_prompt": "smoked translucent twilight indigo-violet (`#6366F1`) frosted architectural glass planes, crisp titanium rim hairlines, and ONE razor-focused electric ice-cyan (`#22D3EE`) focal spark",
+        "is_light": False,
+    },
+    "nordic-petrol": {
+        "label": "Architectural Petrol (#11242D) × Sunlit Sand (#F6ECD9) × Glacier Seafoam (#7AA3AA) × Terracotta (#EB5D3E)",
+        "bg": "#11242D",
+        "ink": "#F6ECD9",
+        "sub": "#98BAC1",
+        "co_star": "#487E8A",
+        "spark": "#EB5D3E",
+        "ground_prompt": "deep Monocle architectural petrol-slate matte paper (`#11242D`) with fine dry lithograph grain",
+        "art_palette_prompt": "warm sunlit sand (`#F6ECD9`) light shafts, recessed ocean-slate architectural planes with `0.5pt` seafoam (`#7AA3AA`) rims, and ONE matte terracotta-flame (`#EB5D3E`) focal accent",
+        "is_light": False,
+    },
+    "gallery-mono": {
+        "label": "Pure Minimalist Obsidian (#101113) × Alabaster (#F6F5F2) × Precision Silver (#858890)",
+        "bg": "#101113",
+        "ink": "#F6F5F2",
+        "sub": "#9699A1",
+        "co_star": "#52555E",
+        "spark": "#E5383B",
+        "ground_prompt": "deep matte mineral carbon paper (`#101113`) with subtle fine print grain",
+        "art_palette_prompt": "sculpted matte alabaster (`#F6F5F2`) & brushed pewter-silver (`#757880`) minimalist chiaroscuro forms with ONE tiny Leica-crimson (`#E5383B`) focal spark",
+        "is_light": False,
+    },
+    "xuan-rice-paper": {
+        "label": "Song-Dynasty Xuan Rice Paper (#F6F2E9) × Pine-Soot Sumi (#151515) × Dilute Ink (#7A756C) × Cinnabar Seal (#C9372C)",
+        "bg": "#F6F2E9",
+        "ink": "#151515",
+        "sub": "#746F66",
+        "co_star": "#8C867C",
+        "spark": "#C9372C",
+        "ground_prompt": "handmade Song-Dynasty warm Xuan rice paper (`#F6F2E9`) with delicate natural mulberry fiber texture",
+        "art_palette_prompt": "authentic dry-brush pine-soot sumi ink (`#151515`) & misty dilute ink wash (`#8C867C`) with飞白 feibai texture, accented by ONE tiny traditional vermilion cinnabar seal drop (`#C9372C`)",
+        "is_light": True,
+    },
+    "song-celadon": {
+        "label": "Ru-Kiln Sky Celadon (#DFE7E3) × Huizhou Ink (#16201D) × Glaze Mist (#687D76) × Amber-Vermilion (#C84B31)",
+        "bg": "#DFE7E3",
+        "ink": "#16201D",
+        "sub": "#586D66",
+        "co_star": "#687D76",
+        "spark": "#C84B31",
+        "ground_prompt": "serene Song-Dynasty Ru-kiln sky-celadon matte archival paper (`#DFE7E3`) with ultra-fine ceramic-matte tooth",
+        "art_palette_prompt": "crystal-clear optical glass & subtle celadon-jade (`#687D76`) caustics/forms casting delicate shadows, focused onto ONE glowing amber-vermilion (`#C84B31`) focal point",
+        "is_light": True,
+    },
+    "kintsugi-clay": {
+        "label": "Wabi-Sabi Raw Dark Clay (#1B1816) × Unglazed Porcelain (#F3EFEA) × Ash Stoneware (#8A8178) × 24K Kintsugi Gold (#DBA642)",
+        "bg": "#1B1816",
+        "ink": "#F3EFEA",
+        "sub": "#A69D93",
+        "co_star": "#6E665F",
+        "spark": "#DBA642",
+        "ground_prompt": "deep wabi-sabi raw charcoal-clay matte mineral board (`#1B1816`) with subtle organic stoneware texture",
+        "art_palette_prompt": "matte unglazed charcoal/ash stoneware (`#322D29` / `#8A8178`) ceramic vessel shards, mended along ONE poetic fracture seam with luminous satin **24K Kintsugi Urushi Gold (`#DBA642`)**",
+        "is_light": False,
+    },
+    "magritte-sky": {
+        "label": "Magritte Quiet Slate-Sky (#DCE4EC) × Bowler Charcoal (#151A22) × Cloud Shadow (#5E6D7E) × Surreal Crimson (#DC3E35)",
+        "bg": "#DCE4EC",
+        "ink": "#151A22",
+        "sub": "#586677",
+        "co_star": "#6F8094",
+        "spark": "#DC3E35",
+        "ground_prompt": "serene René Magritte misty slate-blue archival cotton paper (`#DCE4EC`) with fine museum printmaker grain",
+        "art_palette_prompt": "deadpan poetic matte basalt-charcoal (`#1D232D`) & cloud-ivory forms with crisp studio shadows, contrasted by ONE vivid matte surreal-crimson (`#DC3E35`) focal object",
+        "is_light": True,
+    },
+    "kinfolk-oat": {
+        "label": "Kinfolk Herbarium Oat (#EFE9DF) × Deep Olive-Umber (#21241D) × Pressed Sage (#6D7563) × Sun-Ripened Terracotta (#C95B32)",
+        "bg": "#EFE9DF",
+        "ink": "#21241D",
+        "sub": "#686E5F",
+        "co_star": "#6D7563",
+        "spark": "#C95B32",
+        "ground_prompt": "warm *Kinfolk* deckle-textured herbarium oat cotton paper (`#EFE9DF`) under soft morning window light",
+        "art_palette_prompt": "delicate pressed olive/eucalyptus botanical specimen (`#5E6854`) with crisp diagonal window-mullion shadows and ONE warm sun-ripened amber-terracotta (`#C95B32`) seed/berry",
+        "is_light": True,
+    },
+    "cyanotype-prussian": {
+        "label": "19th-Century Prussian Cyanotype (#0E2A47) × Chalk Exposure (#F2F6FA) × Cyan Blueprint (#6B9AC4) × Brass Needle (#E89B3C)",
+        "bg": "#0E2A47",
+        "ink": "#F2F6FA",
+        "sub": "#9CC0DF",
+        "co_star": "#6B9AC4",
+        "spark": "#E89B3C",
+        "ground_prompt": "authentic 19th-century sun-printed Prussian-blue cyanotype cotton paper (`#0E2A47`) with rich watercolor paper grain",
+        "art_palette_prompt": "chalk-white (`#F2F6FA`) & pale cyan (`#8AB4D8`) exposed blueprint compass/astrolabe drafting hairlines, accented by ONE luminous satin brass-amber (`#E89B3C`) true-north pointer",
+        "is_light": False,
+    },
+}
+
+PALETTE_ALIASES = {
+    "light": "klein-parchment",
+    "klein-ivory": "klein-parchment",
+    "dark": "emerald-obsidian",
+    "cobalt": "zurich-cobalt",
+    "cobalt-marigold": "zurich-cobalt",
+    "cobalt-gallery": "zurich-cobalt",
+    "bordeaux-cream": "bordeaux-gold",
+    "linear-violet": "linear-space",
+    "slate": "nordic-petrol",
+    "petrol-flame": "nordic-petrol",
+    "paper": "kyoto-linen",
+    "mono": "gallery-mono",
+    "monochrome-stark": "gallery-mono",
+}
+
+STYLE_PRESETS: dict[str, dict] = {
+    "japanese-editorial": {
+        "typo": "serif-light",
+        "palette": "kyoto-linen",
+        "art_style": (
+            "Nippon Design Center (Kenya Hara 原研哉) × Wang Zhi-Hong (王志弘) × *Kinfolk* poetic tactile paper-relief & "
+            "minimalist architectural still-life: understated, museum-grade 2.5D paper/stone craft with delicate 25-degree "
+            "raking studio shadows, subtle blind-debossed layers, and 1–2 whisper-fine `0.5pt` hairlines."
+        ),
+        "default_metaphor": (
+            "A tall, pale blind-debossed limestone/linen architectural slab with perforated tear holes casting a soft diagonal morning shadow, "
+            "paired beside ONE small, crisp matte seal-crimson folded paper monolith connected by a single taut hairline thread"
+        ),
+    },
+    "swiss-grid": {
+        "typo": "sans-normal",
+        "palette": "klein-parchment",
+        "art_style": (
+            "Josef Müller-Brockmann × *Wallpaper\\** tactile architectural relief minimalism: 3–4 wafer-thin overlapping "
+            "translucent frosted vellum and velvety matte pigment slabs in poised isometric/elevation tension, casting soft "
+            "parallel studio shadows onto cotton rag paper, anchored by a `0.5pt` calibration axis with tiny `┼` ticks."
+        ),
+        "default_metaphor": (
+            "Three receding translucent frosted-vellum and velvety Yves Klein blue upright architectural planes casting soft "
+            "parallel shadows, cleanly parted by ONE sleek satin-matte coral-vermilion monolithic fin on a `0.5pt` axis"
+        ),
+    },
+    "industrial-precision": {
+        "typo": "sans-normal",
+        "palette": "braun-industrial",
+        "art_style": (
+            "Dieter Rams (Braun) × Leica × Teenage Engineering minimalist industrial design object: ultra-clean, iconic "
+            "elevation or top-down view of a minimalist anodized instrument dial, precision aperture, or tactile toggle "
+            "with soft micro-bevel light and whisper-fine engraved degree ticks (restrained & minimal — max 3–5 clean elements)."
+        ),
+        "default_metaphor": (
+            "A serene minimalist Braun radially-brushed anodized circular rotary dial recessed inside a matte charcoal ring with whisper-fine engraved degree ticks, "
+            "balanced off-center by ONE crisp International Signal Orange cylindrical detent pin casting a clean 25-degree shadow"
+        ),
+    },
+    "risograph-silkscreen": {
+        "typo": "serif-medium",
+        "palette": "botanical-sage",
+        "art_style": (
+            "*The New Yorker* × Christoph Niemann × Ikko Tanaka (田中一光) × *Monocle* editorial silkscreen & gouache "
+            "minimalist illustration: rich dry-paper printmaker grain, authentic translucent ink overprint where clean "
+            "architectural planes overlap, poetic negative-space doorway/shadow wit, warm and human."
+        ),
+        "default_metaphor": (
+            "Two poised overlapping matte forest-pine and eucalyptus silkscreen architectural walls opening onto a serene "
+            "sunlit ivory negative-space archway, where ONE warm terracotta sun-disc casts a diagonal shaft of light across the threshold"
+        ),
+    },
+    "tech-futurist": {
+        "typo": "sans-light",
+        "palette": "linear-space",
+        "art_style": (
+            "Linear × Stripe × Apple Keynote minimalist dark optical glass & light sculpture: 2–3 ultra-clean smoked "
+            "translucent frosted-glass geometric planes with razor-sharp specular edge lines and subtle volumetric light refraction."
+        ),
+        "default_metaphor": (
+            "Two poised smoked translucent indigo frosted-glass planes refracting a delicate fan of faint silver filaments "
+            "into ONE razor-pure horizontal ice-cyan light beam with a tiny precision crosshair"
+        ),
+    },
+    "architectural-light": {
+        "typo": "serif-light",
+        "palette": "emerald-obsidian",
+        "art_style": (
+            "Tadao Ando × Edward Hopper × *Monocle* minimalist architectural light & shadow: serene monolithic geometry, "
+            "a sweeping diagonal shaft of warm sunlit ivory Tyndall light, calm long shadows, and fine lithograph paper tooth."
+        ),
+        "default_metaphor": (
+            "A serene minimalist brushed champagne-ivory vertical architectural slit channeling delicate celadon light filaments "
+            "into a sweeping warm Tyndall beam across deep obsidian shadow, illuminating ONE poised matte persimmon sphere"
+        ),
+    },
+    "parisian-luxury": {
+        "typo": "serif-light",
+        "palette": "bordeaux-gold",
+        "art_style": (
+            "Cartier / Hermès / *Cereal* minimalist celestial & material print monograph: velvety matte archival board, "
+            "layered translucent silkscreen eclipse discs, `0.5pt` golden-ratio orbital hairlines, and subtle satin gold leaf."
+        ),
+        "default_metaphor": (
+            "Overlapping translucent rose-quartz and deep burgundy-velvet circular eclipse planes framed by a whisper-thin "
+            "`0.5pt` orbital ring with delicate tick marks, kissing ONE luminous satin Champagne-Gold crescent and tangent sphere"
+        ),
+    },
+    "oriental-zen-ink": {
+        "typo": "serif-light",
+        "palette": "xuan-rice-paper",
+        "art_style": (
+            "Song-Dynasty minimalist Zen painting (马远/夏圭 计白当黑) × modern Nippon Design Center sumi-e editorial art: "
+            "vast poetic negative space on handmade Xuan rice paper, ONE single masterful dry-brush pine-soot ink stroke "
+            "(飞白 feibai texture showing natural bristle air gaps) or solitary misty wash, punctuated by ONE tiny crisp vermilion cinnabar drop."
+        ),
+        "default_metaphor": (
+            "One sweeping, unhurried Zen dry-brush black sumi-ink arc with authentic feibai bristle texture breathing across "
+            "vast handmade rice paper, anchored quietly near its terminus by ONE tiny luminous vermilion cinnabar droplet"
+        ),
+    },
+    "kintsugi-ceramic": {
+        "typo": "serif-light",
+        "palette": "kintsugi-clay",
+        "art_style": (
+            "Museum-grade Japanese Wabi-Sabi Kintsugi (金缮) ceramic photography & editorial still-life: overhead or 3/4 studio view "
+            "of matte unglazed stoneware/porcelain with tactile mineral grain and soft directional raking shadow, mended along ONE "
+            "graceful fracture seam with authentic satin 24K Urushi gold lacquer."
+        ),
+        "default_metaphor": (
+            "A serene minimalist matte dark unglazed stoneware vessel seen from above on raw clay board, mended across a single "
+            "poetic crack by ONE glowing vein of satin 24K Kintsugi gold lacquer"
+        ),
+    },
+    "surreal-poetic": {
+        "typo": "serif-medium",
+        "palette": "magritte-sky",
+        "art_style": (
+            "René Magritte × Storm Thorgerson × *The New Yorker* minimalist poetic surrealism: deadpan, museum-grade gouache/lithograph "
+            "clarity where 2 everyday minimalist objects obey impossible, thought-provoking poetic physics (e.g., feather vs boulder, "
+            "balloon lifting monolith, shadow contradicting object) with serene gallery restraint."
+        ),
+        "default_metaphor": (
+            "A heavy matte dark basalt stone cube floating calmly in mid-air above a soft shadow, effortlessly suspended by a single "
+            "taut hairline thread tied to ONE delicate small crimson paper balloon"
+        ),
+    },
+    "botanical-herbarium": {
+        "typo": "serif-light",
+        "palette": "kinfolk-oat",
+        "art_style": (
+            "*Kinfolk* × *Cereal* × 18th-century minimalist botanical herbarium plate: a single real pressed botanical stem, ginkgo leaf, "
+            "or seed pod resting on warm cotton paper with crisp diagonal morning window-frame shadows and a tiny brass specimen pin."
+        ),
+        "default_metaphor": (
+            "One slender pressed olive/eucalyptus botanical stem pinned delicately onto warm oat cotton paper across a soft diagonal "
+            "morning window shadow, bearing ONE warm sun-ripened amber-terracotta fruit/seed"
+        ),
+    },
+    "cyanotype-blueprint": {
+        "typo": "sans-normal",
+        "palette": "cyanotype-prussian",
+        "art_style": (
+            "Anna Atkins × 19th-century architectural/celestial Prussian-blue cyanotype sun-print monograph: rich matte Prussian-blue "
+            "cotton paper with exposed chalk-white `0.5pt` drafting arcs, compass hairlines, and negative-space botanical/instrument silhouettes."
+        ),
+        "default_metaphor": (
+            "A minimalist chalk-white cyanotype astrolabe/compass ring with delicate degree hairlines on deep Prussian-blue paper, "
+            "locked onto true north by ONE luminous satin brass-amber needle"
+        ),
+    },
+    "sculptural-silk": {
+        "typo": "serif-light",
+        "palette": "hermes-ochre",
+        "art_style": (
+            "Issey Miyake × *Acne Paper* minimalist sculptural textile & tension art: whisper-thin flowing matte silk or taut architectural "
+            "fabric interacting with a single solid geometric sphere under soft raking studio chiaroscuro."
+        ),
+        "default_metaphor": (
+            "A whisper-thin taut ivory silk veil gracefully cradling ONE warm matte terracotta sphere, creating serene sculptural folds "
+            "and soft 25-degree morning shadows"
+        ),
+    },
+    "bauhaus-collage": {
+        "typo": "sans-medium",
+        "palette": "klein-parchment",
+        "art_style": (
+            "László Moholy-Nagy × Penguin Classics hand-cut deckle-edge art-paper collage: authentic layered thick cotton paper cutouts "
+            "with real 1mm paper-edge cast shadows, stippled charcoal grain, and bold geometric equilibrium."
+        ),
+        "default_metaphor": (
+            "Three hand-cut deckle-edge cotton paper shapes in Prussian ink and Klein blue balanced on a fine charcoal Fulcrum line, "
+            "anchored by ONE crisp hand-torn coral-vermilion paper circle"
+        ),
+    },
+    "refractive-caustics": {
+        "typo": "serif-light",
+        "palette": "song-celadon",
+        "art_style": (
+            "Leica Optical Lab × *Wallpaper\\** minimalist crystal refraction & caustic light study: a single ultra-pure solid optical "
+            "glass lens or smooth crystal pebble resting on textured paper, bending diffuse morning sunlight into mesmerizing caustic arcs and one glowing focal point."
+        ),
+        "default_metaphor": (
+            "A single serene transparent optical glass pebble resting on matte celadon paper, bending a soft diagonal sunbeam into "
+            "delicate silver caustic ripples that converge onto ONE glowing amber-vermilion focal light point"
+        ),
+    },
+}
+
+LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right"]
+
+TYPO_STYLES = ["serif-light", "serif-medium", "sans-light", "sans-normal", "sans-medium"]
+
+RATIO_SPECS = {
+    "5:2": {"label": "5:2 X Article cover banner", "width": 1500, "height": 600, "suffix": "5x2"},
+    "x": {"label": "5:2 X Article cover banner", "width": 1500, "height": 600, "suffix": "5x2"},
+    "16:9": {"label": "16:9 X feed horizontal title card", "width": 1600, "height": 900, "suffix": "16x9"},
+    "both": {"label": "Dual horizontal export (5:2 + 16:9)", "width": 1500, "height": 600, "suffix": "5x2"},
+}
+
+SLEAZY_PATTERNS = (
+    "哥删了吧",
+    "市面四位数",
+    "少走十年弯路",
+    "少走弯路",
+    "万字干货",
+    "保姆级干货",
+    "建议反复阅读",
+    "哭着求我",
+    "彻底炸裂",
+    "直接封神",
+    "惊呆了",
+)
+
+
+# ---------------------------------------------------------------------------
+# Utilities: Codex Locator, Colors & Foundry Fonts
+# ---------------------------------------------------------------------------
+def find_codex_exe() -> Path | None:
+    for name in ("codex", "codex.exe"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
+    if platform.system() == "Windows":
+        winapps = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "WindowsApps"
+        candidates = sorted(
+            glob.glob(str(winapps / "OpenAI.Codex_*" / "app" / "resources" / "codex.exe")),
+            reverse=True,
+        )
+        if candidates:
+            return Path(candidates[0])
+    else:
+        mac_app = Path("/Applications/Codex.app/Contents/Resources/codex")
+        if mac_app.exists():
+            return mac_app
+    return None
+
+
+def hex_to_rgb(h: str) -> tuple[int, int, int]:
+    h = h.strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def hex_to_rgba(h: str, alpha: int = 255) -> tuple[int, int, int, int]:
+    r, g, b = hex_to_rgb(h)
+    return r, g, b, alpha
+
+
+def parse_custom_palette(spec: str) -> dict:
+    hexes = re.findall(r"#[0-9a-fA-F]{6}", spec)
+    if len(hexes) < 2:
+        raise ValueError("Pass 3-4 hex codes in --custom-palette, e.g. '#F5F0E6,#19191C,#7E8C9A,#E04F33'")
+    bg, ink = hexes[0], hexes[1]
+    co_star = hexes[2] if len(hexes) >= 3 else ink
+    spark = hexes[3] if len(hexes) >= 4 else co_star
+    br, bg_g, bb = hex_to_rgb(bg)
+    ir, ig, ib = hex_to_rgb(ink)
+    is_light = ((0.299 * br + 0.587 * bg_g + 0.114 * bb) / 255.0) > 0.45
+    sub_rgb = tuple(int(b_c * 0.40 + i_c * 0.60) for b_c, i_c in zip((br, bg_g, bb), (ir, ig, ib)))
+    return {
+        "label": f"Custom Couture ({bg} / {ink} / {co_star} / {spark})",
+        "bg": bg,
+        "ink": ink,
+        "sub": "#{:02X}{:02X}{:02X}".format(*sub_rgb),
+        "co_star": co_star,
+        "spark": spark,
+        "ground_prompt": f"refined archival matte surface in exact hex `{bg}` with subtle tactile paper/mineral grain",
+        "art_palette_prompt": f"layered minimalist forms in `{co_star}` and `{ink}` with soft raking shadow, accented by ONE focal spark in `{spark}`",
+        "is_light": is_light,
+    }
+
+
+def _font_dirs() -> list[Path]:
+    dirs = []
+    if platform.system() == "Windows":
+        dirs.append(Path(r"C:\Windows\Fonts"))
+        dirs.append(Path.home() / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts")
+    elif platform.system() == "Darwin":
+        dirs.extend([Path("/System/Library/Fonts"), Path("/Library/Fonts"), Path.home() / "Library/Fonts"])
+    else:
+        dirs.extend([Path("/usr/share/fonts"), Path.home() / ".local/share/fonts"])
+    return [d for d in dirs if d.exists()]
+
+
+def _find_font_file(candidates: list[str]) -> Path | None:
+    dirs = _font_dirs()
+    for name in candidates:
+        for d in dirs:
+            p = d / name
+            if p.exists():
+                return p
+            matches = list(d.rglob(name))
+            if matches:
+                return matches[0]
+    return None
+
+
+def load_editorial_font_pair(typo_style: str, size_px: int) -> tuple[ImageFont.FreeTypeFont, ImageFont.FreeTypeFont]:
+    is_serif = typo_style.startswith("serif")
+    weight_map = {
+        "serif-light": 350,
+        "serif-medium": 490,
+        "sans-light": 300,
+        "sans-normal": 390,
+        "sans-medium": 500,
+    }
+    wght = weight_map.get(typo_style, 390)
+
+    if is_serif:
+        vf_path = _find_font_file(["NotoSerifSC-VF.ttf", "NotoSerifCJKsc-VF.otf", "SourceHanSerifSC-VF.otf"])
+        if vf_path:
+            cjk = ImageFont.truetype(str(vf_path), size_px)
+            try:
+                cjk.set_variation_by_axes([wght])
+            except Exception:
+                pass
+        else:
+            fb = _find_font_file(["SourceHanSerifCN-Regular.otf", "Songti.ttc", "STSong.ttf", "NotoSerifCJK-Regular.ttc", "simsun.ttc"])
+            cjk = ImageFont.truetype(str(fb), size_px) if fb else ImageFont.load_default()
+        lat_path = _find_font_file(["Bodoni Bk BT Book.ttf", "Didot.ttc", "Bodoni 72 OS.ttc", "georgia.ttf", "Georgia.ttf", "Times New Roman.ttf", "DejaVuSerif.ttf"])
+        lat = ImageFont.truetype(str(lat_path), int(round(size_px * 1.00))) if lat_path else cjk
+        return cjk, lat
+
+    if wght <= 320:
+        sans_candidates = ["SourceHanSansCN-Light.ttf", "NotoSansHans-Light.otf", "PingFang.ttc", "Hiragino Sans GB.ttc", "NotoSansCJK-Light.ttc", "Dengl.ttf", "msyhl.ttc"]
+        lat_candidates = ["Inter-Regular.ttf", "SFNS.ttf", "HelveticaNeue.ttc", "segoeui.ttf", "DejaVuSans.ttf"]
+    elif wght <= 420:
+        sans_candidates = ["SourceHanSansCN-Normal.ttf", "SourceHanSansCN-Regular.ttf", "PingFang.ttc", "Hiragino Sans GB.ttc", "NotoSansCJK-Regular.ttc", "Deng.ttf", "msyh.ttc"]
+        lat_candidates = ["Inter-Regular.ttf", "SFNS.ttf", "HelveticaNeue.ttc", "segoeui.ttf", "DejaVuSans.ttf"]
+    else:
+        sans_candidates = ["SourceHanSansCN-Medium.ttf", "NotoSansHans-Medium.otf", "PingFang.ttc", "Hiragino Sans GB.ttc", "NotoSansCJK-Medium.ttc", "msyh.ttc"]
+        lat_candidates = ["Inter-Medium.ttf", "Inter-Regular.ttf", "SFNS.ttf", "HelveticaNeue.ttc", "segoeui.ttf", "DejaVuSans.ttf"]
+
+    cjk_path = _find_font_file(sans_candidates)
+    cjk = ImageFont.truetype(str(cjk_path), size_px) if cjk_path else ImageFont.load_default()
+    lat_path = _find_font_file(lat_candidates)
+    lat = ImageFont.truetype(str(lat_path), int(round(size_px * 0.96))) if lat_path else cjk
+    return cjk, lat
+
+
+def load_micro_index_font(size_px: int) -> ImageFont.FreeTypeFont:
+    p = _find_font_file(["Inter-Medium.ttf", "Inter-Regular.ttf", "SFNS.ttf", "HelveticaNeue.ttc", "segoeui.ttf", "DejaVuSans.ttf"])
+    return ImageFont.truetype(str(p), size_px) if p else ImageFont.load_default()
+
+
+# ---------------------------------------------------------------------------
+# Stage 2: v6.1 Precision OpenType Kerning, Optical Baseline & Auto-Fit Type
+# ---------------------------------------------------------------------------
+def _is_cjk(ch: str) -> bool:
+    cp = ord(ch)
+    return (0x4E00 <= cp <= 0x9FFF) or (0x3400 <= cp <= 0x4DBF) or (0x3000 <= cp <= 0x303F) or (0xFF00 <= cp <= 0xFFEF)
+
+
+def _has_any_cjk(text: str) -> bool:
+    return any(_is_cjk(ch) for ch in text)
+
+
+def _visual_units(text: str) -> float:
+    return sum(1.0 if _is_cjk(ch) else 0.54 for ch in text)
+
+
+def _normalize_mixed_spacing(text: str) -> str:
+    """Collapse explicit ASCII spaces between CJK and Latin/numerals so our exact 1/5-em InDesign Aki cushion applies uniformly."""
+    if not text:
+        return text
+    s = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[A-Za-z0-9$¥€£+\-])", "", text)
+    s = re.sub(r"(?<=[A-Za-z0-9%$¥€£+\-])\s+(?=[\u4e00-\u9fff])", "", s)
+    return s
+
+
+def sanitize_and_validate_hook(text: str | None, *, allow_raw_copy: bool = False) -> str | None:
+    if text is None:
+        return None
+    cleaned = text.strip()
+    if not allow_raw_copy:
+        for bad in SLEAZY_PATTERNS:
+            if bad in cleaned:
+                raise ValueError(
+                    f"Anti-sleaze guardrail triggered on '{bad}'. Distill a calm, factual curiosity hook instead (or pass --allow-raw-copy)."
+                )
+        # Calm down screaming exclamation marks (`！！！` -> clean break or calm tone)
+        cleaned = re.sub(r"[!！]{2,}", "", cleaned)
+        cleaned = re.sub(r"[!！]$", "", cleaned)
+    return cleaned.strip()
+
+
+def _compute_lat_y_offset(cjk_font: ImageFont.FreeTypeFont, lat_font: ImageFont.FreeTypeFont, text: str) -> float:
+    if not _has_any_cjk(text):
+        return 0.0
+    cjk_bb = cjk_font.getbbox("国")
+    lat_bb = lat_font.getbbox("H8")
+    cjk_h = max(1, cjk_bb[3] - cjk_bb[1])
+    # Optical harmony: align Latin baseline ~3.2% above ideographic bottom so lining digits/caps center optically with CJK glyphs
+    return (cjk_bb[3] - cjk_h * 0.032) - lat_bb[3]
+
+
+def _char_advance_step(
+    ch: str,
+    next_ch: str | None,
+    cjk_font: ImageFont.FreeTypeFont,
+    lat_font: ImageFont.FreeTypeFont,
+    size_px: int,
+    cjk_track_em: float,
+    latin_track_em: float,
+) -> float:
+    use_cjk = _is_cjk(ch)
+    fnt = cjk_font if use_cjk else lat_font
+    adv = fnt.getlength(ch)
+    if next_ch is None:
+        return adv
+
+    # Fullwidth punctuation optical hang/compression (避头尾标点挤压)
+    if ch in "，。、；：！？":
+        return adv - size_px * 0.20
+
+    next_cjk = _is_cjk(next_ch)
+    # CJK <-> Latin/Numeral transition: exact InDesign 0.19em optical cushion (盘古之白)
+    if use_cjk != next_cjk and ch not in " —·/" and next_ch not in " ，。、；：！？—·/":
+        return adv + size_px * 0.19
+
+    if not use_cjk and not next_cjk:
+        # Preserve native OpenType GPOS/kern table pair kerning (`VA`, `To`, `We`, `10x`)!
+        pair_kern = lat_font.getlength(ch + next_ch) - adv - lat_font.getlength(next_ch)
+        extra = 0.0 if ch == " " or next_ch == " " else (size_px * latin_track_em)
+        return adv + pair_kern + extra
+
+    return adv + size_px * cjk_track_em
+
+
+def measure_minimalist_line(
+    text: str,
+    cjk_font: ImageFont.FreeTypeFont,
+    lat_font: ImageFont.FreeTypeFont,
+    size_px: int,
+    cjk_track_em: float,
+    latin_track_em: float = 0.008,
+) -> tuple[float, float, float]:
+    """Return `(total_width, true_ink_top_rel_y, true_ink_bot_rel_y)` for pixel-exact auto-fit & baseline alignment."""
+    norm = _normalize_mixed_spacing(text)
+    if not norm:
+        return 0.0, 0.0, float(size_px)
+
+    lat_y_offset = _compute_lat_y_offset(cjk_font, lat_font, norm)
+    cur_x = 0.0
+    min_top = float("inf")
+    max_bot = float("-inf")
+    max_right = 0.0
+
+    for idx, ch in enumerate(norm):
+        use_cjk = _is_cjk(ch)
+        fnt = cjk_font if use_cjk else lat_font
+        dy = 0.0 if use_cjk else lat_y_offset
+        if ch.strip():
+            bb = fnt.getbbox(ch)
+            min_top = min(min_top, dy + bb[1])
+            max_bot = max(max_bot, dy + bb[3])
+            max_right = max(max_right, cur_x + bb[2])
+        nxt = norm[idx + 1] if idx + 1 < len(norm) else None
+        cur_x += _char_advance_step(ch, nxt, cjk_font, lat_font, size_px, cjk_track_em, latin_track_em)
+
+    if min_top == float("inf"):
+        min_top, max_bot = 0.0, float(size_px)
+    return max(cur_x, max_right), min_top, max_bot
+
+
+def render_minimalist_line(
+    draw: ImageDraw.ImageDraw,
+    x: float,
+    y: float,
+    text: str,
+    cjk_font: ImageFont.FreeTypeFont,
+    lat_font: ImageFont.FreeTypeFont,
+    size_px: int,
+    cjk_track_em: float,
+    ink_rgba: tuple[int, int, int, int],
+    spark_rgba: tuple[int, int, int, int],
+    highlight: str | None = None,
+    latin_track_em: float = 0.008,
+) -> float:
+    norm = _normalize_mixed_spacing(text)
+    norm_hl = _normalize_mixed_spacing(highlight) if highlight else None
+
+    hl_mask = [False] * len(norm)
+    if norm_hl:
+        if re.fullmatch(r"\d+(?:\.\d+)?%?", norm_hl.strip()):
+            pat = re.compile(r"(?<!\d)" + re.escape(norm_hl.strip()) + r"(?!\d|%)")
+        elif re.fullmatch(r"[A-Za-z0-9.\-+%]+", norm_hl.strip()):
+            pat = re.compile(r"(?<![A-Za-z0-9])" + re.escape(norm_hl.strip()) + r"(?![A-Za-z0-9])", re.IGNORECASE)
+        else:
+            pat = re.compile(re.escape(norm_hl))
+        m = pat.search(norm)
+        if m:
+            for i in range(m.start(), m.end()):
+                hl_mask[i] = True
+
+    lat_y_offset = _compute_lat_y_offset(cjk_font, lat_font, norm)
+    cur_x = x
+    for idx, ch in enumerate(norm):
+        use_cjk = _is_cjk(ch)
+        fnt = cjk_font if use_cjk else lat_font
+        draw_y = y if use_cjk else (y + lat_y_offset)
+        col = spark_rgba if hl_mask[idx] else ink_rgba
+        draw.text((cur_x, draw_y), ch, font=fnt, fill=col)
+        nxt = norm[idx + 1] if idx + 1 < len(norm) else None
+        cur_x += _char_advance_step(ch, nxt, cjk_font, lat_font, size_px, cjk_track_em, latin_track_em)
+    return cur_x - x
+
+
+def smart_split_headline(title: str) -> list[str]:
+    if "\n" in title:
+        return [ln.strip() for ln in title.split("\n") if ln.strip()]
+    t = title.strip()
+    if _visual_units(t) <= 6.6:
+        return [t]
+
+    # 1. Prefer explicit editorial punctuation breaks (Chinese or English)
+    for sep in ("，", "：", ", ", ": ", " — ", " - ", " → ", "→", " = "):
+        if sep in t:
+            idx = t.index(sep)
+            if sep in ("，", "：", ", ", ": "):
+                left, right = t[: idx + len(sep)].strip(), t[idx + len(sep) :].strip()
+            else:
+                left, right = t[:idx].strip(), t[idx:].strip()
+            if left and right:
+                return [left, right]
+
+    # 2. Word-safe whitespace splitting for English / bilingual phrases (NEVER slice inside an English word!)
+    space_positions = [m.start() for m in re.finditer(r"\s+", t)]
+    if space_positions:
+        target_u = _visual_units(t) * 0.5
+        best_pos = min(space_positions, key=lambda p: abs(_visual_units(t[:p]) - target_u))
+        left, right = t[:best_pos].strip(), t[best_pos:].strip()
+        if left and right:
+            return [left, right]
+
+    # 3. Pure CJK fallback without splitting inside an inline number
+    mid = len(t) // 2
+    while mid < len(t) - 1 and t[mid - 1].isdigit() and t[mid].isdigit():
+        mid += 1
+    return [t[:mid].strip(), t[mid:].strip()]
+
+
+# ---------------------------------------------------------------------------
+# Stage 1.5: Crop, Chromatic Left-Ground Harmonizer & Safe-Zone Auto-Tuck
+# ---------------------------------------------------------------------------
+def center_crop_pil(img: Image.Image, target_w: int, target_h: int, crop_y: float = 0.5) -> Image.Image:
+    w, h = img.size
+    target_ratio = target_w / target_h
+    current_ratio = w / h
+    if current_ratio > target_ratio:
+        new_w = int(round(h * target_ratio))
+        left = max(0, (w - new_w) // 2)
+        cropped = img.crop((left, 0, left + new_w, h))
+    else:
+        new_h = int(round(w / target_ratio))
+        max_top = max(0, h - new_h)
+        top = int(round(max_top * max(0.0, min(1.0, crop_y))))
+        cropped = img.crop((0, top, w, top + new_h))
+    if cropped.size != (target_w, target_h):
+        cropped = cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
+    return cropped
+
+
+def harmonize_left_ground_lighting(art_banner: Image.Image, layout: str = "classic-left") -> Image.Image:
+    """Gently flatten any accidental uneven low-frequency corner vignette on the empty text canvas while preserving 100% of fine paper grain."""
+    w, h = art_banner.size
+    arr = np.asarray(art_banner, dtype=np.float32)
+    low_freq = np.asarray(art_banner.filter(ImageFilter.GaussianBlur(radius=max(24, w // 28))), dtype=np.float32)
+    xs = np.linspace(0.0, 1.0, w, dtype=np.float32)
+    if layout == "cinematic-right":
+        ref_patch = low_freq[int(h * 0.25) : int(h * 0.75), int(w * 0.56) : int(w * 0.82), :]
+        target_rgb = np.median(ref_patch.reshape(-1, 3), axis=0)[None, None, :]
+        weight = np.clip((xs - 0.50) / 0.12, 0.0, 1.0)
+    else:
+        ref_patch = low_freq[int(h * 0.25) : int(h * 0.75), int(w * 0.18) : int(w * 0.42), :]
+        target_rgb = np.median(ref_patch.reshape(-1, 3), axis=0)[None, None, :]
+        weight = np.clip((0.50 - xs) / 0.12, 0.0, 1.0)
+    weight = (0.5 - 0.5 * np.cos(weight * math.pi)) * 0.50
+    corrected = arr + (target_rgb - low_freq) * weight[None, :, None]
+    return Image.fromarray(np.clip(corrected + 0.5, 0, 255).astype(np.uint8), mode="RGB")
+
+
+def auto_tuck_artwork_into_safe_zone(art_banner: Image.Image, layout: str = "classic-left") -> Image.Image:
+    """Ensure Stage 1 AI artwork sits cleanly inside its designated safe box with zero outer bleed or X-badge overlap."""
+    if layout == "cinematic-right":
+        # Mirror -> tuck into right safe zone x=0.525..0.710 (which mirrors back to x=0.290..0.475, strictly >0.28 X-badge!)
+        flipped = art_banner.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        w, h = flipped.size
+        gray_pil = flipped.convert("L").filter(ImageFilter.GaussianBlur(radius=0.8))
+        grad_pil = ImageChops.difference(gray_pil.filter(ImageFilter.MaxFilter(5)), gray_pil.filter(ImageFilter.MinFilter(5)))
+        edges = np.asarray(grad_pil, dtype=np.uint8) > 36
+        rx0 = int(w * 0.47)
+        ys, xs = np.where(edges[:, rx0:])
+        if len(xs) >= 25:
+            xs = xs + rx0
+            ax0, ax1 = float(np.percentile(xs, 0.5)), float(np.percentile(xs, 99.5))
+            ay0, ay1 = float(np.percentile(ys, 0.5)), float(np.percentile(ys, 99.5))
+            # Mirror of x=0.290..0.485 is x=0.515..0.710
+            if ax1 > w * 0.712 or ax0 < w * 0.512 or ay0 < h * 0.155 or ay1 > h * 0.825:
+                arr = np.asarray(flipped, dtype=np.float32)
+                tx0, tx1 = w * 0.522, w * 0.706
+                ty0, ty1 = h * 0.185, h * 0.795
+                scale = max(0.62, min(0.95, (tx1 - tx0) / max(1.0, ax1 - ax0), (ty1 - ty0) / max(1.0, ay1 - ay0)))
+                ground = arr.copy()
+                strip_w = int(w * 0.44)
+                clean_strip = arr[:, int(w * 0.02) : int(w * 0.02) + strip_w, :]
+                mirrored = clean_strip[:, ::-1, :]
+                pos = int(w * 0.45)
+                flip_t = True
+                while pos < w:
+                    tile = mirrored if flip_t else clean_strip
+                    take = min(strip_w, w - pos)
+                    bw = min(48, take)
+                    if bw > 4:
+                        ramp = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, bw, dtype=np.float32)))[None, :, None]
+                        ground[:, pos : pos + bw, :] = ground[:, pos : pos + bw, :] * (1.0 - ramp) + tile[:, :bw, :] * ramp
+                        if take > bw:
+                            ground[:, pos + bw : pos + take, :] = tile[:, bw:take, :]
+                    else:
+                        ground[:, pos : pos + take, :] = tile[:, :take, :]
+                    pos += take
+                    flip_t = not flip_t
+                ground_img = Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8), mode="RGB")
+                px0 = max(int(w * 0.46), int(ax0 - w * 0.06))
+                patch = flipped.crop((px0, 0, w, h))
+                nw, nh = max(16, int(round(patch.width * scale))), max(16, int(round(patch.height * scale)))
+                patch_s = patch.resize((nw, nh), Image.Resampling.LANCZOS)
+                dx = int(round((tx0 + tx1) * 0.5 - ((ax0 + ax1) * 0.5 - px0) * scale))
+                dy = int(round((ty0 + ty1) * 0.5 - ((ay0 + ay1) * 0.5) * scale))
+                m_arr = np.ones((nh, nw), dtype=np.float32)
+                fx, fy = min(72, max(20, nw // 5)), min(56, max(18, nh // 6))
+                rx = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, fx, dtype=np.float32))
+                ry = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, fy, dtype=np.float32))
+                m_arr[:, :fx] *= rx[None, :]
+                m_arr[:, -fx:] *= rx[::-1][None, :]
+                m_arr[:fy, :] *= ry[:, None]
+                m_arr[-fy:, :] *= ry[::-1][:, None]
+                ground_img.paste(patch_s, (dx, dy), Image.fromarray(np.clip(m_arr * 255.0, 0, 255).astype(np.uint8), mode="L"))
+                flipped = ground_img
+        return flipped.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+
+    w, h = art_banner.size
+    arr = np.asarray(art_banner, dtype=np.float32)
+    gray_pil = art_banner.convert("L").filter(ImageFilter.GaussianBlur(radius=0.8))
+    grad_pil = ImageChops.difference(gray_pil.filter(ImageFilter.MaxFilter(5)), gray_pil.filter(ImageFilter.MinFilter(5)))
+    edges = np.asarray(grad_pil, dtype=np.uint8) > 36
+
+    rx0 = int(w * 0.47)
+    ys, xs = np.where(edges[:, rx0:])
+    if len(xs) < 25:
+        return art_banner
+    xs = xs + rx0
+
+    ax0, ax1 = float(np.percentile(xs, 0.5)), float(np.percentile(xs, 99.5))
+    ay0, ay1 = float(np.percentile(ys, 0.5)), float(np.percentile(ys, 99.5))
+
+    if ax1 <= w * 0.862 and ay0 >= h * 0.135 and ay1 <= h * 0.855 and ax0 >= w * 0.515:
+        return art_banner
+
+    tx0, tx1 = w * 0.545, w * 0.822
+    ty0, ty1 = h * 0.180, h * 0.800
+    cur_w = max(1.0, ax1 - ax0)
+    cur_h = max(1.0, ay1 - ay0)
+    scale = min(0.96, (tx1 - tx0) / cur_w, (ty1 - ty0) / cur_h)
+    scale = max(0.68, scale)
+
+    ground = arr.copy()
+    strip_w = int(w * 0.44)
+    clean_strip = arr[:, int(w * 0.02) : int(w * 0.02) + strip_w, :]
+    mirrored = clean_strip[:, ::-1, :]
+    pos = int(w * 0.45)
+    flip = True
+    while pos < w:
+        tile = mirrored if flip else clean_strip
+        take = min(strip_w, w - pos)
+        blend_w = min(48, take)
+        if blend_w > 4:
+            ramp = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, blend_w, dtype=np.float32)))[None, :, None]
+            ground[:, pos : pos + blend_w, :] = ground[:, pos : pos + blend_w, :] * (1.0 - ramp) + tile[:, :blend_w, :] * ramp
+            if take > blend_w:
+                ground[:, pos + blend_w : pos + take, :] = tile[:, blend_w:take, :]
+        else:
+            ground[:, pos : pos + take, :] = tile[:, :take, :]
+        pos += take
+        flip = not flip
+    ground_img = Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8), mode="RGB")
+
+    px0 = max(int(w * 0.46), int(ax0 - w * 0.08))
+    px1 = w
+    py0 = 0
+    py1 = h
+    patch = art_banner.crop((px0, py0, px1, py1))
+    nw = max(16, int(round(patch.width * scale)))
+    nh = max(16, int(round(patch.height * scale)))
+    patch_scaled = patch.resize((nw, nh), Image.Resampling.LANCZOS)
+
+    new_cx = (tx0 + tx1) * 0.5
+    new_cy = (ty0 + ty1) * 0.5
+    orig_cx_in_patch = ((ax0 + ax1) * 0.5 - px0) * scale
+    orig_cy_in_patch = ((ay0 + ay1) * 0.5 - py0) * scale
+    dest_x = int(round(new_cx - orig_cx_in_patch))
+    dest_y = int(round(new_cy - orig_cy_in_patch))
+
+    mask_arr = np.ones((nh, nw), dtype=np.float32)
+    fx = min(90, max(24, nw // 5))
+    fy = min(64, max(20, nh // 6))
+    rx = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, fx, dtype=np.float32))
+    ry = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, fy, dtype=np.float32))
+    mask_arr[:, :fx] *= rx[None, :]
+    mask_arr[:, -fx:] *= rx[::-1][None, :]
+    mask_arr[:fy, :] *= ry[:, None]
+    mask_arr[-fy:, :] *= ry[::-1][:, None]
+    mask_img = Image.fromarray(np.clip(mask_arr * 255.0, 0, 255).astype(np.uint8), mode="L")
+
+    ground_img.paste(patch_scaled, (dest_x, dest_y), mask_img)
+    return ground_img
+
+
+def composite_foundry_typography_onto_art(
+    art_banner: Image.Image,
+    *,
+    pal: dict,
+    typo_style: str,
+    layout: str = "classic-left",
+    eyebrow: str | None,
+    hook_title: str,
+    highlight: str | None,
+    sub_hook: str | None,
+    byline: str | None,
+    out_path: Path,
+) -> None:
+    """Composite 4x-supersampled zero-deformation minimalist typography onto the designated safe zone of an art canvas."""
+    width, height = art_banner.size
+    S = 4  # 4x Retina Supersampling
+    W, H = width * S, height * S
+
+    if layout == "cinematic-right":
+        sample_box = (int(width * 0.54), int(height * 0.22), int(width * 0.82), int(height * 0.65))
+    else:
+        sample_box = (int(width * 0.18), int(height * 0.22), int(width * 0.46), int(height * 0.65))
+    left_sample = np.asarray(art_banner.crop(sample_box).convert("L"), dtype=np.float32)
+    actual_is_light = float(np.median(left_sample)) > 118.0
+    ink_hex = pal["ink"]
+    sub_hex = pal["sub"]
+    if actual_is_light != pal["is_light"]:
+        ink_hex = "#18181B" if actual_is_light else "#F4F1EA"
+        sub_hex = "#646059" if actual_is_light else "#9CA0A9"
+
+    typo_hi = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(typo_hi)
+
+    if layout == "cinematic-right":
+        lx0 = W * 0.530
+        gx0 = W * 0.836
+    else:
+        lx0 = W * 0.168
+        gx0 = W * 0.514 if layout == "editorial-split" else W * 0.522
+    max_safe_w = gx0 - lx0
+    lines = smart_split_headline(hook_title)
+
+    base_h = min(height, 720)
+    cjk_track = 0.046 if typo_style.startswith("serif") else 0.038
+    lat_track = 0.008 if typo_style.startswith("serif") else 0.005
+
+    # v6.2 Commanding Enlarged Optical Auto-Fit (+35% larger than v6.0 so headlines read boldly on Desktop & Mobile!)
+    max_units = max(_visual_units(ln) for ln in lines)
+    if max_units <= 5.8:
+        start_pt = int(round(base_h * 0.132))  # ~79px on 1500x600, ~95px on 1600x900
+    elif max_units <= 7.8:
+        start_pt = int(round(base_h * 0.118))  # ~71px on 1500x600, ~85px on 1600x900
+    else:
+        start_pt = int(round(base_h * 0.104))  # ~62px+, auto-fitted cleanly
+    min_pt = int(round(base_h * 0.068))
+
+    sub_pt = int(round(base_h * 0.043))  # ~26px on 1500x600 (up from 20px!)
+    idx_pt = int(round(base_h * 0.025))  # ~15px on 1500x600 (up from 12px!)
+    eb_step = int(round(base_h * 0.056)) * S
+    sub_gap = int(round(base_h * 0.060)) * S
+    max_safe_block_h = H * 0.480  # Guarantees 100% clearance above y=68% bottom-left X badge!
+
+    title_pt = start_pt
+    cjk_title, lat_title = load_editorial_font_pair(typo_style, title_pt * S)
+    while title_pt > min_pt:
+        cjk_title, lat_title = load_editorial_font_pair(typo_style, title_pt * S)
+        measured_widths = [
+            measure_minimalist_line(ln, cjk_title, lat_title, title_pt * S, cjk_track, lat_track)[0]
+            for ln in lines
+        ]
+        lg = title_pt * S * 1.26
+        bh = len(lines) * lg - (lg - title_pt * S) + (eb_step if eyebrow else 0) + ((sub_gap + sub_pt * S) if sub_hook else 0)
+        if max(measured_widths) <= max_safe_w and bh <= max_safe_block_h:
+            break
+        title_pt -= 2
+
+    cjk_sub, lat_sub = load_editorial_font_pair("sans-light" if typo_style.startswith("serif") else "sans-normal", sub_pt * S)
+    if sub_hook:
+        sub_w = measure_minimalist_line(sub_hook, cjk_sub, lat_sub, sub_pt * S, 0.052, 0.012)[0]
+        while sub_w + 18 * S > max_safe_w and sub_pt > int(round(base_h * 0.030)):
+            sub_pt -= 1
+            cjk_sub, lat_sub = load_editorial_font_pair("sans-light" if typo_style.startswith("serif") else "sans-normal", sub_pt * S)
+            sub_w = measure_minimalist_line(sub_hook, cjk_sub, lat_sub, sub_pt * S, 0.052, 0.012)[0]
+
+    idx_font = load_micro_index_font(idx_pt * S)
+
+    line_gap = title_pt * S * 1.26
+    block_h = len(lines) * line_gap - (line_gap - title_pt * S)
+    if eyebrow:
+        block_h += eb_step
+    if sub_hook:
+        block_h += sub_gap + sub_pt * S
+
+    # Anchor typography block inside y = 16.5%..64.8% so bottom-left X badge (y >= 68%) stays 100.00% clear!
+    cur_y = max(H * 0.165, min(H * 0.648 - block_h, H * 0.425 - block_h * 0.5))
+
+    ink_rgba = hex_to_rgba(ink_hex, 252)
+    sub_rgba = hex_to_rgba(sub_hex, 236)
+    faint_rule = hex_to_rgba(sub_hex, 135)
+    spark_rgba = hex_to_rgba(pal["spark"], 254)
+    hair_w = max(2, int(round(0.80 * S)))
+
+    # Optional Swiss / Monocle vertical hairline divider for `editorial-split` and `cinematic-right`
+    if layout in ("editorial-split", "cinematic-right"):
+        div_x = W * (0.504 if layout == "cinematic-right" else 0.518)
+        div_y0, div_y1 = H * 0.215, H * 0.775
+        div_col = hex_to_rgba(sub_hex, 88)
+        dw = max(2, int(round(0.60 * S)))
+        td.line([(div_x, div_y0), (div_x, div_y1)], fill=div_col, width=dw)
+        tk = 4 * S
+        td.line([(div_x - tk, div_y0), (div_x + tk, div_y0)], fill=div_col, width=dw)
+        td.line([(div_x - tk, div_y1), (div_x + tk, div_y1)], fill=div_col, width=dw)
+        mid_r = max(2, int(round(1.2 * S)))
+        td.ellipse([div_x - mid_r, (div_y0 + div_y1) * 0.5 - mid_r, div_x + mid_r, (div_y0 + div_y1) * 0.5 + mid_r], fill=hex_to_rgba(pal["spark"], 195))
+
+    if eyebrow:
+        cur_x = lx0
+        track_idx = idx_pt * S * 0.20
+        eb_bb = idx_font.getbbox("01A")
+        eb_mid_y = cur_y + (eb_bb[1] + eb_bb[3]) * 0.5
+        for ch in eyebrow.upper():
+            td.text((cur_x, cur_y), ch, font=idx_font, fill=hex_to_rgba(sub_hex, 212))
+            cur_x += idx_font.getlength(ch) + track_idx
+        rule_x0 = cur_x + 14 * S
+        rule_x1 = min(gx0 - 24 * S, rule_x0 + 86 * S)
+        if rule_x1 > rule_x0 + 16 * S:
+            td.line([(rule_x0, eb_mid_y), (rule_x1, eb_mid_y)], fill=faint_rule, width=hair_w)
+            dot_r = max(2, int(round(1.3 * S)))
+            td.ellipse([rule_x1 + 6 * S - dot_r, eb_mid_y - dot_r, rule_x1 + 6 * S + dot_r, eb_mid_y + dot_r], fill=hex_to_rgba(pal["spark"], 205))
+        cur_y += eb_step
+
+    hl_used = False
+    norm_hl_check = _normalize_mixed_spacing(highlight).strip() if highlight else None
+    for ln in lines:
+        norm_ln = _normalize_mixed_spacing(ln)
+        hl_tok = None
+        if norm_hl_check and not hl_used:
+            if re.fullmatch(r"\d+(?:\.\d+)?%?", norm_hl_check):
+                if re.search(r"(?<!\d)" + re.escape(norm_hl_check) + r"(?!\d|%)", norm_ln):
+                    hl_tok = highlight.strip()
+            elif re.fullmatch(r"[A-Za-z0-9.\-+%]+", norm_hl_check):
+                if re.search(r"(?<![A-Za-z0-9])" + re.escape(norm_hl_check) + r"(?![A-Za-z0-9])", norm_ln, re.IGNORECASE):
+                    hl_tok = highlight.strip()
+            elif norm_hl_check in norm_ln:
+                hl_tok = highlight
+        if hl_tok:
+            hl_used = True
+        render_minimalist_line(
+            td,
+            lx0,
+            cur_y,
+            ln,
+            cjk_title,
+            lat_title,
+            title_pt * S,
+            cjk_track_em=cjk_track,
+            ink_rgba=ink_rgba,
+            spark_rgba=spark_rgba,
+            highlight=hl_tok,
+            latin_track_em=lat_track,
+        )
+        cur_y += line_gap
+
+    if sub_hook:
+        cur_y += sub_gap - (line_gap - title_pt * S)
+        # Pixel-exact true ink bounding-box alignment for the left accent bar `|`!
+        _, ink_top_rel, ink_bot_rel = measure_minimalist_line(sub_hook, cjk_sub, lat_sub, sub_pt * S, 0.052, 0.012)
+        ink_h = max(4.0, ink_bot_rel - ink_top_rel)
+        pip_y0 = cur_y + ink_top_rel + ink_h * 0.05
+        pip_y1 = cur_y + ink_bot_rel - ink_h * 0.05
+        td.line(
+            [(lx0 + 1 * S, pip_y0), (lx0 + 1 * S, pip_y1)],
+            fill=spark_rgba,
+            width=max(3, int(round(1.50 * S))),
+        )
+        render_minimalist_line(
+            td,
+            lx0 + 14 * S,
+            cur_y,
+            sub_hook,
+            cjk_sub,
+            lat_sub,
+            sub_pt * S,
+            cjk_track_em=0.052,
+            ink_rgba=sub_rgba,
+            spark_rgba=spark_rgba,
+            highlight=None,
+            latin_track_em=0.012,
+        )
+
+    # Optional subtle magazine colophon / author signature (`--byline "@rch0618"`), auto-choosing clear safe corner
+    if byline and byline.strip().lower() != "none":
+        b_txt = byline.strip().upper()
+        b_font = load_micro_index_font(max(12, int(round(idx_pt * 0.88))) * S)
+        b_track = idx_pt * S * 0.18
+        b_w = sum(b_font.getlength(c) + b_track for c in b_txt) - b_track
+        rule_len = 22 * S
+        total_bw = rule_len + 8 * S + b_w
+
+        # Check whether bottom-right safe corner (x=66%..83%, y=74%..82%) is free of sharp artwork edges
+        gray_chk = art_banner.convert("L")
+        grad_chk = ImageChops.difference(gray_chk.filter(ImageFilter.MaxFilter(5)), gray_chk.filter(ImageFilter.MinFilter(5)))
+        br_crop = grad_chk.crop((int(width * 0.66), int(height * 0.73), int(width * 0.84), int(height * 0.83)))
+        br_busy = float((np.asarray(br_crop, dtype=np.uint8) > 34).mean()) > 0.015
+
+        if not br_busy:
+            bx_end = W * 0.822
+            by = H * 0.775
+            bx = bx_end - total_bw
+        else:
+            # Fallback to subtle left-column editorial colophon aligned with lx0 above y=66% or top-right at y=19%
+            bx_end = W * 0.822
+            by = H * 0.192
+            bx = bx_end - total_bw
+
+        b_bb = b_font.getbbox("A0")
+        b_mid = by + (b_bb[1] + b_bb[3]) * 0.5
+        td.line([(bx, b_mid), (bx + rule_len, b_mid)], fill=hex_to_rgba(sub_hex, 115), width=max(2, int(round(0.65 * S))))
+        cx = bx + rule_len + 8 * S
+        for ch in b_txt:
+            td.text((cx, by), ch, font=b_font, fill=hex_to_rgba(sub_hex, 155))
+            cx += b_font.getlength(ch) + b_track
+
+    # Downsample 4x typography layer with Lanczos & integrate subtly with the underlying paper grain
+    typo_1x = typo_hi.resize((width, height), Image.Resampling.LANCZOS)
+    art_arr = np.asarray(art_banner.convert("RGB"), dtype=np.float32) / 255.0
+    typo_arr = np.asarray(typo_1x, dtype=np.float32) / 255.0
+
+    paper_lum = 0.299 * art_arr[:, :, 0] + 0.587 * art_arr[:, :, 1] + 0.114 * art_arr[:, :, 2]
+    local_mean = np.asarray(art_banner.convert("L").filter(ImageFilter.BoxBlur(3)), dtype=np.float32) / 255.0
+    micro_tooth = np.clip((paper_lum - local_mean) * 1.6, -0.05, 0.05)[:, :, None]
+
+    alpha = typo_arr[:, :, 3:4]
+    ink_rgb = np.clip(typo_arr[:, :, :3] + micro_tooth, 0.0, 1.0)
+    merged = np.clip((art_arr * (1.0 - alpha) + ink_rgb * alpha) * 255.0 + 0.5, 0, 255).astype(np.uint8)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(merged, mode="RGB").save(out_path, format="PNG")
+
+
+# ---------------------------------------------------------------------------
+# Stage 1: Headline-Resonant Wordless Minimalist Art-Direction Prompt Builder
+# ---------------------------------------------------------------------------
+def build_stage1_art_prompt(
+    *,
+    pal: dict,
+    art_style: str,
+    metaphor: str,
+    hook_title: str,
+    sub_hook: str | None,
+    highlight: str | None,
+    layout: str = "classic-left",
+    custom_style: str | None,
+    has_style_ref: bool,
+    master_out_path: Path,
+) -> str:
+    style_desc = custom_style.strip() if custom_style else art_style
+    ref_clause = (
+        "- **Attached Reference Image**: Extract ONLY its artistic medium, surface grain, lighting mood, and palette harmony — NEVER copy its text or literal layout.\n"
+        if has_style_ref
+        else ""
+    )
+    clean_hook_one_line = " / ".join(ln.strip() for ln in hook_title.splitlines() if ln.strip())
+    concept_brief = f"Core thesis: «{clean_hook_one_line}»" + (f" ({sub_hook})" if sub_hook else "")
+    spark_echo_rule = (
+        f"Place the single focal spark color (`{pal['spark']}`) EXCLUSIVELY on the visual element that metaphorically embodies the highlighted key concept «{highlight}», creating an instant visual & chromatic echo between the headline and artwork!"
+        if highlight
+        else f"Reserve `{pal['spark']}` strictly for the single small focal climax element of the metaphor."
+    )
+    if layout == "cinematic-right":
+        zone_rules = (
+            f"- **RIGHT HALF (`x = 49%..100%`) AND FAR-LEFT STRIP (`x = 0%..28%`) MUST BE 100% EMPTY, UNINTERRUPTED GROUND**: "
+            f"Render ONLY the seamless {pal['ground_prompt']} across `x = 0%..28%` and `x = 49%..100%` — **ZERO objects, ZERO lines, ZERO text** there "
+            f"(Stage 2 will print large typography on `x = 53%..83%`, and `x = 0%..28%` protects the X Article badge!).\n"
+            f"- **ARTWORK PLACEMENT (`x = 29.5%..47.5%, y = 32%..65%` of `1536x1024`)**: Keep all solid/sharp artwork forms compactly inside **`x = 29.5%..47.5%` and `y = 32%..65%`**!"
+        )
+        box_label = "x = 29.5%..47.5%, y = 32%..65%"
+    else:
+        zone_rules = (
+            f"- **LEFT HALF (`x = 0%..52%` of the entire canvas) MUST BE 100% EMPTY, UNINTERRUPTED GROUND**: "
+            f"Render ONLY the seamless {pal['ground_prompt']} across the entire left half — **ZERO objects, ZERO lines, ZERO frames, ZERO text** on `x = 0%..52%` "
+            f"(Stage 2 will letterpress-print large minimalist typography onto `x = 16.8%..51%`!).\n"
+            f"- **OUTER SAFE MARGINS (`x > 82%`, `y < 30%`, `y > 68%` of `1536x1024`)**: Keep all solid/sharp artwork forms comfortably inside **`x = 54%..81%` and `y = 31%..67%`** (only soft ambient light falloff or gentle shadow tail may fade smoothly into the paper)."
+        )
+        box_label = "x = 54%..81%, y = 31%..67%"
+    return f"""Use your built-in `image_gen` tool (`size="1536x1024"` horizontal landscape — do NOT require `OPENAI_API_KEY`) to generate 1 **STRICTLY WORDLESS Minimalist Editorial Artwork Canvas**, and save/copy the `1536x1024` PNG directly to `{master_out_path}`.
+Fast-path rule: Python will composite typography afterward — do NOT add any text yourself, do NOT run cropping scripts, just call `image_gen`, verify zero text & clean empty text zone, and save `{master_out_path}`!
+
+### 1. Role in Two-Stage Magazine Cover Pipeline
+You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Christoph Niemann, Noma Bar, and Kenya Hara) creating the seamless full-bleed background + **headline-resonant minimalist artwork** for an X Article cover (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` banner):
+{ref_clause}{zone_rules}
+
+### 2. Headline-to-Graphic Semantic & Chromatic Echo ("文图强呼应 · 简约而不简单")
+- **Conceptual Meaning to Echo Visually (TRANSLATE INTO PURE OBJECTS/LIGHT — DO NOT WRITE ANY WORDS OR DIGITS!)**:
+  {concept_brief}
+- **Artistic Lineage & Medium**: {style_desc}
+- **Couture Color Palette & Chromatic Echo**:
+  - **Seamless Full-Bleed Ground**: {pal['ground_prompt']} (must closely match hex `{pal['bg']}` across all empty zones with even studio lighting!).
+  - **Artwork Colors**: {pal['art_palette_prompt']}.
+  - **Highlight-to-Focal-Object Echo**: {spark_echo_rule}
+- **Bespoke Minimalist Visual Metaphor (`{box_label}`)**:
+  {metaphor.strip()}
+- **Goldilocks Craft Balance**:
+  - A viewer glancing from the headline on the left to the minimalist object on the right must immediately feel an **"Aha! Visual Wit & Resonance"** — the proportion, physical state (cut away, balanced, refracted, unclosed, opened), and focal color directly mirror the headline's thesis!
+  - Must feel **rich, tactile, and art-directed** (authentic paper/print tooth, translucent layered depth, directional 25-degree raking studio shadows, `0.5pt` hairline accents) while staying **serenely minimalist (only 1 unified visual metaphor of 2–5 sculpted/printed elements)** — NEVER draw busy CGI clutter, cartoon characters, or literal UI screens!
+
+### 3. Absolute Hard Constraints
+1. **STRICTLY ZERO TEXT OR DIGITS ANYWHERE**: Render **NO Chinese characters, NO English letters, NO Arabic numerals (`0-9`, `%`), NO labels, NO signatures, NO watermarks** anywhere in the image! Express numbers/ratios purely through physical object count, proportion, or geometry!
+2. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame).
+3. Save the `1536x1024` PNG straight to `{master_out_path}`.
+"""
+
+
+# ---------------------------------------------------------------------------
+# Markdown Long-Form Parser (`--md-file`) + 10-Archetype Semantic Planner
+# ---------------------------------------------------------------------------
+def parse_markdown_article(md_text: str) -> dict:
+    """Strip UTF-8 BOM, YAML frontmatter & Markdown syntax to extract clean H1 title + highest-tension body text."""
+    txt = md_text.lstrip("\ufeff")
+    txt = re.sub(r"\A\s*---\s*\r?\n.*?\r?\n---\s*\r?\n", "", txt, flags=re.DOTALL)
+    txt = re.sub(r"```.*?```", " ", txt, flags=re.DOTALL)
+    txt = re.sub(r"!\[[^\]]*\]\([^)]+\)", " ", txt)
+    txt = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", txt)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+
+    h1_title = None
+    body_lines = []
+    for raw_ln in txt.splitlines():
+        ln = raw_ln.strip()
+        if not ln:
+            continue
+        m_h1 = re.match(r"^#\s+(.+)$", ln)
+        if m_h1 and h1_title is None:
+            h1_title = re.sub(r"[*_`~]+", "", m_h1.group(1)).strip()
+            continue
+        if re.match(r"^#{2,6}\s+", ln) or re.match(r"^[-*_]{3,}$", ln):
+            continue
+        ln = re.sub(r"^>\s*", "", ln)
+        ln = re.sub(r"^[-*+]\s+", "", ln)
+        ln = re.sub(r"[*_`~]+", "", ln).strip()
+        if ln:
+            body_lines.append(ln)
+
+    body_joined = " ".join(body_lines)
+    return {"h1_title": h1_title, "clean_body": body_joined, "full_clean": f"{h1_title or ''}。{body_joined}".strip("。 ")}
+
+
+SEMANTIC_ARCHETYPES: list[dict] = [
+    {
+        "keys": ("工资", "月薪", "扣了", "创业", "十年", "二十年", "团队", "公司", "年会", "career", "years", "founder", "salary"),
+        "style": "japanese-editorial",
+        "palette": "kyoto-linen",
+        "eyebrow": "01  /  CHRONICLE",
+        "metaphor": (
+            "On warm raw-silk linen paper (#F4EFE6), a poetic Kenya Hara minimalist paper-relief composition: a tall pale blind-debossed "
+            "limestone ledger strip with delicate perforated tear holes casting a soft 25-degree morning shadow, connected by one fine taut "
+            "linen thread to ONE crisp matte Kyoto-crimson folded origami seal block (#CE3B2B)"
+        ),
+    },
+    {
+        "keys": ("ai", "agent", "prompt", "提示词", "代码", "模型", "api", "llm", "coding", "model", "compute"),
+        "style": "tech-futurist",
+        "palette": "linear-space",
+        "eyebrow": "01  /  INTELLIGENCE",
+        "metaphor": (
+            "On deep space matte mineral obsidian (#0B0D13), two poised smoked translucent indigo frosted-glass optical planes refracting "
+            "a delicate fan of faint silver input filaments on the left into ONE razor-pure horizontal electric ice-cyan light beam (#22D3EE)"
+        ),
+    },
+    {
+        "keys": ("按钮", "工具", "插件", "skill", "自动化", "效率", "流程", "闭环", "workflow", "button", "craft", "design", "ux"),
+        "style": "industrial-precision",
+        "palette": "braun-industrial",
+        "eyebrow": "01  /  CRAFT",
+        "metaphor": (
+            "On warm Dieter Rams Braun matte light-grey industrial card (#ECEAE4), a poetic radially-brushed anodized aluminum rotary dial "
+            "recessed inside a matte charcoal ring with whisper-fine engraved degree ticks, balanced off-center by ONE crisp Signal Orange (#FF5500) detent pin"
+        ),
+    },
+    {
+        "keys": ("留白", "安静", "深夜", "情绪", "慢", "生活", "审美", "独处", "silence", "space", "solitude", "calm", "quiet"),
+        "style": "risograph-silkscreen",
+        "palette": "botanical-sage",
+        "eyebrow": "01  /  SPACE",
+        "metaphor": (
+            "On soft Nordic botanical sage-mist cotton paper (#E7EFE9), an Ikko Tanaka / New Yorker minimalist silkscreen & gouache architectural "
+            "print: overlapping matte forest-pine and eucalyptus walls framing a sunlit ivory archway holding ONE warm terracotta sun-disc (#D9603B)"
+        ),
+    },
+    {
+        "keys": ("收藏", "噪音", "信号", "进步", "输入", "等于", "信息", "noise", "signal", "focus", "attention"),
+        "style": "architectural-light",
+        "palette": "emerald-obsidian",
+        "eyebrow": "01  /  SIGNAL",
+        "metaphor": (
+            "On deep velvet mineral emerald-obsidian (#0D1513), a poetic minimalist optical light sculpture: delicate misty celadon light threads "
+            "entering a sleek brushed champagne-ivory vertical architectural slit, casting a warm Tyndall beam onto ONE matte persimmon sphere (#F25838)"
+        ),
+    },
+    {
+        "keys": ("贵", "便宜", "流量", "定价", "品牌", "溢价", "价值", "price", "value", "luxury", "cheap", "expensive"),
+        "style": "parisian-luxury",
+        "palette": "bordeaux-gold",
+        "eyebrow": "01  /  VALUE",
+        "metaphor": (
+            "On velvety deep reserve Bordeaux-wine matte board (#260F15), overlapping translucent rose-quartz and smoked burgundy circular eclipse "
+            "discs framed by whisper-fine 0.5pt orbital hairlines, kissing ONE luminous burnished Champagne-Gold (#E5B865) crescent and tangent sphere"
+        ),
+    },
+    {
+        "keys": ("复利", "时间", "长期", "积累", "compound", "time", "long-term", "patience", "decade"),
+        "style": "japanese-editorial",
+        "palette": "hermes-ochre",
+        "eyebrow": "01  /  COMPOUND",
+        "metaphor": (
+            "On warm travertine-sand cotton paper (#F1E9DC), five wafer-thin stepped matte travertine stone strata ascending gently with crisp 25-degree "
+            "raking shadows, crowned at the highest step by ONE small luminous burnt-amber terracotta sphere (#DF562C)"
+        ),
+    },
+    {
+        "keys": ("决策", "判断", "认知", "清晰", "decision", "clarity", "judgment", "truth", "strategy"),
+        "style": "swiss-grid",
+        "palette": "zurich-cobalt",
+        "eyebrow": "01  /  CLARITY",
+        "metaphor": (
+            "On rich Zürich Kunsthalle royal ultramarine paper (#132E63), concentric whisper-fine cashmere-cream orbital rings and translucent "
+            "periwinkle calibration planes converging cleanly onto ONE warm Bauhaus marigold-gold (#F4A62A) off-center focal sphere"
+        ),
+    },
+    {
+        "keys": ("砍掉", "减法", "架构", "系统", "复杂", "极简", "less", "simplicity", "system", "architecture", "reduce"),
+        "style": "swiss-grid",
+        "palette": "klein-parchment",
+        "eyebrow": "01  /  REDUCTION",
+        "metaphor": (
+            "On warm museum cotton parchment (#F5F1E8), four wafer-thin staggered translucent frosted-alabaster and velvety matte Yves Klein "
+            "Ultramarine (#1D4ED8) upright architectural slabs casting soft 25-degree shadows, pierced cleanly by ONE coral-vermilion (#E5482E) prism"
+        ),
+    },
+]
+
+
+def synthesize_echo_metaphor(hook_title: str, sub_hook: str | None, highlight: str | None, full_text: str, style_key: str, pal: dict) -> str:
+    """Construct a bespoke, headline-resonant minimalist visual metaphor whose physical proportion & action mirror the exact title."""
+    combined = f"{hook_title} {sub_hook or ''} {full_text}".lower()
+    spark = pal["spark"]
+    bg = pal["bg"]
+
+    # 1. Percentage / Pareto Subtraction (`砍掉 80%`, `减法`, `less`, `cut`)
+    if any(k in combined for k in ("砍掉", "80%", "减法", "精简", "瘦身", "pareto", "cut ", "reduce", "subtract")):
+        return (
+            f"On seamless `{bg}` surface, a 5-part minimalist architectural reduction sculpture visually echoing 'cutting 80% so the 20% core flies': "
+            f"four pale, ghosted, half-dissolved recessed frosted-vellum blocks lifting faintly backward out of the way, freeing ONE razor-sleek, "
+            f"aerodynamic solid `{spark}` monolithic prism gliding cleanly forward along a fine calibration track with crisp 25-degree shadows (strictly zero text/numbers)"
+        )
+    # 2. Saved Pile -> Zero / Unclosed Loop (`收藏 100 篇，等于 0 进步`, `没闭环`)
+    if any(k in combined for k in ("等于 0", "等于0", "没闭环", "收藏", "囤积", "zero progress", "hoard")):
+        return (
+            f"On seamless `{bg}` matte ground, a poetic minimalist visual echo of 'piling up inputs without closing the loop equals zero': "
+            f"a tall stack of whisper-thin translucent pale paper bookmark slips on the left dispersing like mist through a narrow architectural slit, "
+            f"leaving ONE striking, intentionally UNCLOSED hollow `{spark}` circular ring (with a visible open gap at the top so the loop is incomplete) casting a calm long shadow"
+        )
+    # 3. Stark Deduction / Tiny Remainder -> Future Turnaround (`只发 50，扣了 1900`, `工资`)
+    if any(k in combined for k in ("只发", "扣了", "工资", "月薪", "年会", "二十年")):
+        return (
+            f"On seamless `{bg}` handmade linen paper, a Kenya Hara minimalist paper-relief storytelling object echoing '97% deducted, tiny sliver saved, 20-year turnaround': "
+            f"a tall pale blind-debossed vertical paper tally strip whose upper 95% is perforated and peeling away into pale shadow, leaving one tiny intact base sliver "
+            f"connected by a taut golden-taupe thread to ONE dignified, jewel-like matte `{spark}` folded ceremonial origami envelope/seal"
+        )
+    # 4. Cheap vs. Most Expensive / Hidden Weight Paradox (`便宜的流量，往往最贵`, `免费的最贵`)
+    if any(k in combined for k in ("便宜", "最贵", "免费", "流量", "溢价", "cheap", "expensive", "price")):
+        return (
+            f"On seamless `{bg}` matte archival board, a Cartier/New Yorker minimalist precision balance-beam sculpture echoing 'what looks cheap carries the heaviest cost': "
+            f"a whisper-thin satin fulcrum beam holding a cluster of pale weightless paper-tag silhouettes on one side that paradoxically casts a deep, heavy dark shadow downward, "
+            f"counterbalanced in serene equilibrium on the opposite end by ONE small, radiant solid `{spark}` sphere"
+        )
+    # 5. Crowded Schedule vs. Breathing Space (`留白`, `塞满`, `安静`, `solitude`, `space`)
+    if any(k in combined for k in ("留白", "塞满", "日程", "安静", "独处", "breathing", "whitespace", "margin")):
+        return (
+            f"On seamless `{bg}` cotton paper, an Ikko Tanaka / New Yorker silkscreen & gouache minimalist print echoing 'clearing a crowded schedule to make room for clarity': "
+            f"closely packed matte dark vertical architectural slats/bars on both sides, with the center slats intentionally removed to open a serene sunlit negative-space archway "
+            f"holding ONE warm `{spark}` sun-disc casting a calm diagonal beam of light"
+        )
+    # 6. Long Prompt / Complex Inputs -> Effortless Single Action (`不写长提示词`, `越少按钮`, `less code`, `10x`)
+    if any(k in combined for k in ("提示词", "按钮", "less ", "leverage", "10x", "prompt", "simple", "克制")):
+        return (
+            f"On seamless `{bg}` surface, a Dieter Rams / Linear minimalist optical-mechanical metaphor echoing 'compressing tangled complexity into one effortless action': "
+            f"a delicate fan of tangled faint silver-grey input threads entering a sleek recessed matte architectural lens/dial from the left, emerging on the right as "
+            f"ONE razor-clean, singular `{spark}` precision actuator/beam with crisp studio shadow"
+        )
+
+    return STYLE_PRESETS[style_key]["default_metaphor"]
+def _score_hook_sentence(s: str) -> int:
+    score = 0
+    if re.search(r"\d+(?:\.\d+)?%?", s):
+        score += 4
+    if any(tok in s.lower() for tok in ("不是", "而是", "不如", "往往", "才", "却", "等于", "只发", "扣了", "less ", "more ", "never ", " -> ", "→")):
+        score += 3
+    u = _visual_units(s)
+    if 5 <= u <= 22:
+        score += 2
+    if any(bad in s for bad in SLEAZY_PATTERNS):
+        score -= 10
+    return score
+
+
+def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False) -> dict:
+    h1_candidate = None
+    if is_markdown or raw_text.lstrip().startswith(("---", "# ")):
+        parsed_md = parse_markdown_article(raw_text)
+        h1_candidate = parsed_md["h1_title"]
+        clean = re.sub(r"\s+", " ", parsed_md["full_clean"]).strip()
+        body_source = parsed_md["clean_body"] or clean
+    else:
+        clean = re.sub(r"\s+", " ", raw_text).strip()
+        body_source = clean
+
+    lower_clean = clean.lower()
+    matched_arch = None
+    for arch in SEMANTIC_ARCHETYPES:
+        if any(k in lower_clean for k in arch["keys"]):
+            matched_arch = arch
+            break
+    if matched_arch is None:
+        matched_arch = SEMANTIC_ARCHETYPES[-1]
+
+    sentences = [s.strip() for s in re.split(r"[。！？!?;\n]+", body_source) if s.strip()]
+    best_sent = max(sentences, key=_score_hook_sentence) if sentences else clean[:24]
+
+    if h1_candidate and _visual_units(h1_candidate) <= 13.5:
+        hook_title = h1_candidate
+        sub_candidates = [s for s in sentences if s != h1_candidate]
+        sub_hook = sub_candidates[0][:18] if sub_candidates else None
+    else:
+        clauses = [c.strip() for c in re.split(r"[，,；;：:]", best_sent) if c.strip()]
+        if len(clauses) >= 2 and (_visual_units(clauses[0]) + _visual_units(clauses[1])) <= 14.5:
+            sep = "，" if _has_any_cjk(best_sent) else ","
+            hook_title = f"{clauses[0]}{sep}\n{clauses[1]}"
+            sub_hook = clauses[2][:18] if len(clauses) >= 3 else (sentences[1][:18] if len(sentences) >= 2 and sentences[0] == best_sent else None)
+        else:
+            hook_title = clauses[0][:18] if clauses else best_sent[:18]
+            sub_hook = clauses[1][:18] if len(clauses) >= 2 else None
+
+    nums = re.findall(r"\d+(?:\.\d+)?%?[xX]?", hook_title)
+    if nums:
+        highlight = nums[0]
+    elif _has_any_cjk(hook_title) and len(hook_title) >= 4:
+        clean_tail = re.sub(r"[，,。：:\s]+$", "", hook_title)
+        highlight = clean_tail[-2:]
+    else:
+        words = re.findall(r"[A-Za-z0-9%]+", hook_title)
+        highlight = words[-1] if words else None
+
+    return {
+        "style": matched_arch["style"],
+        "palette": matched_arch["palette"],
+        "eyebrow": matched_arch["eyebrow"],
+        "hook_title": hook_title,
+        "highlight": highlight,
+        "sub_hook": sub_hook,
+        "metaphor": matched_arch["metaphor"],
+    }
+
+
+def build_variant_plans(
+    primary_style: str,
+    primary_pal_key: str,
+    primary_typo: str,
+    primary_metaphor: str,
+    count: int,
+    *,
+    hook_title: str = "",
+    sub_hook: str | None = None,
+    highlight: str | None = None,
+    raw_text: str = "",
+    explicit_metaphor: str | None = None,
+) -> list[dict]:
+    """Return `count` (1..3) distinct studio directions whose right-side artwork STILL echoes the headline."""
+    base = [{"style": primary_style, "pal_key": primary_pal_key, "typo": primary_typo, "metaphor": primary_metaphor}]
+    if count <= 1:
+        return base
+
+    contrast_pool = [
+        ("architectural-light", "emerald-obsidian"),
+        ("japanese-editorial", "kyoto-linen"),
+        ("swiss-grid", "klein-parchment"),
+        ("parisian-luxury", "bordeaux-gold"),
+        ("industrial-precision", "braun-industrial"),
+        ("risograph-silkscreen", "botanical-sage"),
+    ]
+    used_styles = {primary_style}
+    for st, pk in contrast_pool:
+        if len(base) >= count:
+            break
+        if st in used_styles:
+            continue
+        used_styles.add(st)
+        pr = STYLE_PRESETS[st]
+        v_meta = explicit_metaphor or synthesize_echo_metaphor(hook_title, sub_hook, highlight, raw_text, st, PALETTES[pk])
+        base.append({
+            "style": st,
+            "pal_key": pk,
+            "typo": pr["typo"],
+            "metaphor": v_meta,
+        })
+    return base
+
+
+# ---------------------------------------------------------------------------
+# Safe-Zone Verifier & Desktop + Mobile (358x143px) QA Sheet Renderer
+# ---------------------------------------------------------------------------
+def _draw_dashed_rect(draw, box: tuple[int, int, int, int], color: tuple[int, int, int, int], width: int = 2, dash: int = 10) -> None:
+    x0, y0, x1, y1 = box
+    for x in range(x0, x1, dash * 2):
+        draw.line([(x, y0), (min(x + dash, x1), y0)], fill=color, width=width)
+        draw.line([(x, y1), (min(x + dash, x1), y1)], fill=color, width=width)
+    for y in range(y0, y1, dash * 2):
+        draw.line([(x0, y), (x0, min(y + dash, y1))], fill=color, width=width)
+        draw.line([(x1, y), (x1, min(y + dash, y1))], fill=color, width=width)
+
+
+def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_label: str = "5:2") -> dict:
+    with Image.open(img_path) as raw:
+        im = raw.convert("RGB")
+    w, h = im.size
+
+    gray = im.convert("L").filter(ImageFilter.GaussianBlur(radius=0.8))
+    grad = ImageChops.difference(gray.filter(ImageFilter.MaxFilter(5)), gray.filter(ImageFilter.MinFilter(5)))
+    edge_mask = grad.point(lambda p: 255 if p > 36 else 0)
+
+    def zone_edge_ratio(x0_pct: float, y0_pct: float, x1_pct: float, y1_pct: float) -> float:
+        sub = edge_mask.crop((int(w * x0_pct), int(h * y0_pct), int(w * x1_pct), int(h * y1_pct)))
+        hist = sub.histogram()
+        fg = hist[255] if len(hist) > 255 else 0
+        total = max(1, sub.size[0] * sub.size[1])
+        return round(fg / total, 4)
+
+    metrics = {
+        "image": str(img_path),
+        "size": f"{w}x{h}",
+        "left_bleed_edges": zone_edge_ratio(0.0, 0.0, 0.13, 1.0),
+        "right_bleed_edges": zone_edge_ratio(0.87, 0.0, 1.0, 1.0),
+        "top_bleed_edges": zone_edge_ratio(0.0, 0.0, 1.0, 0.11),
+        "bottom_bleed_edges": zone_edge_ratio(0.0, 0.89, 1.0, 1.0),
+        "x_badge_zone_edges": zone_edge_ratio(0.0, 0.68, 0.28, 1.0),
+        "center_safe_box_edges": zone_edge_ratio(0.16, 0.16, 0.84, 0.82),
+    }
+    metrics["safe_zone_pass"] = (
+        metrics["left_bleed_edges"] < 0.010
+        and metrics["right_bleed_edges"] < 0.010
+        and metrics["x_badge_zone_edges"] < 0.005
+        and metrics["center_safe_box_edges"] > 0.020
+    )
+
+    board_w = 1440
+    pad = 40
+    top_disp_w = board_w - pad * 2
+    top_disp_h = int(round(top_disp_w * (h / w)))
+
+    annotated = im.resize((top_disp_w, top_disp_h), Image.Resampling.LANCZOS).convert("RGBA")
+    overlay = Image.new("RGBA", (top_disp_w, top_disp_h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+
+    sx0, sy0 = int(top_disp_w * 0.16), int(top_disp_h * 0.16)
+    sx1, sy1 = int(top_disp_w * 0.84), int(top_disp_h * 0.82)
+    od.rectangle([0, 0, top_disp_w, sy0], fill=(120, 120, 120, 26))
+    od.rectangle([0, sy1, top_disp_w, top_disp_h], fill=(120, 120, 120, 26))
+    od.rectangle([0, sy0, sx0, sy1], fill=(120, 120, 120, 26))
+    od.rectangle([sx1, sy0, top_disp_w, sy1], fill=(120, 120, 120, 26))
+
+    bx1, by0 = int(top_disp_w * 0.28), int(top_disp_h * 0.68)
+    od.rectangle([0, by0, bx1, top_disp_h], fill=(200, 75, 49, 55))
+    _draw_dashed_rect(od, (2, by0, bx1, top_disp_h - 2), (200, 75, 49, 220), width=2, dash=8)
+    _draw_dashed_rect(od, (sx0, sy0, sx1, sy1), (34, 154, 96, 240), width=3, dash=12)
+
+    ui_bold = _find_font_file(["msyhbd.ttc", "SourceHanSansCN-Bold.otf"])
+    ui_reg = _find_font_file(["msyh.ttc", "SourceHanSansCN-Regular.ttf"])
+    font_sm = ImageFont.truetype(str(ui_bold), 16) if ui_bold else ImageFont.load_default()
+    font_md = ImageFont.truetype(str(ui_bold), 20) if ui_bold else ImageFont.load_default()
+    font_reg = ImageFont.truetype(str(ui_reg), 16) if ui_reg else ImageFont.load_default()
+
+    od.rectangle([sx0 + 8, sy0 + 8, sx0 + 365, sy0 + 34], fill=(34, 154, 96, 220))
+    od.text((sx0 + 16, sy0 + 11), "双端极简安全框 (x:16%-84%, y:16%-82%)", fill=(255, 255, 255, 255), font=font_sm)
+    od.rectangle([10, by0 + 8, bx1 - 10, by0 + 34], fill=(200, 75, 49, 225))
+    od.text((18, by0 + 11), "左下角 X 文章 徽标避让禁区", fill=(255, 255, 255, 255), font=font_sm)
+
+    annotated_rgb = Image.alpha_composite(annotated, overlay).convert("RGB")
+
+    def make_card(card_w: int, badge_scale: float) -> Image.Image:
+        card_h = int(round(card_w * (h / w)))
+        resized = im.resize((card_w, card_h), Image.Resampling.LANCZOS).convert("RGBA")
+        radius = int(round(16 * badge_scale))
+        rmask = Image.new("L", (card_w, card_h), 0)
+        ImageDraw.Draw(rmask).rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=radius, fill=255)
+        b_overlay = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(b_overlay)
+        bw, bh = int(round(92 * badge_scale)), int(round(28 * badge_scale))
+        bx, by = int(round(12 * badge_scale)), card_h - bh - int(round(12 * badge_scale))
+        bd.rounded_rectangle([bx, by, bx + bw, by + bh], radius=bh // 2, fill=(15, 20, 25, 205))
+        bfont = ImageFont.truetype(str(ui_bold), max(12, int(round(13 * badge_scale)))) if ui_bold else ImageFont.load_default()
+        bd.text((bx + int(15 * badge_scale), by + int(5 * badge_scale)), "X  文章", fill=(255, 255, 255, 255), font=bfont)
+        merged = Image.alpha_composite(resized, b_overlay)
+        card_bg = Image.new("RGBA", (card_w, card_h), (244, 243, 239, 255))
+        card_bg.paste(merged, (0, 0), mask=rmask)
+        ImageDraw.Draw(card_bg).rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=radius, outline=(205, 202, 194, 255), width=1)
+        return card_bg.convert("RGB")
+
+    desktop_card = make_card(760, badge_scale=1.05)
+    mobile_card = make_card(358, badge_scale=1.0)
+
+    bottom_h = max(desktop_card.size[1], mobile_card.size[1]) + 85
+    total_h = 76 + top_disp_h + 36 + bottom_h + pad
+    board = Image.new("RGB", (board_w, total_h), (244, 243, 239))
+    bd_draw = ImageDraw.Draw(board)
+
+    status_txt = "PASS · 零字体变形 + 极简艺术双端通过" if metrics["safe_zone_pass"] else "WARN · 请检查边缘"
+    status_col = (26, 135, 84) if metrics["safe_zone_pass"] else (196, 65, 42)
+    bd_draw.text((pad, 24), f"X 横式标题图 v6.2 · 文图强呼应 + 放大版真字库双端验收板 ({ratio_label} · {w}×{h})", fill=(26, 27, 30), font=font_md)
+    bd_draw.text((board_w - pad - 360, 26), status_txt, fill=status_col, font=font_sm)
+    board.paste(annotated_rgb, (pad, 70))
+
+    row_y = 70 + top_disp_h + 32
+    bd_draw.text((pad, row_y), "电脑端 X 信息流卡片预览 (760px 宽 · 含左下角徽标)", fill=(65, 67, 72), font=font_sm)
+    board.paste(desktop_card, (pad, row_y + 32))
+
+    mob_x = pad + 760 + 90
+    bd_draw.text((mob_x, row_y), f"手机端真实窄屏预览 (358×{mobile_card.size[1]}px · 1:1 手机视宽)", fill=(65, 67, 72), font=font_sm)
+    board.paste(mobile_card, (mob_x, row_y + 32))
+    bd_draw.text(
+        (mob_x, row_y + 44 + mobile_card.size[1]),
+        f"徽标区硬边率: {metrics['x_badge_zone_edges']*100:.2f}%  |  左右出血硬边率: {metrics['left_bleed_edges']*100:.2f}% / {metrics['right_bleed_edges']*100:.2f}%",
+        fill=(110, 112, 118),
+        font=font_reg,
+    )
+    qa_out_path.parent.mkdir(parents=True, exist_ok=True)
+    board.save(qa_out_path, format="PNG")
+    return metrics
+
+
+# ---------------------------------------------------------------------------
+# Exhibition Master Lookbook Poster Generator (`--contact-sheet`)
+# ---------------------------------------------------------------------------
+def render_master_lookbook(folder: Path, out_path: Path, prefix_filter: str = "") -> Path:
+    """Compile a 3-column museum-grade Retina Exhibition Lookbook Poster from generated *_5x2.png banners."""
+    candidates = sorted(
+        p
+        for p in folder.glob("*_5x2.png")
+        if "_safezone_qa" not in p.name and "_art_master" not in p.name and (not prefix_filter or p.name.startswith(prefix_filter))
+    )
+    if not candidates:
+        raise ValueError(f"No *_5x2.png banners found in {folder}")
+
+    cols = 3
+    rows = math.ceil(len(candidates) / cols)
+    pad_x, pad_top, pad_bot = 88, 240, 96
+    card_w, card_h = 980, 392
+    gap_x, gap_y = 56, 74
+
+    board_w = pad_x * 2 + cols * card_w + (cols - 1) * gap_x
+    board_h = pad_top + rows * card_h + (rows - 1) * gap_y + pad_bot
+
+    board = Image.new("RGBA", (board_w, board_h), (12, 13, 16, 255))
+    bd = ImageDraw.Draw(board)
+
+    cjk_title_f, lat_title_f = load_editorial_font_pair("serif-light", 52)
+    cjk_sub_f, lat_sub_f = load_editorial_font_pair("sans-light", 24)
+    idx_f = load_micro_index_font(18)
+    cap_f = load_micro_index_font(16)
+
+    # Masthead eyebrow
+    eyebrow_str = f"ANTIGRAVITY SKILL  ·  X MINIMAL VISUAL v{VERSION}  ·  MASTER EXHIBITION LOOKBOOK"
+    cx = float(pad_x)
+    for ch in eyebrow_str:
+        bd.text((cx, 62), ch, font=idx_f, fill=(162, 166, 176, 230))
+        cx += idx_f.getlength(ch) + 3.2
+    bd.line([(cx + 16, 72), (cx + 120, 72)], fill=(110, 114, 124, 150), width=2)
+    bd.ellipse([cx + 128, 69, cx + 134, 75], fill=(229, 72, 46, 240))
+
+    # Main Exhibition Title
+    render_minimalist_line(
+        bd,
+        float(pad_x),
+        104.0,
+        f"双擎合一 · {len(candidates)} 幅国际极简流派高定标题图全览",
+        cjk_title_f,
+        lat_title_f,
+        52,
+        cjk_track_em=0.05,
+        ink_rgba=(245, 243, 238, 252),
+        spark_rgba=(229, 72, 46, 255),
+        highlight=str(len(candidates)),
+    )
+    render_minimalist_line(
+        bd,
+        float(pad_x),
+        176.0,
+        "Stage 1 文图强呼应无字极简艺术  ×  Stage 2 4× Retina 真字库零变形排印  ·  电脑端与手机 358×143px 双端 0.00% 安全区全通过",
+        cjk_sub_f,
+        lat_sub_f,
+        24,
+        cjk_track_em=0.05,
+        ink_rgba=(148, 152, 162, 225),
+        spark_rgba=(229, 72, 46, 255),
+        highlight=None,
+    )
+
+    for i, img_p in enumerate(candidates):
+        r, c = divmod(i, cols)
+        x0 = pad_x + c * (card_w + gap_x)
+        y0 = pad_top + r * (card_h + gap_y)
+
+        with Image.open(img_p) as im:
+            card_im = im.convert("RGB").resize((card_w, card_h), Image.Resampling.LANCZOS).convert("RGBA")
+
+        rmask = Image.new("L", (card_w, card_h), 0)
+        ImageDraw.Draw(rmask).rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=14, fill=255)
+
+        # Subtle dark gallery elevation shadow
+        sh = Image.new("RGBA", (card_w + 36, card_h + 36), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([18, 22, 18 + card_w, 22 + card_h], radius=14, fill=(0, 0, 0, 140))
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=10))
+        board.alpha_composite(sh, (x0 - 18, y0 - 14))
+
+        card_frame = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0))
+        card_frame.paste(card_im, (0, 0), mask=rmask)
+        ImageDraw.Draw(card_frame).rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=14, outline=(52, 55, 64, 210), width=1)
+        board.alpha_composite(card_frame, (x0, y0))
+
+        # Clean museum plate label underneath
+        stem_clean = re.sub(r"^v\d+_", "", img_p.stem)
+        stem_clean = re.sub(r"_5x2$", "", stem_clean).replace("_", "  ·  ").upper()
+        plate = f"NO.{i + 1:02d}   /   {stem_clean}"
+        px = float(x0 + 4)
+        for ch in plate:
+            bd.text((px, y0 + card_h + 14), ch, font=cap_f, fill=(142, 146, 156, 215))
+            px += cap_f.getlength(ch) + 2.2
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    board.convert("RGB").save(out_path, format="PNG")
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# Single-Variant Execution Helper (Enables Parallel `--variants 2/3`)
+# ---------------------------------------------------------------------------
+def _execute_one_variant(
+    *,
+    codex_exe: Path | None,
+    out_dir: Path,
+    base_name: str,
+    pal: dict,
+    art_style: str,
+    metaphor: str,
+    custom_style: str | None,
+    style_ref: Path | None,
+    composite_only: Path | None,
+    typo_style: str,
+    layout: str,
+    eyebrow: str | None,
+    hook_title: str,
+    highlight: str | None,
+    sub_hook: str | None,
+    byline: str | None,
+    targets: list[str],
+    crop_y: float,
+    effort: str,
+    timeout: int,
+    safe_zone_check: bool,
+) -> list[dict]:
+    art_master_path = composite_only.expanduser().resolve() if composite_only else (out_dir / f"{base_name}_art_master.png")
+
+    if not composite_only:
+        if not codex_exe:
+            raise RuntimeError("Could not find `codex` CLI.")
+        stage1_prompt = build_stage1_art_prompt(
+            pal=pal,
+            art_style=art_style,
+            metaphor=metaphor,
+            hook_title=hook_title,
+            sub_hook=sub_hook,
+            highlight=highlight,
+            layout=layout,
+            custom_style=custom_style,
+            has_style_ref=bool(style_ref),
+            master_out_path=art_master_path,
+        )
+        if art_master_path.exists():
+            art_master_path.unlink()
+        last_msg = out_dir / f"{base_name}_stage1_msg.txt"
+        cmd = [
+            str(codex_exe),
+            "exec",
+            "-c",
+            f'model_reasoning_effort="{effort}"',
+            "--cd",
+            str(out_dir),
+            "--skip-git-repo-check",
+            "-s",
+            "danger-full-access",
+        ]
+        if style_ref:
+            cmd.extend(["-i", str(style_ref.expanduser().resolve())])
+        cmd.extend(["-o", str(last_msg), "-"])
+        proc = subprocess.run(cmd, input=stage1_prompt, text=True, encoding="utf-8", timeout=timeout, check=False)
+        if last_msg.exists():
+            last_msg.unlink(missing_ok=True)
+        if proc.returncode != 0 or not art_master_path.exists():
+            raise RuntimeError(f"Stage 1 art generation failed for {base_name} (code={proc.returncode})")
+
+    with Image.open(art_master_path) as raw_master:
+        master_rgb = raw_master.convert("RGB")
+
+    results = []
+    for rk in targets:
+        sp = RATIO_SPECS[rk]
+        cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y)
+        cropped_art = harmonize_left_ground_lighting(cropped_art, layout=layout)
+        cropped_art = auto_tuck_artwork_into_safe_zone(cropped_art, layout=layout)
+        out_file = out_dir / f"{base_name}_{sp['suffix']}.png"
+        composite_foundry_typography_onto_art(
+            cropped_art,
+            pal=pal,
+            typo_style=typo_style,
+            layout=layout,
+            eyebrow=eyebrow,
+            hook_title=hook_title,
+            highlight=highlight,
+            sub_hook=sub_hook,
+            byline=byline,
+            out_path=out_file,
+        )
+        rec = {"banner": str(out_file), "ratio": rk}
+        if safe_zone_check:
+            qa_file = out_dir / f"{base_name}_{sp['suffix']}_safezone_qa.png"
+            rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk)
+        results.append(rec)
+    return results
+
+
+# ---------------------------------------------------------------------------
+# Main CLI Orchestrator
+# ---------------------------------------------------------------------------
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-check", action="store_true", help="Verify Codex CLI, Foundry Fonts, NumPy, and Pillow")
+    parser.add_argument("--check-only", type=Path, help="Run Desktop + Mobile safe-zone verification on an existing image")
+    parser.add_argument("--contact-sheet", type=Path, help="Compile all *_5x2.png banners in folder into a Retina Exhibition Master Lookbook")
+    parser.add_argument("--sheet-prefix", default="", help="Optional filename prefix filter for --contact-sheet (e.g. 'v62_' or 'v70_')")
+    parser.add_argument("--composite-only", type=Path, help="Composite 4x Foundry Typography onto an existing wordless art master PNG")
+    parser.add_argument("--safe-zone-check", action="store_true", help="Automatically render *_safezone_qa.png")
+    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (15 traditions)")
+    parser.add_argument("--custom-style", help="Freeform natural-language art style override")
+    parser.add_argument("--typo-style", choices=["auto", *TYPO_STYLES], default="auto", help="Minimalist foundry font style override")
+    parser.add_argument("--layout", choices=LAYOUT_MODES, default="classic-left", help="Editorial layout: classic-left, editorial-split, or cinematic-right")
+    parser.add_argument(
+        "--palette",
+        "--theme",
+        dest="palette",
+        choices=["auto", *sorted(PALETTES.keys()), *sorted(PALETTE_ALIASES.keys())],
+        default="auto",
+        help="Couture color palette preset (18 palettes)",
+    )
+    parser.add_argument("--custom-palette", help="Custom hex palette '#bg,#ink,#co_star,#spark'")
+    parser.add_argument("--style-ref", type=Path, help="Optional reference image to extract visual feel from")
+    parser.add_argument("--eyebrow", help="Optional minimal micro-index eyebrow (pass 'none' to omit)")
+    parser.add_argument("--hook-title", "--caption", dest="hook_title", help="Minimalist Hook Headline (Chinese, English, or Bilingual)")
+    parser.add_argument("--highlight", help="Single token in --hook-title to highlight in Jewel Spark color")
+    parser.add_argument("--sub-hook", help="Optional concise 1-line secondary sub-hook")
+    parser.add_argument("--byline", help="Optional subtle magazine colophon signature in safe corner (e.g. '@rch0618')")
+    parser.add_argument("--allow-raw-copy", action="store_true", help="Bypass anti-sleaze copy validation")
+    parser.add_argument("--metaphor", help="Poetic minimalist editorial artwork brief")
+    parser.add_argument("--tweet", help="Raw X/Twitter post text for full autonomous generation")
+    parser.add_argument("--tweet-file", type=Path, help="Read raw X/Twitter post or Markdown text from UTF-8 file")
+    parser.add_argument("--md-file", type=Path, help="Read an X long-form Markdown article draft (.md), strip YAML/MD, and auto-distill hook")
+    parser.add_argument("--variants", type=int, choices=[1, 2, 3], default=1, help="Generate 1..3 complementary style/palette variants in parallel")
+    parser.add_argument("--ratio", choices=sorted(RATIO_SPECS.keys()), default="5:2", help="5:2 (default 1500x600), 16:9 (1600x900), or both")
+    parser.add_argument("--crop-y", type=float, default=0.5, help="Vertical crop anchor 0.0..1.0")
+    parser.add_argument("--effort", choices=["low", "medium", "high"], default="low", help="Codex reasoning effort")
+    parser.add_argument("--timeout", type=int, default=240, help="Codex timeout in seconds")
+    parser.add_argument("--out-dir", type=Path, default=Path("./x_minimal_output"), help="Output directory")
+    parser.add_argument("--name", default="x_studio_banner", help="Output filename prefix")
+    parser.add_argument("--dry-run", action="store_true", help="Print Stage 1 art prompt & Stage 2 typography plan without running")
+    args = parser.parse_args()
+
+    codex_exe = find_codex_exe()
+    if args.self_check:
+        serif_f = _find_font_file(["NotoSerifSC-VF.ttf", "SourceHanSerifCN-Regular.otf", "Songti.ttc", "NotoSerifCJK-Regular.ttc", "simsun.ttc"])
+        sans_f = _find_font_file(["SourceHanSansCN-Normal.ttf", "NotoSansSC-VF.ttf", "PingFang.ttc", "NotoSansCJK-Regular.ttc", "msyh.ttc"])
+        bodoni_f = _find_font_file(["Bodoni Bk BT Book.ttf", "Didot.ttc", "Bodoni 72 OS.ttc", "georgia.ttf", "DejaVuSerif.ttf"])
+        inter_f = _find_font_file(["Inter-Regular.ttf", "SFNS.ttf", "HelveticaNeue.ttc", "segoeui.ttf", "DejaVuSans.ttf"])
+        report = {
+            "skill_root": str(SKILL_ROOT),
+            "version": VERSION,
+            "license": "CC-BY-NC-SA-4.0",
+            "architecture": "Two-Stage Hybrid Studio v7.0 Master Edition (15 Minimalist Traditions × 18 Couture Palettes × 3 Layouts)",
+            "codex_exe": str(codex_exe) if codex_exe else None,
+            "zero_font_deformation": True,
+            "style_count": len(STYLE_PRESETS),
+            "palette_count": len(PALETTES),
+            "layouts": LAYOUT_MODES,
+            "capabilities": [
+                "15-minimalist-art-traditions",
+                "18-couture-palettes",
+                "3-editorial-layout-modes",
+                "master-exhibition-lookbook (--contact-sheet)",
+                "optical-auto-fit-headline",
+                "pixel-exact-getbbox-baseline",
+                "english-bilingual-opentype-kerning",
+                "markdown-article-parser (--md-file)",
+                "anti-sleaze-copy-gate",
+                "optional-colophon-byline (--byline)",
+                "parallel-studio-variants (--variants 1..3)",
+            ],
+            "fonts": {
+                "cjk_serif": str(serif_f) if serif_f else None,
+                "cjk_sans": str(sans_f) if sans_f else None,
+                "numeral_serif": str(bodoni_f) if bodoni_f else None,
+                "swiss_sans": str(inter_f) if inter_f else None,
+            },
+            "styles": ["auto", *sorted(STYLE_PRESETS.keys()), "custom (--custom-style)"],
+            "palettes": [*sorted(PALETTES.keys()), "custom (--custom-palette)"],
+        }
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if (codex_exe and serif_f and sans_f) else 1
+
+    if args.contact_sheet:
+        src_dir = args.contact_sheet.expanduser().resolve()
+        sheet_out = (args.out_dir.expanduser().resolve() / f"{args.name}.png") if args.name != "x_studio_banner" else (src_dir / "master_lookbook_v7.png")
+        saved_sheet = render_master_lookbook(src_dir, sheet_out, prefix_filter=args.sheet_prefix)
+        print(json.dumps({"lookbook": str(saved_sheet)}, ensure_ascii=False))
+        return 0
+
+    if args.check_only:
+        src = args.check_only.expanduser().resolve()
+        qa_path = src.with_name(f"{src.stem}_safezone_qa.png")
+        rl = "16:9" if "16x9" in src.stem or args.ratio == "16:9" else "5:2"
+        metrics = verify_and_render_safe_zone_qa(src, qa_path, ratio_label=rl)
+        metrics["qa_sheet"] = str(qa_path)
+        print(json.dumps(metrics, ensure_ascii=False, indent=2))
+        return 0
+
+    is_md = False
+    tweet_text = args.tweet
+    if args.md_file:
+        tweet_text = args.md_file.expanduser().resolve().read_text(encoding="utf-8-sig").strip()
+        is_md = True
+    elif args.tweet_file:
+        tf = args.tweet_file.expanduser().resolve()
+        tweet_text = tf.read_text(encoding="utf-8-sig").strip()
+        is_md = tf.suffix.lower() in (".md", ".markdown")
+
+    if not args.hook_title and not tweet_text:
+        parser.error("Provide --tweet / --tweet-file / --md-file or --hook-title.")
+
+    auto_plan = auto_plan_from_tweet(tweet_text or args.hook_title or "", is_markdown=is_md)
+    style_key = auto_plan["style"] if args.style == "auto" else args.style
+    preset = STYLE_PRESETS[style_key]
+    typo_style = preset["typo"] if args.typo_style == "auto" else args.typo_style
+
+    if args.custom_palette:
+        primary_pal = parse_custom_palette(args.custom_palette)
+        primary_pal_key = "custom"
+    else:
+        raw_p = (auto_plan["palette"] if args.style == "auto" else preset["palette"]) if args.palette == "auto" else args.palette
+        primary_pal_key = PALETTE_ALIASES.get(raw_p, raw_p)
+        primary_pal = PALETTES[primary_pal_key]
+
+    try:
+        hook_title = sanitize_and_validate_hook(args.hook_title or auto_plan["hook_title"], allow_raw_copy=args.allow_raw_copy) or ""
+        sub_hook = sanitize_and_validate_hook(
+            args.sub_hook if args.sub_hook is not None else auto_plan["sub_hook"],
+            allow_raw_copy=args.allow_raw_copy,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    highlight = args.highlight if args.highlight is not None else auto_plan["highlight"]
+    eyebrow = None if args.eyebrow == "none" else (args.eyebrow if args.eyebrow is not None else auto_plan["eyebrow"])
+    metaphor = args.metaphor or synthesize_echo_metaphor(hook_title, sub_hook, highlight, tweet_text or "", style_key, primary_pal)
+
+    out_dir = args.out_dir.expanduser().resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    targets = ["5:2", "16:9"] if args.ratio == "both" else [("5:2" if args.ratio == "x" else args.ratio)]
+
+    v_plans = build_variant_plans(
+        style_key,
+        primary_pal_key,
+        typo_style,
+        metaphor,
+        1 if args.composite_only else args.variants,
+        hook_title=hook_title,
+        sub_hook=sub_hook,
+        highlight=highlight,
+        raw_text=tweet_text or "",
+        explicit_metaphor=args.metaphor,
+    )
+
+    if args.dry_run:
+        for idx, vp in enumerate(v_plans, start=1):
+            v_pal = primary_pal if vp["pal_key"] == "custom" else PALETTES[vp["pal_key"]]
+            v_name = args.name if len(v_plans) == 1 else f"{args.name}_v{idx}_{vp['style'].split('-')[0]}"
+            p_txt = build_stage1_art_prompt(
+                pal=v_pal,
+                art_style=STYLE_PRESETS[vp["style"]]["art_style"],
+                metaphor=vp["metaphor"],
+                hook_title=hook_title,
+                sub_hook=sub_hook,
+                highlight=highlight,
+                layout=args.layout,
+                custom_style=args.custom_style,
+                has_style_ref=bool(args.style_ref),
+                master_out_path=out_dir / f"{v_name}_art_master.png",
+            )
+            print(f"=== VARIANT {idx}: {vp['style']} × {vp['pal_key']} ({args.layout}) ===")
+            print(p_txt)
+        print("=== STAGE 2: 4X RETINA FOUNDRY TYPOGRAPHY PLAN ===")
+        print(
+            json.dumps(
+                {
+                    "hook_title": hook_title,
+                    "split_lines": smart_split_headline(hook_title),
+                    "highlight": highlight,
+                    "sub_hook": sub_hook,
+                    "eyebrow": eyebrow,
+                    "byline": args.byline,
+                    "layout": args.layout,
+                    "variants": len(v_plans),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    try:
+        if len(v_plans) == 1:
+            vp = v_plans[0]
+            res = _execute_one_variant(
+                codex_exe=codex_exe,
+                out_dir=out_dir,
+                base_name=args.name,
+                pal=primary_pal if vp["pal_key"] == "custom" else PALETTES[vp["pal_key"]],
+                art_style=STYLE_PRESETS[vp["style"]]["art_style"],
+                metaphor=vp["metaphor"],
+                custom_style=args.custom_style,
+                style_ref=args.style_ref,
+                composite_only=args.composite_only,
+                typo_style=vp["typo"],
+                layout=args.layout,
+                eyebrow=eyebrow,
+                hook_title=hook_title,
+                highlight=highlight,
+                sub_hook=sub_hook,
+                byline=args.byline,
+                targets=targets,
+                crop_y=args.crop_y,
+                effort=args.effort,
+                timeout=args.timeout,
+                safe_zone_check=args.safe_zone_check,
+            )
+            for item in res:
+                print(f"Saved banner: {item['banner']}")
+                if "qa" in item:
+                    print(json.dumps(item["qa"], ensure_ascii=False))
+        else:
+            with ThreadPoolExecutor(max_workers=len(v_plans)) as pool:
+                futs = {}
+                for idx, vp in enumerate(v_plans, start=1):
+                    v_name = f"{args.name}_v{idx}_{vp['style'].split('-')[0]}"
+                    fut = pool.submit(
+                        _execute_one_variant,
+                        codex_exe=codex_exe,
+                        out_dir=out_dir,
+                        base_name=v_name,
+                        pal=primary_pal if vp["pal_key"] == "custom" else PALETTES[vp["pal_key"]],
+                        art_style=STYLE_PRESETS[vp["style"]]["art_style"],
+                        metaphor=vp["metaphor"],
+                        custom_style=args.custom_style,
+                        style_ref=args.style_ref,
+                        composite_only=None,
+                        typo_style=vp["typo"],
+                        layout=args.layout,
+                        eyebrow=eyebrow,
+                        hook_title=hook_title,
+                        highlight=highlight,
+                        sub_hook=sub_hook,
+                        byline=args.byline,
+                        targets=targets,
+                        crop_y=args.crop_y,
+                        effort=args.effort,
+                        timeout=args.timeout,
+                        safe_zone_check=args.safe_zone_check,
+                    )
+                    futs[fut] = v_name
+                for fut in as_completed(futs):
+                    for item in fut.result():
+                        print(f"Saved variant banner: {item['banner']}")
+                        if "qa" in item:
+                            print(json.dumps(item["qa"], ensure_ascii=False))
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 4
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

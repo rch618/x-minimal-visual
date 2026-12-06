@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+output/
+out/
+x_minimal_output/
+tmp/
+*.tmp
+*_stage1_msg.txt
+*_codex_prompt.txt
+*_codex_last_msg.txt
+*_art_master.png

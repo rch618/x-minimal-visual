@@ -1,0 +1,37 @@
+X Minimal Visual · 极简钩子标题图双擎制版室 (x-minimal-visual)
+Copyright (c) 2026 rch618 (https://github.com/rch618)
+
+Original Repository:
+https://github.com/rch618/x-minimal-visual
+
+========================================================================
+LICENSE & ATTRIBUTION SUMMARY (中文 / English)
+========================================================================
+
+本项目采用「知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议」（CC BY-NC-SA 4.0）：
+
+1. 个人非商业免费使用（Personal / Non-Commercial Use）
+   个人学习、研究、个人自媒体（X / 公众号 / 个人博客等）非商业内容创作可自由免费使用。
+
+2. 修改、二次开发与再分发必须署名并开源（Attribution + ShareAlike）
+   任何基于本 Skill、双阶制版架构、视觉锚图、提示词规范、色盘矩阵或脚本进行的修改、衍生、翻译或再分发，均必须：
+   - 明确署名原作者 `rch618` 并附带原始仓库链接（https://github.com/rch618/x-minimal-visual）；
+   - 清晰标明所作修改；
+   - 以完全相同的 CC BY-NC-SA 4.0 协议公开开源发布，严禁抹去署名、洗稿打包或闭源垄断。
+
+3. 商业用途须单独获取授权（Commercial Licensing Required）
+   任何商业用途（包括但不限于：企业/MCN/设计机构商业客户交付、集成至付费软件/SaaS/浏览器插件/API 服务、商业课程/付费社群打包售卖、商业广告批量生产等）均不包含在 CC BY-NC-SA 4.0 免费许可范围内。
+   如需商业授权，请通过本仓库 GitHub Issues 联系作者 `rch618` 获取书面商业许可。
+
+4. 第三方字库与商标合规说明（Third-Party Fonts & Trademarks Notice）
+   - 本仓库不打包、不分发任何第三方字体二进制文件；排版引擎在用户本地调用操作系统内置字体或用户自行安装的开源字库（如 SIL Open Font License 授权的 Noto Serif SC / Source Han Sans / Inter 等）。
+   - 文中提及的 X (Twitter) 及相关版式尺寸仅作技术兼容性适配说明，相关商标归各自权利人所有。
+
+------------------------------------------------------------------------
+
+This project is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License (CC BY-NC-SA 4.0).
+
+- Personal & Non-Commercial Use: Permitted free of charge for personal study, research, and personal non-commercial creator posts.
+- Attribution & ShareAlike: Any modifications, forks, translations, or derivative works MUST credit `rch618` with a link to https://github.com/rch618/x-minimal-visual, indicate changes made, and be distributed publicly under the same CC BY-NC-SA 4.0 license.
+- Commercial Use: NOT permitted under CC BY-NC-SA 4.0. Any commercial usage (agency/client deliverables, paid SaaS/apps/extensions, paid courses/communities, commercial ad production, etc.) requires a separate written commercial license from `rch618` via GitHub Issues.
+- Third-Party Fonts Notice: No font binaries are bundled or redistributed in this repository; Stage 2 typography renders locally using OS-installed or open-source SIL OFL fonts (e.g., Noto Serif SC, Source Han Sans, Inter) on the user's machine.

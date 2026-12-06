@@ -1,0 +1,144 @@
+# X Minimal Visual · 极简钩子标题图双擎制版室
+
+> **Two-Stage Hybrid Studio Agent Skill (`v7.0`)** — Generate scroll-stopping, museum-grade horizontal hook cover images (`5:2` X Articles & `16:9` X Posts) uniting **wordless headline-resonant minimalist editorial art** with **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
+
+<p align="left">
+  <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
+</p>
+
+[![Version: 7.0.0](https://img.shields.io/badge/Version-v7.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-C9372C.svg)](./LICENSE)
+[![Styles & Palettes: 15 × 18](https://img.shields.io/badge/Matrix-15%20Styles%20%C3%97%2018%20Palettes-1D4ED8.svg)](#the-15-minimalist-art-traditions)
+[![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
+
+Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare. **X Minimal Visual (`v7.0`)** solves both by replicating how *The New Yorker*, *Monocle*, *Kinfolk*, and Nippon Design Center actually print magazine covers:
+
+1. **Stage 1 · The Editorial Illustrator**: Generates a seamless archival paper/mineral canvas + **100% wordless minimalist artwork** whose physical proportion, state change, and single jewel-spark accent color directly embody your headline's thesis;
+2. **Stage 2 · The `4×` Retina Foundry Typographer**: Composites real vector OpenType/Variable fonts (`Noto Serif SC` + `Bodoni` or `Source Han Sans` + `Inter`) at `6000×2400` supersampling with `getbbox` optical baseline alignment, GPOS pair-kerning, and 4% paper-fiber ink integration — **0.000% stroke deformation, 0.00% Desktop & Mobile (`358×143px`) safe-zone error**.
+
+```bash
+# One-line install (Antigravity / OpenAI Codex / Claude Code / Cursor)
+npx skills add rch618/x-minimal-visual
+```
+
+![Master Exhibition Lookbook](./assets/master_lookbook_v7.jpg)
+
+---
+
+## Signature Gallery · Headline-Resonant Minimalism
+
+| 01 · Song-Dynasty Zen Ink (`oriental-zen-ink`) | 02 · Wabi-Sabi 24K Kintsugi (`kintsugi-ceramic`) |
+| --- | --- |
+| ![Oriental Zen Ink](./assets/showcase_examples/01_oriental_zen_ink.jpg) | ![Kintsugi Ceramic](./assets/showcase_examples/02_kintsugi_ceramic.jpg) |
+
+| 03 · Magritte Poetic Surrealism (`surreal-poetic`) | 04 · Kinfolk Botanical Herbarium (`botanical-herbarium`) |
+| --- | --- |
+| ![Magritte Surreal](./assets/showcase_examples/03_surreal_poetic.jpg) | ![Botanical Herbarium](./assets/showcase_examples/04_botanical_herbarium.jpg) |
+
+| 05 · Cyanotype Reverse Layout (`cinematic-right`) | 06 · Ru-Kiln Optical Caustics (`refractive-caustics`) |
+| --- | --- |
+| ![Cyanotype Compass](./assets/showcase_examples/05_cyanotype_cinematic_right.jpg) | ![Refractive Caustics](./assets/showcase_examples/06_refractive_caustics.jpg) |
+
+| 07 · Swiss 80/20 Reduction (`swiss-grid`) | 08 · Parisian Balance Scale (`parisian-luxury`) |
+| --- | --- |
+| ![Swiss Reduction](./assets/showcase_examples/07_swiss_grid_reduction.jpg) | ![Parisian Scale](./assets/showcase_examples/08_parisian_luxury_scale.jpg) |
+
+| 09 · Unclosed `0` Loop (`architectural-light`) | 10 · Pure-English `10x` Fulcrum (`tech-futurist`) |
+| --- | --- |
+| ![Architectural Zero](./assets/showcase_examples/09_architectural_light_zero.jpg) | ![English Leverage](./assets/showcase_examples/10_english_futurist_leverage.jpg) |
+
+| 11 · Blind-Debossed `9 of 10` Grid (`lavender-slate`) | 12 · Dieter Rams Rotary Detent (`industrial-precision`) |
+| --- | --- |
+| ![Lavender Grid](./assets/showcase_examples/11_lavender_elimination_grid.jpg) | ![Braun Dial](./assets/showcase_examples/12_braun_industrial_dial.jpg) |
+
+---
+
+## Dual-Viewport Safe-Zone Engineering (`760px` Desktop + `358×143px` 1:1 Mobile)
+
+Every banner is verified against X's outer crop bleed AND the bottom-left **`X 文章` / `X Article` pill-badge exclusion zone (`x: 0%–28%, y: 68%–100%`)** across all 3 layout modes:
+
+| `classic-left` Safe-Zone QA (`0.00%` Bleed) | `cinematic-right` Reverse Layout QA (`0.00%` Bleed) |
+| --- | --- |
+| ![Classic Left QA](./assets/showcase_examples/qa_classic_left_safezone.jpg) | ![Cinematic Right QA](./assets/showcase_examples/qa_cinematic_right_safezone.jpg) |
+
+---
+
+## Key Features (`v7.0`)
+
+- **15 East-meets-West Minimalist Art Traditions**: Goes far beyond rigid geometric blocks — spanning *Song-Dynasty Zen dry-brush ink*, *24K Kintsugi stoneware*, *René Magritte poetic surrealism*, *Kinfolk pressed herbarium*, *19th-century Prussian cyanotype*, *Ru-kiln optical caustics*, *Issey Miyake sculptural silk*, *Bauhaus paper collage*, *Kenya Hara paper relief*, *New Yorker silkscreen*, *Tadao Ando Tyndall light*, *Swiss frosted vellum*, *Dieter Rams industrial dials*, *Parisian velvet scales*, and *Linear dark optics*.
+- **18 Couture Color Palettes + Custom Hex**: Curated `70 : 20 : 6 : 4` museum palettes (`xuan-rice-paper`, `kintsugi-clay`, `song-celadon`, `magritte-sky`, `kinfolk-oat`, `cyanotype-prussian`, `kyoto-linen`, `klein-parchment`, `emerald-obsidian`, `zurich-cobalt`, `bordeaux-gold`, `braun-industrial`, etc.) plus `--custom-palette "#bg,#ink,#co_star,#spark"`.
+- **Headline-to-Artwork Semantic & Chromatic Echo**: Automatically translates exact numbers (`80%`, `100 → 0`, `9 of 10`, `10x`), contrasts, and your `--highlight` color into the physical structure of the right-side artwork.
+- **Zero-Deformation `4×` Retina Foundry Typography**:
+  - Commanding optical auto-fit sizing (`71–79px` headlines + `26px` sub-hooks on `5:2`);
+  - Pixel-exact `getbbox()` ink-bounds alignment, native OpenType GPOS pair-kerning for English/bilingual text, and uniform `0.19em` CJK-Latin spacing;
+  - Built-in anti-sleaze clickbait gate (`哥删了吧` / `！！！` auto-blocked).
+- **3 Layout Modes + `.md` Long-Form Workflow + Parallel Pitching**:
+  - `--layout classic-left | editorial-split | cinematic-right`;
+  - `--md-file article.md` strips UTF-8 BOM, YAML frontmatter, and Markdown syntax to distill hooks automatically;
+  - `--variants 2` or `3` pitches multiple art directions in parallel via `ThreadPoolExecutor`;
+  - `--contact-sheet ./out` compiles a 3-column Retina Exhibition Lookbook poster in 2 seconds.
+
+---
+
+## Quick Install
+
+### Option 1 · One-Line Install via `skills` CLI (Recommended)
+
+```bash
+npx skills add rch618/x-minimal-visual
+```
+
+### Option 2 · Clone Manually into Your Agent's Skills Directory
+
+```bash
+# Antigravity:   ~/.gemini/config/skills/x-minimal-visual
+# OpenAI Codex:  ~/.codex/skills/x-minimal-visual
+# Claude Code:   ~/.claude/skills/x-minimal-visual
+# Universal:     ~/.agents/skills/x-minimal-visual
+
+git clone https://github.com/rch618/x-minimal-visual.git ~/.agents/skills/x-minimal-visual
+pip install pillow numpy
+```
+
+---
+
+## Usage
+
+### 1. In Chat (Antigravity / Codex / Claude Code / Cursor)
+
+> "Use `x-minimal-visual` to generate a `5:2` X Article cover for this draft — try `kintsugi-ceramic` or `oriental-zen-ink`."  
+> "Generate 3 style variants (`--variants 3`) for my tweet: 'Less code, 10x leverage. Put context in the system, not the prompt.'"
+
+### 2. Via CLI (`scripts/generate.py`)
+
+```bash
+# 1. Verify Codex CLI, local system/open-source fonts, Pillow, and NumPy
+python scripts/generate.py --self-check
+
+# 2. Generate from raw tweet or explicit hook + Desktop/Mobile safe-zone QA sheet
+python scripts/generate.py \
+  --style surreal-poetic --palette magritte-sky \
+  --eyebrow "01 / PARADOX" \
+  --hook-title "看起来最轻的捷径，\n代价往往最重" --highlight "最重" \
+  --sub-hook "所有命运馈赠的安逸，都在暗中标好了重量" \
+  --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_paradox
+
+# 3. Generate directly from an X Article Markdown draft (.md) with reverse layout & colophon
+python scripts/generate.py \
+  --md-file ./my_article.md --style cyanotype-blueprint --layout cinematic-right \
+  --byline "@yourhandle" --ratio both --safe-zone-check --out-dir ./output --name article_cover
+
+# 4. Build a 3-column Retina Exhibition Master Lookbook from generated banners
+python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook
+```
+
+---
+
+## License & Commercial Use
+
+This project is released under the **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)](./LICENSE)** — see **[NOTICE](./NOTICE)** for the bilingual summary:
+
+1. **Personal & Non-Commercial Use**: Free for personal study, research, and personal non-commercial social/blog posts.
+2. **Attribution & ShareAlike**: Any fork, modification, translation, or redistribution **must** credit **[rch618](https://github.com/rch618)** with a link to `https://github.com/rch618/x-minimal-visual` and **must** be released publicly under the same **CC BY-NC-SA 4.0** license.
+3. **Commercial Licensing**: Commercial usage (agency/client deliverables, paid SaaS/apps/extensions, paid courses/communities, commercial ad production) is **not** covered by the free license — please open an issue on GitHub to obtain a written commercial license from `rch618`.
+4. **Font Compliance**: Zero font binaries are bundled in this repository; typography renders locally using OS-installed or open-source SIL OFL fonts on your machine.
