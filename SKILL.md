@@ -14,7 +14,7 @@ metadata:
   version: "8.0.1"
 ---
 
-# X Minimal Visual v8.0 · 极简钩子标题图双擎制版室
+# X Minimal Visual v8.0.1 · 极简钩子标题图双擎制版室
 
 Replicates the real two-stage cover production pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, and Song-Dynasty Oriental minimalism (`计白当黑`) so every X Article (`5:2`) or X Post (`16:9`) header combines **scroll-stopping hook clarity, poetic visual wit, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
@@ -62,7 +62,7 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
   - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
 - **Mandatory Pure 2-Element Sculptural Abstraction ("神似而非形似")**: Match the breathtaking museum restraint of the 24 style showcase templates! NEVER stuff literal narrative props (mixing consoles, coffee bowls, stacked black UI bars, miniature furniture, extra spheres, gadgets, or book spines) on top of a minimalist sculptural motif. Every artwork must use **AT MOST TWO pure sculptural forms** (1 calm structural form + 1 luminous/tactile accent spark) suspended in generous empty space, evoking the headline's tension through **pure geometry, light, and material**—never literal illustration. Always keep hook lines ultra-crisp (**6–9 CJK chars/line**) so typography locks at commanding `72–79px` scale.
 - **Persistent Brand Style Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**:
-  - Top X creators maintain **one signature style OR a cohesive 2–3 column visual trio** across their timeline rather than switching across 15 unrelated styles randomly.
+  - Top X creators maintain **one signature style OR a cohesive 2–3 column visual trio** across their timeline rather than switching across 24 unrelated styles randomly.
   - Check `locked_profile` in `python scripts/generate.py --self-check` (or `--show-default`).
   - **When `locked_profile` is already set** (`mode: "pool"` or single `style`): Do NOT pass `--style` or `--palette` overrides unless the user explicitly asks for a specific style! In `pool` mode, `generate.py` automatically picks the highest-affinity style from the user's locked favorites (and `--variants 3` pitches all 3 locked favorites side-by-side!), while you craft a fresh headline-resonant `--metaphor` for each new post.
   - **When `locked_profile` is `null` (first-time setup)** and the user picks 1 favorite style or 2–3 favorite styles: immediately persist it via `--lock-style` (for 1 style) or `--lock-pool "style1:pal1,style2:pal2,style3:pal3"` (for 2–3 favorite styles)!
@@ -104,4 +104,4 @@ python scripts/generate.py --show-default   # Inspect current lock (use --unlock
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook
 ```
 
-See [references/visual-dna.md](./references/visual-dna.md) for layout & safe-zone specifications and [references/hook-playbook.md](./references/hook-playbook.md) for the 15-style metaphor matrix.
+See [references/visual-dna.md](./references/visual-dna.md) for layout & safe-zone specifications and [references/hook-playbook.md](./references/hook-playbook.md) for the 24-style metaphor matrix.

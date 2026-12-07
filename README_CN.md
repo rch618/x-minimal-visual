@@ -1,17 +1,17 @@
 # 极简钩子标题图双擎制版室 · X Minimal Visual
 
-> **双阶混合制版通用 Agent Skill（`v8.0` 旗舰大师版 · 24 大流派 × 27 套色盘 × AI 主编语义提炼）** — 专为 X（Twitter）长文封面（`5:2` `1500×600`）与推文头图（`16:9` `1600×900`）打造，内置 **AI 主编级双行短钩子与物理隐喻提炼器**、**个人品牌与多栏目画风池锁定（`--lock-style` / `--lock-pool`）**，将**「文图强呼应」无字极简艺术**与 **100.000% 绝对零变形的 `4×` Retina 真字库排印**合二为一。
+> **双阶混合制版通用 Agent Skill（`v8.0.1` 旗舰大师版 · 24 大流派 × 27 套色盘 × AI 主编语义提炼 × 2 元素纯雕塑极简）** — 专为 X（Twitter）长文封面（`5:2` `1500×600`）与推文头图（`16:9` `1600×900`）打造，内置 **AI 主编级双行短钩子与物理隐喻提炼器**、**2 元素纯雕塑抽象铁律（神似而非形似）**、**个人品牌与多栏目画风池锁定（`--lock-style` / `--lock-pool`）**，将**无字极简艺术**与 **100.000% 绝对零变形的 `4×` Retina 真字库排印**合二为一。
 
 <p align="left">
   <a href="./README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-[![Version: 8.0.0](https://img.shields.io/badge/Version-v8.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
+[![Version: 8.0.1](https://img.shields.io/badge/Version-v8.0.1-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v80-旗舰版)
+[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v801-旗舰版)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
 
-纯 AI 生图写中文字体必变形、笔画必粘连粗笨；纯代码画几何图形又过于单薄简陋。**X Minimal Visual（`v7.0`）** 复刻《纽约客》《Monocle》《Kinfolk》与宋画「计白当黑」的真实杂志双工序制版流：
+纯 AI 生图写中文字体必变形、笔画必粘连粗笨；纯代码画几何图形又过于单薄简陋。**X Minimal Visual（`v8.0.1`）** 复刻《纽约客》《Monocle》《Kinfolk》与宋画「计白当黑」的真实杂志双工序制版流：
 
 1. **Stage 1 · 极简艺术插画师**：绘制全幅无缝肌理底纸 + **100% 纯无字极简主视觉**，并在数量、比例、物理状态与唯一焦点色上直接呼应标题矛盾——**简约而绝不简单**；
 2. **Stage 2 · `4×` Retina 真字库排印师**：直接调用本地矢量字库（`Noto Serif SC` + `Bodoni` 或 `Source Han Sans` + `Inter`）做 `6000×2400` 4 倍超采样叠印，内置 `getbbox` 像素级基线对齐、中英原生字偶距（Kerning）与 4% 纸纤维油墨微咬合——**字体 0.000% 变形，电脑端与手机端 `358×143px` 窄屏 `0.00%` 安全区零遮挡**。
@@ -65,12 +65,13 @@ npx skills add rch618/x-minimal-visual
 
 ---
 
-## 核心特性（`v8.0` 旗舰版）
+## 核心特性（`v8.0.1` 旗舰版）
 
-- **AI 主编级语义抽标题 & 原子级中文断行引擎（`v8.0`）**：直读 `.md` 长文或推文时，自动进行深度语义提炼，输出对仗利落的双行短钩子（每行 6–10 字）、平实完整副标与「一物一光一动作反差」专属物理隐喻；内置「数字+量词原子锁」（绝不把 `3 分钟`、`2000 人`、`10 万` 劈成两行）与双向黄金视觉体量校准。
+- **2 元素纯雕塑抽象铁律（`v8.0.1` · 神似而非形似）**：在 Stage 1 画师指令与 AI 主编提炼层双重硬约束——每张主视觉**最多只允许 2 个纯净雕塑/材质元素**（1 个克制结构主体 + 1 个唯一焦点色高光），严禁在极简画面里堆砌写实道具（控台、杯碗、黑横条、多余摆件等），确保每一篇真实长文封面都具备与 24 大样板模板同等的高级留白与超大号排版张力。
+- **AI 主编级语义抽标题 & 原子级中文断行引擎（`v8.0`）**：直读 `.md` 长文或推文时，自动进行深度语义提炼，输出对仗利落的双行短钩子（每行 6–9 字）、平实完整副标与「一物一光一动作反差」专属物理隐喻；内置「数字+量词原子锁」（绝不把 `3 分钟`、`2000 人`、`4000 多万` 劈成两行）与双向黄金视觉体量校准。
 - **单风格锁定 + 2~3 套专属栏目画风池锁定（`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`）**：既可锁定唯一固定风格，也可把最中意的 2–3 套同色温画风锁定为「个人专属栏目池」（写入 `~/.x-minimal-visual/profile.json`）；此后新帖自动在你的专属画风池内按题材智能匹配，传 `--variants 3` 则直接并行出齐你锁定的 3 套专属风格供三选一。
 - **24 大东西方博物馆级极简艺术流派 × 27 套大师高定色盘（`648` 种正交组合）**：涵盖**宋韵宣纸飞白水墨**、**侘寂黑陶 24K 金缮**、**汝窑天青水晶焦散**、**川濑巴水木刻水印**、**敦煌千年矿物岩彩**、**卡洛·斯卡帕罗马洞石镶铜**、**瑞士等高线测绘浮雕**、**一纸成型折痕光影**、**特瑞尔日食天体光冕**、**透明轴测线框与实心内核**、**磨砂树脂散射透光**、**牛津铜版蚀刻平行细线**、**马格利特超现实诗意极简**、**Kinfolk 植物标本**、**19 世纪普鲁士蓝晒**、**三宅一生雕塑丝绸**、**包豪斯手工撕边拼贴**、**原研哉手工纸浮雕**、**纽约客丝网叠印**、**安藤忠雄建筑丁达尔光影**、**瑞士磨砂透叠**、**博朗拉丝金属旋钮**、**巴黎高定丝绒天平**与 **Linear 暗夜光学棱镜**。
-- **18 套大师高定色盘 + 无限自定义 Hex**：严守 `70 : 20 : 6 : 4` 黄金色彩配比，支持 `--custom-palette "#底色,#字色,#辅色,#焦点色"`。
+- **27 套大师高定色盘 + 无限自定义 Hex**：严守 `70 : 20 : 6 : 4` 黄金色彩配比（含 16 套浅色收藏底纸 + 11 套深色暗调底板），支持 `--custom-palette "#底色,#字色,#辅色,#焦点色"`。
 - **强制「文图强呼应」隐喻引擎**：自动将标题里的具体比值（`80%`、`100 → 0`、`10 删 9`、`10x`）、核心转折与 `--highlight` 焦点色映射为右侧图形的物理结构。
 - **放大版光学自适应真字库排印（中 / 英 / 双语全兼容）**：
   - `5:2` 画幅下主标题 `71–79px`、副标 `26px`，根据每行真实渲染宽度与高度自动收敛防越界；
@@ -79,7 +80,7 @@ npx skills add rch618/x-minimal-visual
 - **3 种杂志构图 × `.md` 长文直读 × 多流派并行比稿 × 全览展板**：
   - 支持 `--layout classic-left | editorial-split | cinematic-right`；
   - 支持 `--md-file` 直接解析 Markdown 长文草稿（自动剥离 BOM/YAML/MD 语法，完美衔接推特长文发布流）；
-  - 支持 `--variants 2/3` 多线程并行生成不同流派供比稿，以及 `--contact-sheet` 一键合成 `3×6` 博物馆级全览展板。
+  - 支持 `--variants 2/3` 多线程并行生成不同流派供比稿，以及 `--contact-sheet` 一键合成 3 列 Retina 博物馆级全览展板。
 
 ---
 
@@ -134,7 +135,7 @@ python scripts/generate.py \
 python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left
 python scripts/generate.py --lock-pool "industrial-precision:braun-industrial,architectural-light:nordic-petrol,refractive-caustics:song-celadon"
 python scripts/generate.py --md-file ./next_post.md --out-dir ./output --name next_cover  # 自动在已锁定画风池内按题材匹配！
-python scripts/generate.py --unlock-style                                                 # 随时解锁恢复 15 流派自动匹配
+python scripts/generate.py --unlock-style                                                 # 随时解锁恢复 24 流派自动匹配
 
 # 5. 一键合成 3 列 Retina 博物馆级全览大师展板
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook

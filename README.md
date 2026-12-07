@@ -1,17 +1,17 @@
 # X Minimal Visual · 极简钩子标题图双擎制版室
 
-> **Two-Stage Hybrid Studio Agent Skill (`v8.0`)** — Generate scroll-stopping, museum-grade horizontal hook cover images (`5:2` X Articles & `16:9` X Posts) across **24 Minimalist Art Traditions × 27 Couture Palettes (`648` combinations)**, uniting **AI Chief Editorial Director hook & physical-metaphor distillation**, **persistent Brand Style / Trio Pool Lock (`--lock-style` / `--lock-pool`)**, and **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
+> **Two-Stage Hybrid Studio Agent Skill (`v8.0.1`)** — Generate scroll-stopping, museum-grade horizontal hook cover images (`5:2` X Articles & `16:9` X Posts) across **24 Minimalist Art Traditions × 27 Couture Palettes (`648` combinations)**, uniting **AI Chief Editorial Director hook & physical-metaphor distillation**, **Pure 2-Element Sculptural Abstraction**, **persistent Brand Style / Trio Pool Lock (`--lock-style` / `--lock-pool`)**, and **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
 
 <p align="left">
   <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
 </p>
 
-[![Version: 8.0.0](https://img.shields.io/badge/Version-v8.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
+[![Version: 8.0.1](https://img.shields.io/badge/Version-v8.0.1-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v80)
+[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v801)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
 
-Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare. **X Minimal Visual (`v7.0`)** solves both by replicating how *The New Yorker*, *Monocle*, *Kinfolk*, and Nippon Design Center actually print magazine covers:
+Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare. **X Minimal Visual (`v8.0.1`)** solves both by replicating how *The New Yorker*, *Monocle*, *Kinfolk*, and Nippon Design Center actually print magazine covers:
 
 1. **Stage 1 · The Editorial Illustrator**: Generates a seamless archival paper/mineral canvas + **100% wordless minimalist artwork** whose physical proportion, state change, and single jewel-spark accent color directly embody your headline's thesis;
 2. **Stage 2 · The `4×` Retina Foundry Typographer**: Composites real vector OpenType/Variable fonts (`Noto Serif SC` + `Bodoni` or `Source Han Sans` + `Inter`) at `6000×2400` supersampling with `getbbox` optical baseline alignment, GPOS pair-kerning, and 4% paper-fiber ink integration — **0.000% stroke deformation, 0.00% Desktop & Mobile (`358×143px`) safe-zone error**.
@@ -65,12 +65,13 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 
 ---
 
-## Key Features (`v8.0`)
+## Key Features (`v8.0.1`)
 
+- **Pure 2-Element Sculptural Abstraction (`v8.0.1` · "神似而非形似")**: Hard-enforces museum-grade restraint in both Stage 1 art direction and AI editorial distillation — **at most 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival space, strictly banning literal prop-stuffing (gadgets, consoles, bowls, stacked UI bars, miniature furniture) so real article covers match the breathtaking cleanliness of the 24 style showcase templates.
 - **AI Chief Editorial Director & Atomic Line-Breaker (`v8.0`)**: Reads raw `.md` drafts or tweets semantically to distill symmetric, zero-sleaze 2-line hooks + bespoke physical-tension visual metaphors; built-in atomic CJK numeral-unit tokenizer prevents ever splitting numbers from units (`3 分钟`, `2000 人`, `10 万`).
 - **Persistent Brand Style & Curated Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**: Lock either **1 signature style** OR a **curated 2–3 style column trio** (`~/.x-minimal-visual/profile.json`). Every future post automatically routes within your locked visual identity (and `--variants 3` pitches your 3 locked favorites side-by-side) while crafting a fresh visual metaphor for each new headline.
 - **24 East-meets-West Minimalist Art Traditions × 27 Couture Palettes (`648` Preset Combinations)**: Spans *Song-Dynasty Zen dry-brush ink*, *24K Kintsugi stoneware*, *Kawase Hasui Shin-Hanga woodblock*, *Dunhuang mineral fresco*, *Carlo Scarpa Roman travertine & brass*, *Swisstopo elevation contours*, *single-sheet scored origami crease*, *James Turrell solar eclipse*, *Bauhaus X-ray axonometric wireframe*, *Sabine Marcelis frosted resin*, *Oxford copperplate intaglio engraving*, *René Magritte poetic surrealism*, *Kinfolk herbarium*, *Prussian cyanotype*, *Ru-kiln optical caustics*, *Issey Miyake sculptural silk*, *Bauhaus paper collage*, *Kenya Hara paper relief*, *New Yorker silkscreen*, *Tadao Ando Tyndall light*, *Swiss frosted vellum*, *Dieter Rams industrial dials*, *Parisian velvet scales*, and *Linear dark optics*.
-- **18 Couture Color Palettes + Custom Hex**: Curated `70 : 20 : 6 : 4` museum palettes (`xuan-rice-paper`, `kintsugi-clay`, `song-celadon`, `magritte-sky`, `kinfolk-oat`, `cyanotype-prussian`, `kyoto-linen`, `klein-parchment`, `emerald-obsidian`, `zurich-cobalt`, `bordeaux-gold`, `braun-industrial`, etc.) plus `--custom-palette "#bg,#ink,#co_star,#spark"`.
+- **27 Couture Color Palettes + Custom Hex**: Curated `70 : 20 : 6 : 4` museum palettes (`xuan-rice-paper`, `kintsugi-clay`, `song-celadon`, `hasui-twilight`, `dunhuang-ochre`, `milan-travertine`, `alpine-glacier`, `alabaster-coral`, `eclipse-obsidian`, `graphite-amber`, `pearl-persimmon`, `oxford-cream`, `magritte-sky`, `kinfolk-oat`, `cyanotype-prussian`, `kyoto-linen`, `klein-parchment`, `emerald-obsidian`, `zurich-cobalt`, `bordeaux-gold`, `braun-industrial`, etc.) plus `--custom-palette "#bg,#ink,#co_star,#spark"`.
 - **Headline-to-Artwork Semantic & Chromatic Echo**: Automatically translates exact numbers (`80%`, `100 → 0`, `9 of 10`, `10x`), contrasts, and your `--highlight` color into the physical structure of the right-side artwork.
 - **Zero-Deformation `4×` Retina Foundry Typography**:
   - Commanding optical auto-fit sizing (`71–79px` headlines + `26px` sub-hooks on `5:2`);
@@ -135,7 +136,7 @@ python scripts/generate.py \
 python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left
 python scripts/generate.py --lock-pool "industrial-precision:braun-industrial,architectural-light:nordic-petrol,refractive-caustics:song-celadon"
 python scripts/generate.py --md-file ./next_post.md --out-dir ./output --name next_cover  # Auto-routes inside your locked brand pool!
-python scripts/generate.py --unlock-style                                                 # Reset back to 15-style auto mode
+python scripts/generate.py --unlock-style                                                 # Reset back to 24-style auto mode
 
 # 5. Build a 3-column Retina Exhibition Master Lookbook from generated banners
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook

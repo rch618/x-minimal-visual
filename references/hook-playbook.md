@@ -1,20 +1,30 @@
-# Hook & 15-Style Metaphor Playbook v7.0（去油腻真钩子 × 15 大流派文图强呼应谱系）
+# Hook & 24-Style Pure Sculptural Metaphor Playbook v8.0.1（去油腻真钩子 × 24 大流派 2 元素纯雕塑呼应谱系）
 
-Beyond geometric slabs, v7.0 unlocks **organic, Oriental Zen, ceramic, botanical, surrealist, and optical minimalist metaphors** so every X post feels like a bespoke *New Yorker* / *Kinfolk* / *Monocle* commission:
+> **Golden Rule (`v8.0.1` · 神似而非形似)**: NEVER stuff literal narrative gadgets (mixing consoles, bowls, black UI bars, miniature furniture, extra icons) on top of a minimalist motif! Every cover uses **AT MOST 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival paper space, paired with ultra-crisp **6–9 CJK chars/line** hooks.
 
-| Style Preset (`--style`) | Default Palette | Best Tweet Mood / Topic | Signature Headline-Resonant Metaphor Example |
+| Style Preset (`--style`) | Default Palette | Best Tweet Mood / Topic | Signature Pure 2-Element Metaphor |
 | --- | --- | --- | --- |
-| `oriental-zen-ink` | `xuan-rice-paper` | 内功、笃定、东方哲学、境界 | `真正的高手，从不解释自己` → 宣纸大片留白上一道枯笔飞白圆弧 + 一滴朱砂印泥 |
-| `kintsugi-ceramic` | `kintsugi-clay` | 踩坑、复盘、韧性、反脆弱、护城河 | `踩过的坑，后来都成了护城河` → 粗陶暗底上的黑陶碗裂痕，被一道发光 24K 金缮愈合 |
-| `surreal-poetic` | `magritte-sky` | 认知反常识、轻与重、捷径与代价 | `看起来最轻的捷径，代价往往最重` → 一只纤巧红纸气球用细线悬吊起沉重玄武岩方石 |
-| `botanical-herbarium` | `kinfolk-oat` | 长期主义、慢即是快、生活美学 | `慢下来，反而走得最快` → 晨窗斜影下的压花橄榄枝标本与一颗熟透琥珀果实 |
-| `cyanotype-blueprint` | `cyanotype-prussian` | 战略方向、方法论、底层图纸 | `方向错了，越努力越危险` → 普鲁士蓝晒星盘细线被一枚黄铜指北针锁定正北 |
-| `refractive-caustics` | `song-celadon` | 极致专注、单点打穿、洞察本质 | `把一件事做透，胜过十件半成品` → 汝窑天青纸上透明水晶卵石将漫射光聚为一粒朱砂火点 |
+| `oriental-zen-ink` | `xuan-rice-paper` | 内功、笃定、东方哲学、境界 | 宣纸大片留白上一道枯笔飞白圆弧 + 一滴朱砂印泥 |
+| `kintsugi-ceramic` | `kintsugi-clay` | 踩坑、复盘、韧性、反脆弱、护城河 | 粗陶暗底上的黑陶碗裂痕，被一道发光 24K 金缮愈合 |
+| `surreal-poetic` | `magritte-sky` | 认知反常识、轻与重、捷径与代价 | 一只纤巧红纸气球用细线悬吊起沉重玄武岩方石 |
+| `botanical-herbarium` | `kinfolk-oat` | 长期主义、慢即是快、生活美学 | 晨窗斜影下的压花橄榄枝标本与一颗熟透琥珀果实 |
+| `cyanotype-blueprint` | `cyanotype-prussian` | 战略方向、方法论、底层图纸 | 普鲁士蓝晒星盘细线被一枚黄铜指北针锁定正北 |
+| `refractive-caustics` | `song-celadon` | 极致专注、单点打穿、洞察本质 | 汝窑天青纸上透明水晶卵石将漫射光聚为一粒朱砂火点 |
 | `sculptural-silk` | `hermes-ochre` | 柔中带刚、张力、品牌质感 | 紧绷真丝薄纱轻托起一颗实心赤陶球体的柔光褶皱 |
 | `bauhaus-collage` | `klein-parchment` | 创意重构、跨界组合、先锋观点 | 手工撕边厚棉卡纸层叠构成与珊瑚红圆片支点 |
-| `japanese-editorial` | `kyoto-linen` | 个人故事、时间跨度、温润叙事 | 撕边压凹手工纸工资单 + 亚麻细线牵系京都朱红折纸封缄 |
-| `swiss-grid` | `klein-parchment` / `lavender-slate` | 80/20 减法、排除法、系统工程 | 4 块磨砂退场释放 1 枚珊瑚红棱锥 / 9 空盲压凹槽留 1 枚莓红凸柱 |
-| `architectural-light` | `emerald-obsidian` / `nordic-petrol` | 信号与噪音、逆向窄门、清醒独立 | 百页薄纸消散旁立一枚未闭口柿红 `0` 环 / 拥挤暗石旁劈出向阳窄门 |
-| `parisian-luxury` | `bordeaux-gold` | 商业定价、高客单、信任溢价 | 极简天平一端廉价纸签投下沉重黑影，另一端一颗实心香槟金球平衡 |
-| `industrial-precision` | `braun-industrial` | 产品克制、交互减法、效率工具 | 铝面板左侧封平旧按键，右侧单枚放射拉丝信号橙三环旋钮 |
-| `tech-futurist` | `linear-space` / `zurich-cobalt` | AI Agent、代码杠杆、底层系统 | 杂乱银丝穿过紫靛棱镜化作一束冰青激光 / 微小白珠撬起琥珀巨球 |
+| `japanese-editorial` | `kyoto-linen` | 个人故事、时间跨度、温润叙事 | 压凹手工纸留白 + 亚麻细线牵系京都朱红折纸封缄 |
+| `risograph-silkscreen` | `botanical-sage` | 叙事转折、破局出圈、独立观点 | 轻盈套印门洞结构透出一束暖阳几何色面 |
+| `swiss-grid` | `klein-parchment` / `lavender-slate` | 80/20 减法、排除法、系统工程 | 磨砂透叠体块退场释放 1 枚珊瑚红棱锥 / 9 空盲压留 1 枚凸柱 |
+| `architectural-light` | `emerald-obsidian` / `nordic-petrol` | 信号与噪音、逆向窄门、清醒独立 | 清水混凝土暗影被一束温暖丁达尔斜光切开 |
+| `parisian-luxury` | `bordeaux-gold` | 商业定价、高客单、信任溢价 | 极简天平一端薄纸投下黑影，另一端一颗实心香槟金球稳压 |
+| `industrial-precision` | `braun-industrial` | 产品克制、交互减法、效率工具 | 阳极氧化铝面板上唯一一枚放射拉丝信号橙刻度旋钮 |
+| `tech-futurist` | `linear-space` / `zurich-cobalt` | AI Agent、代码杠杆、底层系统 | 杂乱细丝穿过紫靛光学棱镜化作一束纯粹冰青激光 |
+| `woodblock-ukiyo` | `hasui-twilight` | 远行、逆风、沉着笃定、东方式史诗 | 川濑巴水暮蓝渐变木刻波纹中浮现一盏暖朱红微光 |
+| `dunhuang-mineral` | `dunhuang-ochre` | 非遗、美学工艺、东方大匠、打磨 | 敦煌旧矿白纸上一缕石绿矿彩轻浪托起朱砂鎏金飞帛 |
+| `terrazzo-stone` | `milan-travertine` | 建筑感、长期积累、阶梯沉淀 | 罗马洞石逐级退台镶嵌一道哑光黄铜细线与红大理石点睛 |
+| `topographical-contour` | `alpine-glacier` | 从零到千万、登顶、复利增长路径 | 7 层冰川白 2.5D 等高线逐级攀升，山顶只立一枚朱红测绘标针 |
+| `origami-crease` | `alabaster-coral` / `nordic-petrol` | 灵感破界、开源诞生、表里反差 | 整张无接缝棉纸一刀对角利落翻折，露出内层温暖光面 |
+| `eclipse-celestial` | `eclipse-obsidian` | 时代拐点、聚焦爆发、宏观洞察 | 极黑日全食本影圆盘边缘绽放唯一一粒日冕琥珀钻石环高光 |
+| `wireframe-axonometric` | `graphite-amber` | 工作流拆解、系统透明化、多步串联 | 6 格钛银轴测透视线框通透串联，内部锁定一颗熔岩橙实心内核 |
+| `frosted-dichroic` | `pearl-persimmon` | 边界划清、迷雾看清、去伪存真 | 一块立式喷砂磨砂玻璃半遮柿红圆球：左柔焦模糊，越界右瞬清 |
+| `letterpress-intaglio` | `oxford-cream` | 深度专栏、经典论述、历史纵深 | 18 世纪牛津铜版平行细线蚀刻天球仪 + 唯一一滴火漆红印 |
