@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
-"""X Minimal Visual v7.2 — Master Exhibition & Brand Identity Edition (15 Traditions × 18 Couture Palettes × Brand Style Lock).
+"""X Minimal Visual v9.0 — Full-Article Editorial Visual Suite (24 Traditions × 27 Palettes × Titled/Wordless Covers + Unified Section Inline Illustrations).
 
-v7.2 Flagship Architecture:
-  - Persistent Brand Style Lock (`--lock-style` / `--show-default` / `--unlock-style`): pick ONE signature style once,
-    and every future cover automatically inherits your locked visual DNA while dynamically echoing each new headline.
-  - 15 International & Oriental Minimalist Traditions (all 15 wired into smart semantic auto-routing):
-      japanese-editorial, swiss-grid, industrial-precision, risograph-silkscreen, tech-futurist, architectural-light,
-      parisian-luxury, oriental-zen-ink, kintsugi-ceramic, surreal-poetic, botanical-herbarium, cyanotype-blueprint,
-      sculptural-silk, bauhaus-collage, refractive-caustics (+ unlimited `--custom-style` & `--style-ref`).
-  - 18 Couture Color Palettes (+ unlimited `--custom-palette "#bg,#ink,#co_star,#spark"`).
-  - 3 Editorial Layout Modes (`--layout`): `classic-left`, `editorial-split`, and `cinematic-right`.
-  - Content-Aware Vertical Master Cropping + Optical Horizontal Midline Alignment (zero clipped tops/bottoms).
-  - Built-in Exhibition Master Lookbook Generator (`--contact-sheet <dir>` -> museum-grade 3-column Retina poster).
+v9.0 Flagship Architecture:
+  - Three Cohesive Visual Modes (`--mode cover | wordless-cover | inline`, `--wordless`, and `--article-pack`):
+      1. Titled Hook Cover (`cover`): Stage 1 wordless minimalist art + Stage 2 `4x` Retina zero-deformation foundry typography.
+      2. Wordless Pure Cover (`wordless-cover` / `--wordless`): Golden-centered `5:2` (`1500x600`) or `16:9` pure minimalist cover
+         designed for X Article cards (which already display the H1 title below the image), keeping `0.00%` X-badge & bleed clearance.
+      3. Full-Article Unified Inline Suite (`--article-pack` / `--mode inline`): Parses every section of an `.md` article, locks ONE
+         unified `(style, palette)` visual anchor across the entire article, analyzes each section's concrete insight, and generates
+         non-repetitive Pure 2-Element inline illustrations (`16:9` / `3:2` / `5:2`) + illustrated Markdown + curatorial storyboard.
+  - Persistent Brand Style & Trio Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`).
+  - 24 International & Oriental Minimalist Traditions × 27 Couture Color Palettes (`648` combinations).
+  - Pure 2-Element Sculptural Abstraction ("神似而非形似" — strictly zero literal gadget/prop clutter).
   - 0.000% Font Deformation (`4x` Retina Foundry OpenType/VF) & 0.00% Desktop + Mobile (`358x143px`) Safe-Zone Pass.
 """
 
@@ -39,7 +39,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "8.0.1"
+VERSION = "9.0.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
@@ -758,13 +758,15 @@ STYLE_PRESETS: dict[str, dict] = {
 }
 
 LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right"]
+VISUAL_MODES = ["cover", "wordless-cover", "inline"]
 
 TYPO_STYLES = ["serif-light", "serif-medium", "sans-light", "sans-normal", "sans-medium"]
 
 RATIO_SPECS = {
     "5:2": {"label": "5:2 X Article cover banner", "width": 1500, "height": 600, "suffix": "5x2"},
     "x": {"label": "5:2 X Article cover banner", "width": 1500, "height": 600, "suffix": "5x2"},
-    "16:9": {"label": "16:9 X feed horizontal title card", "width": 1600, "height": 900, "suffix": "16x9"},
+    "16:9": {"label": "16:9 X feed / inline editorial illustration", "width": 1600, "height": 900, "suffix": "16x9"},
+    "3:2": {"label": "3:2 Magazine inline editorial illustration", "width": 1500, "height": 1000, "suffix": "3x2"},
     "both": {"label": "Dual horizontal export (5:2 + 16:9)", "width": 1500, "height": 600, "suffix": "5x2"},
 }
 
@@ -943,7 +945,7 @@ def _normalize_mixed_spacing(text: str) -> str:
 def sanitize_and_validate_hook(text: str | None, *, allow_raw_copy: bool = False) -> str | None:
     if text is None:
         return None
-    cleaned = text.strip()
+    cleaned = text.replace("\\n", "\n").strip()
     if not allow_raw_copy:
         for bad in SLEAZY_PATTERNS:
             if bad in cleaned:
@@ -953,7 +955,7 @@ def sanitize_and_validate_hook(text: str | None, *, allow_raw_copy: bool = False
         # Calm down screaming exclamation marks (`！！！` -> clean break or calm tone)
         cleaned = re.sub(r"[!！]{2,}", "", cleaned)
         cleaned = re.sub(r"[!！]$", "", cleaned)
-    return cleaned.strip()
+    return cleaned.strip().rstrip("。")
 
 
 def _compute_lat_y_offset(cjk_font: ImageFont.FreeTypeFont, lat_font: ImageFont.FreeTypeFont, text: str) -> float:
@@ -1089,6 +1091,7 @@ _ATOMIC_HEADLINE_TOKEN_RE = re.compile(
 
 def smart_split_headline(title: str) -> list[str]:
     """v8.0 Atomic Semantic Line-Breaker: never splits inside `number + unit` (`3 分钟`, `2000 人`), quotes, or English words, and balances visual width."""
+    title = title.replace("\\n", "\n")
     if "\n" in title:
         return [ln.strip() for ln in title.split("\n") if ln.strip()]
     t = re.sub(r"\s+", " ", title.strip())
@@ -1182,6 +1185,8 @@ def center_crop_pil(
             edges = np.asarray(grad, dtype=np.uint8) > 36
             if layout == "cinematic-right":
                 sub_edges = edges[:, int(w * 0.25) : int(w * 0.50)]
+            elif layout in ("wordless-center", "inline-center"):
+                sub_edges = edges[:, int(w * 0.20) : int(w * 0.80)]
             else:
                 sub_edges = edges[:, int(w * 0.48) : int(w * 0.94)]
             ys, _ = np.where(sub_edges)
@@ -1354,6 +1359,203 @@ def auto_tuck_artwork_into_safe_zone(art_banner: Image.Image, layout: str = "cla
 
     ground_img.paste(patch_scaled, (dest_x, dest_y), mask_img)
     return ground_img
+
+
+def harmonize_centered_border_lighting(art_img: Image.Image) -> Image.Image:
+    """Flatten any accidental outer-corner vignette on wordless covers / inline illustrations while preserving paper grain."""
+    w, h = art_img.size
+    arr = np.asarray(art_img, dtype=np.float32)
+    low_freq = np.asarray(art_img.filter(ImageFilter.GaussianBlur(radius=max(24, w // 26))), dtype=np.float32)
+    top_strip = low_freq[int(h * 0.03) : int(h * 0.12), int(w * 0.15) : int(w * 0.85), :]
+    bot_strip = low_freq[int(h * 0.88) : int(h * 0.97), int(w * 0.30) : int(w * 0.85), :]
+    ref_pixels = np.concatenate([top_strip.reshape(-1, 3), bot_strip.reshape(-1, 3)], axis=0)
+    target_rgb = np.median(ref_pixels, axis=0)[None, None, :]
+
+    xs = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :]
+    ys = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    edge_dist = np.minimum(np.minimum(xs / 0.16, (1.0 - xs) / 0.16), np.minimum(ys / 0.16, (1.0 - ys) / 0.16))
+    border_w = (1.0 - np.clip(edge_dist, 0.0, 1.0))
+    border_w = (0.5 - 0.5 * np.cos(border_w * math.pi)) * 0.55
+    corrected = arr + (target_rgb - low_freq) * border_w[:, :, None]
+    return Image.fromarray(np.clip(corrected + 0.5, 0, 255).astype(np.uint8), mode="RGB")
+
+
+def auto_tuck_centered_artwork(art_img: Image.Image, *, protect_x_badge: bool = True) -> Image.Image:
+    """Center and calibrate golden sculptural presence for wordless covers (protecting bottom-left X badge) and inline illustrations."""
+    w, h = art_img.size
+    arr = np.asarray(art_img, dtype=np.float32)
+    gray_pil = art_img.convert("L").filter(ImageFilter.GaussianBlur(radius=0.8))
+    grad_pil = ImageChops.difference(gray_pil.filter(ImageFilter.MaxFilter(5)), gray_pil.filter(ImageFilter.MinFilter(5)))
+    edges = np.asarray(grad_pil, dtype=np.uint8) > 36
+
+    # Ignore tiny 1% outer border noise when measuring sculpture bounds
+    inner = np.zeros_like(edges)
+    inner[int(h * 0.02) : int(h * 0.98), int(w * 0.02) : int(w * 0.98)] = edges[int(h * 0.02) : int(h * 0.98), int(w * 0.02) : int(w * 0.98)]
+    ys, xs = np.where(inner)
+    if len(xs) < 30:
+        return art_img
+
+    ax0, ax1 = float(np.percentile(xs, 0.5)), float(np.percentile(xs, 99.5))
+    ay0, ay1 = float(np.percentile(ys, 0.5)), float(np.percentile(ys, 99.5))
+    cur_w = max(1.0, ax1 - ax0)
+    cur_h = max(1.0, ay1 - ay0)
+
+    badge_edges = int(inner[int(h * 0.67) :, : int(w * 0.285)].sum()) if protect_x_badge else 0
+
+    if protect_x_badge:
+        min_x_ok, max_x_ok = w * 0.285, w * 0.845
+        min_y_ok, max_y_ok = h * 0.130, h * 0.860
+        tx0, tx1 = w * 0.315, w * 0.715
+        ty0, ty1 = h * 0.175, h * 0.805
+        too_timid = cur_h < h * 0.28 and cur_w < w * 0.16
+    else:
+        min_x_ok, max_x_ok = w * 0.145, w * 0.855
+        min_y_ok, max_y_ok = h * 0.130, h * 0.870
+        tx0, tx1 = w * 0.230, w * 0.770
+        ty0, ty1 = h * 0.185, h * 0.815
+        too_timid = cur_h < h * 0.24 and cur_w < w * 0.18
+
+    cx_cur = (ax0 + ax1) * 0.5
+    off_center = abs(cx_cur - (tx0 + tx1) * 0.5) > w * 0.11
+
+    if not too_timid and not off_center and badge_edges < 12 and ax0 >= min_x_ok and ax1 <= max_x_ok and ay0 >= min_y_ok and ay1 <= max_y_ok:
+        return art_img
+
+    max_up = 1.32 if too_timid else 0.98
+    scale = max(0.60, min(max_up, (tx1 - tx0) / cur_w, (ty1 - ty0) / cur_h))
+
+    # Synthesize clean seamless archival paper ground from whichever side strip is cleanest
+    left_strip = arr[:, int(w * 0.01) : int(w * 0.13), :]
+    right_strip = arr[:, int(w * 0.87) : int(w * 0.99), :]
+    left_busy = float(edges[:, int(w * 0.01) : int(w * 0.13)].mean())
+    right_busy = float(edges[:, int(w * 0.87) : int(w * 0.99)].mean())
+    clean_strip = left_strip if left_busy <= right_busy else right_strip
+    strip_w = clean_strip.shape[1]
+    mirrored = clean_strip[:, ::-1, :]
+
+    ground = np.zeros_like(arr)
+    pos = 0
+    flip = False
+    while pos < w:
+        tile = mirrored if flip else clean_strip
+        take = min(strip_w, w - pos)
+        bw = min(28, take)
+        if pos > 0 and bw > 4:
+            ramp = (0.5 - 0.5 * np.cos(np.linspace(0, math.pi, bw, dtype=np.float32)))[None, :, None]
+            ground[:, pos : pos + bw, :] = ground[:, pos - bw : pos, :] * (1.0 - ramp) + tile[:, :bw, :] * ramp
+            if take > bw:
+                ground[:, pos + bw : pos + take, :] = tile[:, bw:take, :]
+        else:
+            ground[:, pos : pos + take, :] = tile[:, :take, :]
+        pos += take
+        flip = not flip
+    ground_img = Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8), mode="RGB")
+
+    px0 = max(0, int(ax0 - w * 0.06))
+    px1 = min(w, int(ax1 + w * 0.06))
+    py0 = max(0, int(ay0 - h * 0.08))
+    py1 = min(h, int(ay1 + h * 0.08))
+    patch = art_img.crop((px0, py0, px1, py1))
+    nw = max(16, int(round(patch.width * scale)))
+    nh = max(16, int(round(patch.height * scale)))
+    patch_s = patch.resize((nw, nh), Image.Resampling.LANCZOS)
+
+    new_cx = (tx0 + tx1) * 0.5
+    new_cy = (ty0 + ty1) * 0.5
+    dest_x = int(round(new_cx - ((ax0 + ax1) * 0.5 - px0) * scale))
+    dest_y = int(round(new_cy - ((ay0 + ay1) * 0.5 - py0) * scale))
+
+    mask_arr = np.ones((nh, nw), dtype=np.float32)
+    fx = min(84, max(20, nw // 6))
+    fy = min(64, max(18, nh // 6))
+    rx = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, fx, dtype=np.float32))
+    ry = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, fy, dtype=np.float32))
+    mask_arr[:, :fx] *= rx[None, :]
+    mask_arr[:, -fx:] *= rx[::-1][None, :]
+    mask_arr[:fy, :] *= ry[:, None]
+    mask_arr[-fy:, :] *= ry[::-1][:, None]
+    ground_img.paste(patch_s, (dest_x, dest_y), Image.fromarray(np.clip(mask_arr * 255.0, 0, 255).astype(np.uint8), mode="L"))
+    return ground_img
+
+
+def finalize_wordless_or_inline_canvas(
+    art_img: Image.Image,
+    *,
+    pal: dict,
+    typo_style: str,
+    byline: str | None = None,
+    inline_caption: str | None = None,
+    out_path: Path,
+) -> None:
+    """Save a pure wordless cover or inline illustration, optionally compositing a whisper-subtle 4x Retina museum caption/byline."""
+    if (not byline or byline.strip().lower() == "none") and (not inline_caption or not inline_caption.strip()):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        art_img.convert("RGB").save(out_path, format="PNG")
+        return
+
+    width, height = art_img.size
+    S = 4
+    W, H = width * S, height * S
+    sample_box = (int(width * 0.05), int(height * 0.05), int(width * 0.25), int(height * 0.25))
+    actual_is_light = float(np.median(np.asarray(art_img.crop(sample_box).convert("L"), dtype=np.float32))) > 118.0
+    sub_hex = pal["sub"] if actual_is_light == pal["is_light"] else ("#646059" if actual_is_light else "#9CA0A9")
+
+    typo_hi = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(typo_hi)
+
+    if inline_caption and inline_caption.strip():
+        cap_txt = inline_caption.strip()
+        cap_pt = 20 if height >= 800 else 18
+        cjk_c, lat_c = load_editorial_font_pair(typo_style, cap_pt * S)
+        cap_w, top_rel, bot_rel = measure_minimalist_line(cap_txt, cjk_c, lat_c, cap_pt * S, 0.055, 0.014)
+        pip_gap = 12 * S
+        cx0 = (W - (cap_w + pip_gap)) * 0.5
+        cy0 = H * 0.892
+        ink_h = max(4.0, bot_rel - top_rel)
+        td.line(
+            [(cx0, cy0 + top_rel + ink_h * 0.08), (cx0, cy0 + bot_rel - ink_h * 0.08)],
+            fill=hex_to_rgba(pal["spark"], 235),
+            width=max(3, int(round(1.4 * S))),
+        )
+        render_minimalist_line(
+            td,
+            cx0 + pip_gap,
+            cy0,
+            cap_txt,
+            cjk_c,
+            lat_c,
+            cap_pt * S,
+            cjk_track_em=0.055,
+            ink_rgba=hex_to_rgba(sub_hex, 225),
+            spark_rgba=hex_to_rgba(pal["spark"], 255),
+            highlight=None,
+            latin_track_em=0.014,
+        )
+
+    if byline and byline.strip().lower() != "none":
+        b_txt = byline.strip().upper()
+        b_pt = 12
+        b_font = load_micro_index_font(b_pt * S)
+        b_track = b_pt * S * 0.18
+        b_w = sum(b_font.getlength(c) + b_track for c in b_txt) - b_track
+        rule_len = 20 * S
+        bx = W * 0.835 - (rule_len + 8 * S + b_w)
+        by = H * 0.805
+        b_bb = b_font.getbbox("A0")
+        b_mid = by + (b_bb[1] + b_bb[3]) * 0.5
+        td.line([(bx, b_mid), (bx + rule_len, b_mid)], fill=hex_to_rgba(sub_hex, 115), width=max(2, int(round(0.65 * S))))
+        cx = bx + rule_len + 8 * S
+        for ch in b_txt:
+            td.text((cx, by), ch, font=b_font, fill=hex_to_rgba(sub_hex, 155))
+            cx += b_font.getlength(ch) + b_track
+
+    typo_1x = typo_hi.resize((width, height), Image.Resampling.LANCZOS)
+    art_arr = np.asarray(art_img.convert("RGB"), dtype=np.float32) / 255.0
+    typo_arr = np.asarray(typo_1x, dtype=np.float32) / 255.0
+    alpha = typo_arr[:, :, 3:4]
+    merged = np.clip((art_arr * (1.0 - alpha) + typo_arr[:, :, :3] * alpha) * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(merged, mode="RGB").save(out_path, format="PNG")
 
 
 def composite_foundry_typography_onto_art(
@@ -1614,6 +1816,8 @@ def build_stage1_art_prompt(
     sub_hook: str | None,
     highlight: str | None,
     layout: str = "classic-left",
+    visual_mode: str = "cover",
+    series_lock_note: str | None = None,
     custom_style: str | None,
     has_style_ref: bool,
     master_out_path: Path,
@@ -1624,14 +1828,38 @@ def build_stage1_art_prompt(
         if has_style_ref
         else ""
     )
+    series_clause = (
+        f"- **UNIFIED ARTICLE VISUAL DNA LOCK (CRITICAL)**: {series_lock_note.strip()}\n"
+        if series_lock_note
+        else ""
+    )
     clean_hook_one_line = " / ".join(ln.strip() for ln in hook_title.splitlines() if ln.strip())
     concept_brief = f"Core thesis: «{clean_hook_one_line}»" + (f" ({sub_hook})" if sub_hook else "")
     spark_echo_rule = (
-        f"Place the single focal spark color (`{pal['spark']}`) EXCLUSIVELY on the visual element that metaphorically embodies the highlighted key concept «{highlight}», creating an instant visual & chromatic echo between the headline and artwork!"
+        f"Place the single focal spark color (`{pal['spark']}`) EXCLUSIVELY on the visual element that metaphorically embodies the highlighted key concept «{highlight}», creating an instant visual & chromatic echo!"
         if highlight
         else f"Reserve `{pal['spark']}` strictly for the single small focal climax element of the metaphor."
     )
-    if layout == "cinematic-right":
+    if visual_mode == "wordless-cover":
+        zone_rules = (
+            f"- **100% WORDLESS GOLDEN-CENTERED X ARTICLE COVER (`1536x1024`, vertical `y = 20%..80%` band becomes `5:2` `1500x600` cover)**: "
+            f"X renders the article title directly BELOW this cover card, so NO typography will be added onto the image! "
+            f"Compose the minimalist sculptural subject in **serene optical golden center (`x = 34%..68%, y = 32%..66%`)** surrounded by expansive, calm archival negative space.\n"
+            f"- **PROTECTED OUTER & X-BADGE ZONES (`x = 0%..29%`, `x = 72%..100%`, `y < 30%`, `y > 68%`)**: "
+            f"Keep `x = 0%..29%` (especially the bottom-left `X 文章` pill-badge corner!) and `x = 72%..100%` **100% EMPTY, UNINTERRUPTED {pal['ground_prompt']}** — ZERO objects, ZERO lines, ZERO text there!"
+        )
+        box_label = "x = 34%..68%, y = 32%..66% (Golden-Centered Wordless Cover)"
+        role_desc = "creating a **100% WORDLESS, golden-centered museum cover artwork** for an X Long-Form Article (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` wordless cover)"
+    elif visual_mode == "inline":
+        zone_rules = (
+            f"- **100% WORDLESS CENTERED SECTION INLINE ILLUSTRATION (`1536x1024` -> `16:9` / `3:2` editorial body illustration)**: "
+            f"This artwork illustrates a specific section inside a long-form article. Place the minimalist sculptural composition in **balanced museum center (`x = 26%..74%, y = 23%..77%`)**.\n"
+            f"- **CALM BREATHING MARGINS (`x < 20%`, `x > 80%`, `y < 18%`, `y > 82%`)**: "
+            f"Keep all four outer margins (`18%–20%` border frame) **100% EMPTY, UNINTERRUPTED {pal['ground_prompt']}** — ZERO frames, ZERO borders, ZERO text!"
+        )
+        box_label = "x = 26%..74%, y = 23%..77% (Centered Magazine Inline Illustration)"
+        role_desc = "creating a **100% WORDLESS, section-specific inline editorial illustration** that shares the exact same unified artistic medium, lighting, and color palette as the article's cover"
+    elif layout == "cinematic-right":
         zone_rules = (
             f"- **RIGHT HALF (`x = 49%..100%`) AND FAR-LEFT STRIP (`x = 0%..28%`) MUST BE 100% EMPTY, UNINTERRUPTED GROUND**: "
             f"Render ONLY the seamless {pal['ground_prompt']} across `x = 0%..28%` and `x = 49%..100%` — **ZERO objects, ZERO lines, ZERO text** there "
@@ -1639,6 +1867,7 @@ def build_stage1_art_prompt(
             f"- **ARTWORK PLACEMENT (`x = 29.5%..47.5%, y = 32%..65%` of `1536x1024`)**: Keep all solid/sharp artwork forms compactly inside **`x = 29.5%..47.5%` and `y = 32%..65%`**!"
         )
         box_label = "x = 29.5%..47.5%, y = 32%..65%"
+        role_desc = "creating the seamless full-bleed background + **headline-resonant minimalist artwork** for an X Article cover (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` banner)"
     else:
         zone_rules = (
             f"- **LEFT HALF (`x = 0%..52%` of the entire canvas) MUST BE 100% EMPTY, UNINTERRUPTED GROUND**: "
@@ -1647,12 +1876,13 @@ def build_stage1_art_prompt(
             f"- **OUTER SAFE MARGINS (`x > 82%`, `y < 30%`, `y > 68%` of `1536x1024`)**: Keep all solid/sharp artwork forms comfortably inside **`x = 54%..81%` and `y = 31%..67%`** (only soft ambient light falloff or gentle shadow tail may fade smoothly into the paper)."
         )
         box_label = "x = 54%..81%, y = 31%..67%"
+        role_desc = "creating the seamless full-bleed background + **headline-resonant minimalist artwork** for an X Article cover (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` banner)"
     return f"""Use your built-in `image_gen` tool (`size="1536x1024"` horizontal landscape — do NOT require `OPENAI_API_KEY`) to generate 1 **STRICTLY WORDLESS Minimalist Editorial Artwork Canvas**, and save/copy the `1536x1024` PNG directly to `{master_out_path}`.
-Fast-path rule: Python will composite typography afterward — do NOT add any text yourself, do NOT run cropping scripts, just call `image_gen`, verify zero text & clean empty text zone, and save `{master_out_path}`!
+Fast-path rule: Do NOT add any text yourself, do NOT run cropping scripts, just call `image_gen`, verify zero text & clean empty margins, and save `{master_out_path}`!
 
-### 1. Role in Two-Stage Magazine Cover Pipeline
-You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Christoph Niemann, Noma Bar, and Kenya Hara) creating the seamless full-bleed background + **headline-resonant minimalist artwork** for an X Article cover (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` banner):
-{ref_clause}{zone_rules}
+### 1. Role in Magazine Editorial Visual Pipeline
+You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Christoph Niemann, Noma Bar, and Kenya Hara) {role_desc}:
+{ref_clause}{series_clause}{zone_rules}
 
 ### 2. Headline-to-Graphic Semantic & Chromatic Echo ("文图强呼应 · 简约而不简单")
 - **Conceptual Meaning to Echo Visually (TRANSLATE INTO PURE OBJECTS/LIGHT — DO NOT WRITE ANY WORDS OR DIGITS!)**:
@@ -2115,7 +2345,10 @@ def _distill_clean_clause(text: str | None, max_units: float = 21.0) -> str | No
     """Trim long copy along natural punctuation/clause boundaries without chopping words or numbers mid-token."""
     if not text:
         return None
-    s = re.sub(r"\s+", " ", text).strip(" ，,。；;：:｜|-—")
+    s = re.sub(r"（[^）]*）|\([^)]*\)", "", text)
+    s = re.sub(r"\s+", " ", s).strip(" ，,。；;：:｜|-—")
+    if not s:
+        s = re.sub(r"\s+", " ", text).strip(" ，,。；;：:｜|-—")
     if not s:
         return None
     if _visual_units(s) <= max_units:
@@ -2296,7 +2529,7 @@ def _draw_dashed_rect(draw, box: tuple[int, int, int, int], color: tuple[int, in
         draw.line([(x1, y), (x1, min(y + dash, y1))], fill=color, width=width)
 
 
-def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_label: str = "5:2") -> dict:
+def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_label: str = "5:2", *, is_wordless: bool = False) -> dict:
     with Image.open(img_path) as raw:
         im = raw.convert("RGB")
     w, h = im.size
@@ -2390,9 +2623,14 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
     board = Image.new("RGB", (board_w, total_h), (244, 243, 239))
     bd_draw = ImageDraw.Draw(board)
 
-    status_txt = "PASS · 零字体变形 + 极简艺术双端通过" if metrics["safe_zone_pass"] else "WARN · 请检查边缘"
+    if is_wordless:
+        status_txt = "PASS · 无字纯视觉封面 + 双端徽标零侵入通过" if metrics["safe_zone_pass"] else "WARN · 请检查边缘"
+        header_txt = f"X 无字纯视觉封面 v{VERSION} · 黄金居中构图 + 双端徽标避让验收板 ({ratio_label} · {w}×{h})"
+    else:
+        status_txt = "PASS · 零字体变形 + 极简艺术双端通过" if metrics["safe_zone_pass"] else "WARN · 请检查边缘"
+        header_txt = f"X 横式标题图 v{VERSION} · 文图强呼应 + 放大版真字库双端验收板 ({ratio_label} · {w}×{h})"
     status_col = (26, 135, 84) if metrics["safe_zone_pass"] else (196, 65, 42)
-    bd_draw.text((pad, 24), f"X 横式标题图 v{VERSION} · 文图强呼应 + 放大版真字库双端验收板 ({ratio_label} · {w}×{h})", fill=(26, 27, 30), font=font_md)
+    bd_draw.text((pad, 24), header_txt, fill=(26, 27, 30), font=font_md)
     bd_draw.text((board_w - pad - 360, 26), status_txt, fill=status_col, font=font_sm)
     board.paste(annotated_rgb, (pad, 70))
 
@@ -2541,6 +2779,9 @@ def _execute_one_variant(
     composite_only: Path | None,
     typo_style: str,
     layout: str,
+    visual_mode: str = "cover",
+    series_lock_note: str | None = None,
+    inline_caption: str | None = None,
     eyebrow: str | None,
     hook_title: str,
     highlight: str | None,
@@ -2565,6 +2806,8 @@ def _execute_one_variant(
             sub_hook=sub_hook,
             highlight=highlight,
             layout=layout,
+            visual_mode=visual_mode,
+            series_lock_note=series_lock_note,
             custom_style=custom_style,
             has_style_ref=bool(style_ref),
             master_out_path=art_master_path,
@@ -2598,28 +2841,620 @@ def _execute_one_variant(
     results = []
     for rk in targets:
         sp = RATIO_SPECS[rk]
-        cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout=layout)
-        cropped_art = harmonize_left_ground_lighting(cropped_art, layout=layout)
-        cropped_art = auto_tuck_artwork_into_safe_zone(cropped_art, layout=layout)
         out_file = out_dir / f"{base_name}_{sp['suffix']}.png"
-        composite_foundry_typography_onto_art(
-            cropped_art,
-            pal=pal,
-            typo_style=typo_style,
-            layout=layout,
-            eyebrow=eyebrow,
-            hook_title=hook_title,
-            highlight=highlight,
-            sub_hook=sub_hook,
-            byline=byline,
-            out_path=out_file,
-        )
-        rec = {"banner": str(out_file), "ratio": rk}
-        if safe_zone_check:
-            qa_file = out_dir / f"{base_name}_{sp['suffix']}_safezone_qa.png"
-            rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk)
-        results.append(rec)
+        if visual_mode == "wordless-cover":
+            cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="wordless-center")
+            cropped_art = harmonize_centered_border_lighting(cropped_art)
+            cropped_art = auto_tuck_centered_artwork(cropped_art, protect_x_badge=True)
+            finalize_wordless_or_inline_canvas(
+                cropped_art,
+                pal=pal,
+                typo_style=typo_style,
+                byline=byline,
+                inline_caption=None,
+                out_path=out_file,
+            )
+            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode}
+            if safe_zone_check:
+                qa_file = out_dir / f"{base_name}_{sp['suffix']}_safezone_qa.png"
+                rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk, is_wordless=True)
+            results.append(rec)
+        elif visual_mode == "inline":
+            cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="inline-center")
+            cropped_art = harmonize_centered_border_lighting(cropped_art)
+            cropped_art = auto_tuck_centered_artwork(cropped_art, protect_x_badge=False)
+            finalize_wordless_or_inline_canvas(
+                cropped_art,
+                pal=pal,
+                typo_style=typo_style,
+                byline=byline,
+                inline_caption=inline_caption,
+                out_path=out_file,
+            )
+            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode}
+            results.append(rec)
+        else:
+            cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout=layout)
+            cropped_art = harmonize_left_ground_lighting(cropped_art, layout=layout)
+            cropped_art = auto_tuck_artwork_into_safe_zone(cropped_art, layout=layout)
+            composite_foundry_typography_onto_art(
+                cropped_art,
+                pal=pal,
+                typo_style=typo_style,
+                layout=layout,
+                eyebrow=eyebrow,
+                hook_title=hook_title,
+                highlight=highlight,
+                sub_hook=sub_hook,
+                byline=byline,
+                out_path=out_file,
+            )
+            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode}
+            if safe_zone_check:
+                qa_file = out_dir / f"{base_name}_{sp['suffix']}_safezone_qa.png"
+                rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk, is_wordless=False)
+            results.append(rec)
     return results
+
+
+# ---------------------------------------------------------------------------
+# v9.0 Full-Article Section Parser, Unified AI Visual Director & Storyboard
+# ---------------------------------------------------------------------------
+def _clean_md_line_for_analysis(line: str) -> str:
+    s = re.sub(r"!\[[^\]]*\]\([^)]+\)", " ", line)
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"^>\s*", "", s)
+    s = re.sub(r"^[-*+]\s+", "", s)
+    s = re.sub(r"[*_`~]+", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def parse_markdown_sections(md_text: str) -> dict:
+    """Parse a Markdown article into H1, intro, and logical sections with exact line anchors for inline illustration."""
+    clean_bom = md_text.lstrip("\ufeff")
+    raw_lines = clean_bom.splitlines()
+    n_lines = len(raw_lines)
+
+    idx = 0
+    # Skip leading YAML frontmatter if present
+    if idx < n_lines and raw_lines[idx].strip() == "---":
+        idx += 1
+        while idx < n_lines and raw_lines[idx].strip() != "---":
+            idx += 1
+        if idx < n_lines:
+            idx += 1
+
+    h1_title: str | None = None
+    h1_line = -1
+    in_fence = False
+    section_starts: list[tuple[int, str]] = []
+
+    for ln_i in range(idx, n_lines):
+        stripped = raw_lines[ln_i].strip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not stripped:
+            continue
+        m_h1 = re.match(r"^#\s+(.+)$", stripped)
+        if m_h1 and h1_title is None:
+            h1_title = re.sub(r"[*_`~]+", "", m_h1.group(1)).strip()
+            h1_line = ln_i
+            continue
+        m_h2 = re.match(r"^#{2,3}\s+(.+)$", stripped)
+        if m_h2:
+            sec_title = re.sub(r"[*_`~]+", "", m_h2.group(1)).strip()
+            section_starts.append((ln_i, sec_title))
+
+    def _collect_range_info(start_ln: int, end_ln: int, heading_txt: str, sec_id: int) -> dict | None:
+        clean_paras: list[str] = []
+        first_para_end: int | None = None
+        fence = False
+        cur_para_lines: list[str] = []
+        for li in range(start_ln, end_ln):
+            st = raw_lines[li].strip()
+            if st.startswith("```"):
+                fence = not fence
+                if cur_para_lines and first_para_end is None:
+                    first_para_end = li - 1
+                cur_para_lines = []
+                continue
+            if fence:
+                continue
+            if not st or re.match(r"^!\[[^\]]*\]\([^)]+\)$", st) or re.match(r"^[-*_]{3,}$", st):
+                if cur_para_lines:
+                    para_txt = " ".join(cur_para_lines)
+                    clean_paras.append(para_txt)
+                    # Do not split a colon-ending lead-in ("地址在这里：") from the line/URL/quote it introduces!
+                    if first_para_end is None and not para_txt.endswith(("：", ":")):
+                        first_para_end = li - 1
+                    cur_para_lines = []
+                continue
+            cleaned_ln = _clean_md_line_for_analysis(st)
+            if cleaned_ln:
+                cur_para_lines.append(cleaned_ln)
+        if cur_para_lines:
+            clean_paras.append(" ".join(cur_para_lines))
+            if first_para_end is None:
+                first_para_end = end_ln - 1
+        joined = " ".join(clean_paras).strip()
+        if not joined:
+            return None
+        return {
+            "sec_id": sec_id,
+            "heading": heading_txt,
+            "start_line": start_ln,
+            "end_line": end_ln,
+            "insert_after_line": first_para_end if first_para_end is not None else max(start_ln, end_ln - 1),
+            "clean_text": joined,
+        }
+
+    body_start = (h1_line + 1) if h1_line >= 0 else idx
+    intro_end = section_starts[0][0] if section_starts else n_lines
+    intro_info = _collect_range_info(body_start, intro_end, "开篇引子", 0)
+
+    sections: list[dict] = []
+    if section_starts:
+        next_id = 1
+        # Only include intro as an illustrable section when the article has fewer than 2 H2 sections (otherwise the Cover sits right above the intro!)
+        if len(section_starts) < 2 and intro_info and len(intro_info["clean_text"]) >= 95:
+            intro_info["sec_id"] = next_id
+            sections.append(intro_info)
+            next_id += 1
+        for s_idx, (h_ln, h_txt) in enumerate(section_starts):
+            s_end = section_starts[s_idx + 1][0] if (s_idx + 1) < len(section_starts) else n_lines
+            info = _collect_range_info(h_ln + 1, s_end, h_txt, next_id)
+            if info:
+                info["heading_line"] = h_ln
+                sections.append(info)
+                next_id += 1
+    else:
+        # Fallback for H2-less narrative essays: group paragraphs into 3-4 natural narrative acts
+        para_blocks: list[tuple[int, int, str]] = []
+        fence = False
+        p_start = None
+        p_buf: list[str] = []
+        for li in range(body_start, n_lines):
+            st = raw_lines[li].strip()
+            if st.startswith("```"):
+                fence = not fence
+                continue
+            if fence:
+                continue
+            if not st or re.match(r"^!\[[^\]]*\]\([^)]+\)$", st):
+                if p_buf and p_start is not None:
+                    para_blocks.append((p_start, li - 1, " ".join(p_buf)))
+                    p_buf = []
+                    p_start = None
+                continue
+            c_ln = _clean_md_line_for_analysis(st)
+            if c_ln:
+                if p_start is None:
+                    p_start = li
+                p_buf.append(c_ln)
+        if p_buf and p_start is not None:
+            para_blocks.append((p_start, n_lines - 1, " ".join(p_buf)))
+
+        if para_blocks:
+            target_acts = min(4, max(1, math.ceil(len(para_blocks) / 3)))
+            chunk = max(1, math.ceil(len(para_blocks) / target_acts))
+            for a_i in range(0, len(para_blocks), chunk):
+                grp = para_blocks[a_i : a_i + chunk]
+                joined_txt = " ".join(g[2] for g in grp)
+                lead_clause = _distill_clean_clause(grp[0][2], max_units=12.0) or f"段落 {len(sections) + 1}"
+                sections.append(
+                    {
+                        "sec_id": len(sections) + 1,
+                        "heading": lead_clause,
+                        "start_line": grp[0][0],
+                        "end_line": grp[-1][1] + 1,
+                        "insert_after_line": grp[0][1],
+                        "clean_text": joined_txt,
+                    }
+                )
+
+    return {
+        "raw_lines": raw_lines,
+        "h1_title": h1_title,
+        "intro_text": intro_info["clean_text"] if intro_info else "",
+        "sections": sections,
+    }
+
+
+_INLINE_POSTURE_ARCHETYPES = [
+    (
+        "dual-split-contrast",
+        "Compose a serene left-to-right physical state transformation in balanced center (`x=28%..72%, y=25%..75%`): "
+        "on one side an unresolved/diffuse sculptural state transitions across a razor-clean threshold into ONE crisp focal `{spark}` element",
+    ),
+    (
+        "stepped-progression",
+        "Compose a poised diagonal or stepped architectural rhythm in balanced center (`x=30%..70%, y=24%..76%`): "
+        "calm aligned structural forms building quietly toward ONE luminous `{spark}` culmination point",
+    ),
+    (
+        "macro-focal-equilibrium",
+        "Compose an intimate overhead or 25-degree raking museum close-up in center (`x=32%..68%, y=24%..76%`): "
+        "ONE calm monolithic structural vessel/plane holding or focusing ONE jewel-like `{spark}` spark in generous breathing space",
+    ),
+    (
+        "veiled-threshold-reveal",
+        "Compose a contemplative unveiling or aperture composition in center (`x=29%..71%, y=24%..76%`): "
+        "a clean architectural fold, slit, or translucent plane opening quietly to reveal ONE warm `{spark}` inner core",
+    ),
+]
+
+
+def fallback_article_visual_plan(
+    parsed_doc: dict,
+    *,
+    full_md_text: str,
+    style_key: str,
+    pal: dict,
+    max_inline: int = 4,
+) -> dict:
+    """Deterministic content-aware cover + per-section inline visual plan locked to one unified style & palette."""
+    base_auto = auto_plan_from_tweet(full_md_text, is_markdown=True)
+    hook_title = base_auto["hook_title"]
+    sub_hook = base_auto["sub_hook"]
+    highlight = base_auto["highlight"]
+
+    titled_meta = synthesize_echo_metaphor(hook_title, sub_hook, highlight, full_md_text, style_key, pal)
+    wordless_meta = (
+        f"On seamless `{pal['bg']}` ground, centered gracefully in `x=35%..67%, y=33%..65%` (100% WORDLESS PURE 2-ELEMENT "
+        f"ICONIC COVER — zero text, zero gadgets): {STYLE_PRESETS[style_key]['default_metaphor']}"
+    )
+
+    secs = parsed_doc["sections"]
+    if len(secs) <= max_inline:
+        picked = secs
+    else:
+        # Pick evenly distributed high-substance sections across the narrative arc
+        idxs = sorted({min(len(secs) - 1, round(i * (len(secs) - 1) / max(1, max_inline - 1))) for i in range(max_inline)})
+        picked = [secs[i] for i in idxs]
+
+    inline_plans = []
+    style_medium = STYLE_PRESETS[style_key]["art_style"]
+    for idx_p, sec in enumerate(picked):
+        posture_name, posture_guide = _INLINE_POSTURE_ARCHETYPES[idx_p % len(_INLINE_POSTURE_ARCHETYPES)]
+        sents = [s.strip() for s in re.split(r"[。！？!?;\n]+", sec["clean_text"]) if s.strip()]
+        best_s = max(sents, key=_score_hook_sentence) if sents else sec["heading"]
+        insight = _distill_clean_clause(best_s, max_units=22.0) or sec["heading"]
+        insight = insight.replace("大白话", "日常口语")
+        inline_plans.append(
+            {
+                "sec_id": sec["sec_id"],
+                "heading": sec["heading"],
+                "content_insight": insight,
+                "composition_posture": posture_name,
+                "metaphor": (
+                    f"On seamless `{pal['bg']}` ground, {posture_guide.format(spark=pal['spark'])}. "
+                    f"Express the section insight «{sec['heading']}: {insight}» strictly in `{style_key}` medium ({style_medium}) "
+                    f"using `{pal['co_star']}` structure and ONE `{pal['spark']}` focal spark (MAX 2 pure sculptural elements, strictly zero text/props)"
+                ),
+            }
+        )
+
+    return {
+        "style": style_key,
+        "hook_title": hook_title,
+        "highlight": highlight,
+        "sub_hook": sub_hook,
+        "titled_cover_metaphor": titled_meta,
+        "wordless_cover_metaphor": wordless_meta,
+        "inline_plans": inline_plans,
+    }
+
+
+def distill_article_visual_plan(
+    codex_exe: Path | None,
+    parsed_doc: dict,
+    *,
+    full_md_text: str,
+    style_key: str,
+    pal: dict,
+    max_inline: int = 4,
+    timeout: int = 65,
+) -> dict | None:
+    """v9.0 AI Chief Editorial Director for Full Articles: analyzes the whole article + every section to design a unified cover & inline suite."""
+    if not codex_exe or not parsed_doc["sections"]:
+        return None
+
+    style_info = STYLE_PRESETS[style_key]
+    sections_dump = []
+    for sec in parsed_doc["sections"]:
+        sections_dump.append(
+            f"[sec_id={sec['sec_id']}] Heading: {sec['heading']}\nContent: {sec['clean_text'][:520]}"
+        )
+    sections_block = "\n\n".join(sections_dump[:10])
+    target_k = min(max_inline, len(parsed_doc["sections"]))
+
+    prompt = f"""You are the Chief Editorial Art Director of *The New Yorker* × *Monocle* × *Kinfolk*.
+Analyze the user's complete Markdown X Long-Form Article below and output ONLY a single valid JSON object (no markdown fences, no commentary) planning a **100% Unified-Style Full-Article Visual Suite**:
+1) Titled Hook Cover + Wordless Pure Cover (`5:2`), AND
+2) `{target_k}` Section-Specific Inline Editorial Illustrations (`16:9`) matched to the article's key sections!
+
+### LOCKED UNIFIED VISUAL DNA (EVERY COVER & INLINE IMAGE MUST SHARE THIS EXACT STYLE & PALETTE)
+- Unified Style Preset: `{style_key}` — {style_info['art_style']}
+- Seamless Ground Hex: `{pal['bg']}` ({pal['ground_prompt']})
+- Structural Co-Star & Shadow Hexes: `{pal['co_star']}` / `{pal['ink']}`
+- Single Focal Jewel-Spark Hex: `{pal['spark']}`
+
+### CRITICAL ART-DIRECTION & COPY RULES
+1. **Cover Typography (`"hook_title"`, `"highlight"`, `"sub_hook"`)**:
+   - `"hook_title"`: 2 balanced Chinese lines separated by `\\n` (**6–9 chars/line**, atomic numbers+units like `24 种`, `4000 多万`, `3 分钟` NEVER split across lines; zero clickbait; NEVER output the word `大白话`).
+   - `"highlight"`: Exact key number+unit or 2–4 char focal word inside `"hook_title"` printed in `{pal['spark']}`.
+   - `"sub_hook"`: 1 calm, complete 12–20 char Chinese takeaway sentence (NEVER output `大白话`).
+2. **Wordless Pure Cover (`"wordless_cover_metaphor"`)**:
+   - 40–60 word English brief for a **100% WORDLESS, GOLDEN-CENTERED (`x=35%..67%, y=33%..65%`) iconic cover artwork** on seamless `{pal['bg']}` ground (keeping bottom-left `x=0%..29%` empty for X's badge). Must embody the entire article's core thesis with **AT MOST 2 pure sculptural elements** native to `{style_key}` so it stands alone powerfully underneath X's native article title card!
+3. **Titled Cover (`"titled_cover_metaphor"`)**:
+   - 35–55 word English brief for the right-side (`x=55%..80%, y=33%..66%`) Pure 2-Element sculpture echoing `"hook_title"` and `"highlight"`.
+4. **Section-Specific Unified Inline Illustrations (`"inline_plans"`, select exactly `{target_k}` best sections in ascending `sec_id` order)**:
+   - Read each selected section's actual argument/story/mechanism!
+   - `"sec_id"`: Integer matching `[sec_id=...]`.
+   - `"content_insight"`: 1 crisp Chinese sentence (14–26 chars, zero `大白话`) stating the exact insight, mechanism, contrast, or turning point of THAT section.
+   - `"composition_posture"`: Assign a **DIFFERENT visual posture** to each inline image (`"dual-split-contrast"`, `"stepped-progression"`, `"macro-focal-equilibrium"`, `"veiled-threshold-reveal"`, `"converging-focus"`) so consecutive inline illustrations NEVER look repetitive!
+   - `"metaphor"`: 40–65 word English brief centered in `x=28%..72%, y=24%..76%` on seamless `{pal['bg']}` ground, using **ONLY `{style_key}` medium/lighting/palette** and **AT MOST 2 pure sculptural forms ("神似而非形似")** to visualize THAT section's `"content_insight"`, placing `{pal['spark']}` strictly on the single focal climax. **STRICTLY FORBID literal gadgets, computer screens, mixing consoles, bowls, UI bars, icons, or ANY text/digits!**
+
+### Output JSON Schema (output ONLY raw valid JSON)
+{{
+  "hook_title": "第一行短句，\\n第二行短句",
+  "highlight": "焦点词",
+  "sub_hook": "平实完整的一句副标",
+  "wordless_cover_metaphor": "On seamless {pal['bg']} ground, centered in x=35%..67%, ...",
+  "titled_cover_metaphor": "On seamless {pal['bg']} ground, inside x=55%..80%, ...",
+  "inline_plans": [
+    {{
+      "sec_id": 1,
+      "content_insight": "该章节核心内容解析一句话",
+      "composition_posture": "dual-split-contrast",
+      "metaphor": "On seamless {pal['bg']} ground, centered in x=28%..72%, ..."
+    }}
+  ]
+}}
+
+### Article H1 & Sections
+H1 Title: {parsed_doc['h1_title'] or '(untitled)'}
+
+{sections_block}
+"""
+    import tempfile
+
+    out_tmp = Path(tempfile.gettempdir()) / f"x_minimal_article_plan_{os.getpid()}.json"
+    try:
+        if out_tmp.exists():
+            out_tmp.unlink(missing_ok=True)
+        cmd = [
+            str(codex_exe),
+            "exec",
+            "-c",
+            'model_reasoning_effort="low"',
+            "--skip-git-repo-check",
+            "-s",
+            "read-only",
+            "-o",
+            str(out_tmp),
+            "-",
+        ]
+        proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=timeout, check=False)
+        if proc.returncode != 0 or not out_tmp.exists():
+            return None
+        raw_out = out_tmp.read_text(encoding="utf-8", errors="replace").strip()
+        m_json = re.search(r"\{.*\}", raw_out, flags=re.DOTALL)
+        if not m_json:
+            return None
+        data = json.loads(m_json.group(0))
+        if not isinstance(data, dict) or not isinstance(data.get("inline_plans"), list) or not data["inline_plans"]:
+            return None
+        sec_by_id = {s["sec_id"]: s for s in parsed_doc["sections"]}
+        valid_inlines = []
+        for item in data["inline_plans"]:
+            if not isinstance(item, dict):
+                continue
+            sid = item.get("sec_id")
+            if sid in sec_by_id and item.get("metaphor"):
+                valid_inlines.append(
+                    {
+                        "sec_id": sid,
+                        "heading": sec_by_id[sid]["heading"],
+                        "content_insight": str(item.get("content_insight") or sec_by_id[sid]["heading"]).replace("大白话", "日常口语").strip(),
+                        "composition_posture": str(item.get("composition_posture") or "centered-sculpture").strip(),
+                        "metaphor": str(item["metaphor"]).strip(),
+                    }
+                )
+        if not valid_inlines:
+            return None
+        data["inline_plans"] = valid_inlines[:max_inline]
+        return data
+    except Exception:
+        return None
+    finally:
+        if out_tmp.exists():
+            out_tmp.unlink(missing_ok=True)
+
+
+def render_article_storyboard(
+    *,
+    out_path: Path,
+    article_title: str,
+    style_key: str,
+    pal_key: str,
+    pal: dict,
+    wordless_cover: Path | None,
+    titled_cover: Path | None,
+    inline_records: list[dict],
+) -> Path:
+    """Compile a museum-grade Full-Article Visual Storyboard showing covers + section-parsed inline illustrations."""
+    board_w = 2480
+    pad_x = 84
+    inner_w = board_w - pad_x * 2
+
+    covers = []
+    if wordless_cover and wordless_cover.exists():
+        covers.append(("COVER A  ·  无字纯视觉封面 (--wordless · 适配 X 原生标题卡片)", wordless_cover))
+    if titled_cover and titled_cover.exists():
+        covers.append(("COVER B  ·  4× 真字库钩子标题封面 (零变形矢量叠印)", titled_cover))
+
+    # Measure dynamic vertical layout
+    y_cursor = 236
+    cover_boxes: list[tuple[int, int, int, int, str, Path]] = []
+    if len(covers) == 2:
+        gap_c = 48
+        cw = (inner_w - gap_c) // 2
+        ch = int(round(cw * 0.40))
+        for ci, (clbl, cp) in enumerate(covers):
+            cx = pad_x + ci * (cw + gap_c)
+            cover_boxes.append((cx, y_cursor, cw, ch, clbl, cp))
+        y_cursor += ch + 86
+    elif len(covers) == 1:
+        cw = min(1560, inner_w)
+        ch = int(round(cw * 0.40))
+        cx = pad_x + (inner_w - cw) // 2
+        cover_boxes.append((cx, y_cursor, cw, ch, covers[0][0], covers[0][1]))
+        y_cursor += ch + 86
+
+    inline_boxes: list[tuple[int, int, int, int, dict]] = []
+    if inline_records:
+        y_cursor += 54  # Section divider header
+        cols = 2 if len(inline_records) > 1 else 1
+        gap_x, gap_y = 52, 108
+        iw = (inner_w - gap_x * (cols - 1)) // cols if cols == 2 else min(1520, inner_w)
+        with Image.open(inline_records[0]["image"]) as sample_im:
+            iratio = sample_im.height / max(1, sample_im.width)
+        ih = int(round(iw * iratio))
+        rows = math.ceil(len(inline_records) / cols)
+        for idx_i, rec in enumerate(inline_records):
+            r, c = divmod(idx_i, cols)
+            ix = (pad_x + c * (iw + gap_x)) if cols == 2 else (pad_x + (inner_w - iw) // 2)
+            iy = y_cursor + r * (ih + gap_y)
+            inline_boxes.append((ix, iy, iw, ih, rec))
+        y_cursor += rows * (ih + gap_y) - gap_y + 116
+
+    board_h = max(720, y_cursor + 44)
+    board = Image.new("RGBA", (board_w, board_h), (12, 14, 18, 255))
+    bd = ImageDraw.Draw(board)
+
+    cjk_title_f, lat_title_f = load_editorial_font_pair("serif-light", 44)
+    cjk_sub_f, lat_sub_f = load_editorial_font_pair("sans-normal", 22)
+    cjk_cap_b, lat_cap_b = load_editorial_font_pair("sans-medium", 21)
+    cjk_cap_r, lat_cap_r = load_editorial_font_pair("sans-light", 19)
+    idx_f = load_micro_index_font(17)
+    spark_rgb = hex_to_rgba(pal["spark"], 255)
+
+    eyebrow_str = f"ANTIGRAVITY SKILL  ·  X MINIMAL VISUAL v{VERSION}  ·  UNIFIED ARTICLE VISUAL STORYBOARD"
+    cx = float(pad_x)
+    for ch in eyebrow_str:
+        bd.text((cx, 54), ch, font=idx_f, fill=(160, 165, 176, 230))
+        cx += idx_f.getlength(ch) + 2.8
+    bd.line([(cx + 16, 63), (cx + 110, 63)], fill=(110, 114, 124, 150), width=2)
+    bd.ellipse([cx + 118, 60, cx + 124, 66], fill=spark_rgb)
+
+    disp_title = _distill_clean_clause(article_title, max_units=30.0) or "X 长文全篇统一画风视觉制版总览"
+    render_minimalist_line(
+        bd, float(pad_x), 96.0, disp_title, cjk_title_f, lat_title_f, 44,
+        cjk_track_em=0.04, ink_rgba=(245, 243, 238, 252), spark_rgba=spark_rgb, highlight=None,
+    )
+    sub_info = f"全篇统一画风锚定：{style_key} × {pal_key}  ·  封面 ({len(covers)} 版) + 章节内容解析内页配图 ({len(inline_records)} 幅)  ·  2 元素纯雕塑克制"
+    render_minimalist_line(
+        bd, float(pad_x), 162.0, sub_info, cjk_sub_f, lat_sub_f, 22,
+        cjk_track_em=0.04, ink_rgba=(152, 158, 170, 230), spark_rgba=spark_rgb, highlight=f"{style_key} × {pal_key}",
+    )
+
+    def _paste_card(x0: int, y0: int, w0: int, h0: int, img_p: Path, accent_border: bool = False) -> None:
+        with Image.open(img_p) as raw_i:
+            cim = raw_i.convert("RGB").resize((w0, h0), Image.Resampling.LANCZOS).convert("RGBA")
+        rmask = Image.new("L", (w0, h0), 0)
+        ImageDraw.Draw(rmask).rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=14, fill=255)
+        sh = Image.new("RGBA", (w0 + 36, h0 + 36), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([18, 22, 18 + w0, 22 + h0], radius=14, fill=(0, 0, 0, 145))
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=10))
+        board.alpha_composite(sh, (x0 - 18, y0 - 14))
+        frame = Image.new("RGBA", (w0, h0), (0, 0, 0, 0))
+        frame.paste(cim, (0, 0), mask=rmask)
+        b_col = hex_to_rgba(pal["spark"], 190) if accent_border else (58, 62, 72, 215)
+        ImageDraw.Draw(frame).rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=14, outline=b_col, width=2 if accent_border else 1)
+        board.alpha_composite(frame, (x0, y0))
+
+    for cx0, cy0, cw0, ch0, clbl, cp in cover_boxes:
+        _paste_card(cx0, cy0, cw0, ch0, cp, accent_border=True)
+        render_minimalist_line(
+            bd, float(cx0 + 4), float(cy0 + ch0 + 14), clbl, cjk_cap_b, lat_cap_b, 21,
+            cjk_track_em=0.04, ink_rgba=(236, 234, 228, 245), spark_rgba=spark_rgb, highlight=None,
+        )
+
+    if inline_boxes:
+        div_y = inline_boxes[0][1] - 44
+        render_minimalist_line(
+            bd, float(pad_x), float(div_y),
+            "正文内页配图  ·  逐节语义内容解析 × 同色盘统一极简画风",
+            cjk_cap_b, lat_cap_b, 21, cjk_track_em=0.05,
+            ink_rgba=(188, 194, 206, 240), spark_rgba=spark_rgb, highlight="同色盘统一极简画风",
+        )
+        for idx_i, (ix0, iy0, iw0, ih0, rec) in enumerate(inline_boxes, start=1):
+            _paste_card(ix0, iy0, iw0, ih0, Path(rec["image"]), accent_border=False)
+            h_line = f"INLINE {idx_i:02d}  ·  章节：《{_distill_clean_clause(rec['heading'], max_units=18.0)}》"
+            i_line = f"内容解析：{_distill_clean_clause(rec['content_insight'], max_units=28.0)}"
+            render_minimalist_line(
+                bd, float(ix0 + 4), float(iy0 + ih0 + 14), h_line, cjk_cap_b, lat_cap_b, 21,
+                cjk_track_em=0.03, ink_rgba=(236, 234, 228, 245), spark_rgba=spark_rgb, highlight=f"INLINE {idx_i:02d}",
+            )
+            render_minimalist_line(
+                bd, float(ix0 + 4), float(iy0 + ih0 + 46), i_line, cjk_cap_r, lat_cap_r, 19,
+                cjk_track_em=0.03, ink_rgba=(150, 156, 168, 230), spark_rgba=spark_rgb, highlight=None,
+            )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    board.convert("RGB").save(out_path, format="PNG")
+    return out_path
+
+
+def export_illustrated_markdown(
+    parsed_doc: dict,
+    *,
+    inline_records: list[dict],
+    md_out_path: Path,
+    replace_existing_images: bool = False,
+) -> Path:
+    """Write a ready-to-publish Markdown copy with unified inline section illustrations cleanly inserted."""
+    raw_lines = list(parsed_doc["raw_lines"])
+    sec_by_id = {s["sec_id"]: s for s in parsed_doc["sections"]}
+    insert_map: dict[int, list[str]] = {}
+
+    for rec in inline_records:
+        sid = rec["sec_id"]
+        sec = sec_by_id.get(sid)
+        if not sec:
+            continue
+        img_p = Path(rec["image"])
+        try:
+            rel_p = os.path.relpath(img_p, md_out_path.parent).replace("\\", "/")
+        except ValueError:
+            rel_p = str(img_p).replace("\\", "/")
+        alt_txt = rec["heading"].replace("[", "").replace("]", "")
+        anchor_ln = sec["insert_after_line"]
+        insert_map.setdefault(anchor_ln, []).append(f"\n![{alt_txt}]({rel_p})\n")
+
+    out_lines: list[str] = []
+    in_fence = False
+    for li, ln in enumerate(raw_lines):
+        st = ln.strip()
+        if st.startswith("```"):
+            in_fence = not in_fence
+        if replace_existing_images and not in_fence and re.match(r"^!\[[^\]]*\]\([^)]+\)$", st):
+            continue
+        out_lines.append(ln)
+        if li in insert_map:
+            out_lines.append("")
+            for tag in insert_map[li]:
+                out_lines.append(tag.strip("\n"))
+                out_lines.append("")
+
+    final_md = "\n".join(out_lines)
+    final_md = re.sub(r"\n{3,}", "\n\n", final_md).strip() + "\n"
+    md_out_path.parent.mkdir(parents=True, exist_ok=True)
+    md_out_path.write_text(final_md, encoding="utf-8")
+    return md_out_path
 
 
 # ---------------------------------------------------------------------------
@@ -2635,7 +3470,31 @@ def main() -> int:
     parser.add_argument("--sheet-subtitle", help="Optional custom masthead subtitle for --contact-sheet")
     parser.add_argument("--composite-only", type=Path, help="Composite 4x Foundry Typography onto an existing wordless art master PNG")
     parser.add_argument("--safe-zone-check", action="store_true", help="Automatically render *_safezone_qa.png")
-    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (15 traditions)")
+    parser.add_argument(
+        "--mode",
+        choices=VISUAL_MODES,
+        default="cover",
+        help="Visual mode: cover (titled hook cover, default), wordless-cover (centered pure cover), or inline (centered article section illustration)",
+    )
+    parser.add_argument("--wordless", action="store_true", help="Shortcut for --mode wordless-cover (100%% wordless golden-centered X Article cover)")
+    parser.add_argument("--inline-caption", help="Optional subtle 4x Retina editorial caption printed at bottom of --mode inline illustration")
+    parser.add_argument(
+        "--article-pack",
+        action="store_true",
+        help="Full-Article Unified Visual Suite: parse --md-file sections, lock ONE unified style/palette, and generate cover(s) + section-matched inline illustrations + storyboard + illustrated .md",
+    )
+    parser.add_argument(
+        "--cover-type",
+        choices=["wordless", "titled", "both"],
+        default="both",
+        help="For --article-pack: generate wordless cover, titled cover, or both (default: both)",
+    )
+    parser.add_argument("--max-inline", type=int, default=4, help="For --article-pack: maximum number of section inline illustrations (1..8, default 4)")
+    parser.add_argument("--inline-ratio", choices=["16:9", "3:2", "5:2"], default="16:9", help="Aspect ratio for --article-pack inline illustrations (default 16:9)")
+    parser.add_argument("--with-inline-captions", action="store_true", help="For --article-pack: print subtle 4x Retina section insight caption on each inline image")
+    parser.add_argument("--write-md", type=Path, help="For --article-pack: custom output path for the illustrated Markdown file")
+    parser.add_argument("--replace-images", action="store_true", help="For --article-pack: strip existing standalone Markdown images before inserting unified inline illustrations")
+    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (24 traditions)")
     parser.add_argument("--custom-style", help="Freeform natural-language art style override")
     parser.add_argument("--typo-style", choices=["auto", *TYPO_STYLES], default="auto", help="Minimalist foundry font style override")
     parser.add_argument("--layout", choices=LAYOUT_MODES, default=None, help="Editorial layout: classic-left (default), editorial-split, or cinematic-right")
@@ -2645,7 +3504,7 @@ def main() -> int:
         dest="palette",
         choices=["auto", *sorted(PALETTES.keys()), *sorted(PALETTE_ALIASES.keys())],
         default="auto",
-        help="Couture color palette preset (18 palettes)",
+        help="Couture color palette preset (27 palettes)",
     )
     parser.add_argument("--custom-palette", help="Custom hex palette '#bg,#ink,#co_star,#spark'")
     parser.add_argument(
@@ -2687,7 +3546,7 @@ def main() -> int:
     parser.add_argument("--tweet-file", type=Path, help="Read raw X/Twitter post or Markdown text from UTF-8 file")
     parser.add_argument("--md-file", type=Path, help="Read an X long-form Markdown article draft (.md), strip YAML/MD, and auto-distill hook")
     parser.add_argument("--variants", type=int, choices=[1, 2, 3], default=1, help="Generate 1..3 complementary style/palette variants in parallel")
-    parser.add_argument("--ratio", choices=sorted(RATIO_SPECS.keys()), default="5:2", help="5:2 (default 1500x600), 16:9 (1600x900), or both")
+    parser.add_argument("--ratio", choices=sorted(RATIO_SPECS.keys()), default=None, help="5:2 (default for covers), 16:9 (default for inline), 3:2, or both")
     parser.add_argument("--crop-y", type=float, default=0.5, help="Vertical crop anchor 0.0..1.0")
     parser.add_argument("--effort", choices=["low", "medium", "high"], default="low", help="Codex reasoning effort")
     parser.add_argument("--timeout", type=int, default=240, help="Codex timeout in seconds")
@@ -2758,17 +3617,22 @@ def main() -> int:
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
             "license": "AGPL-3.0-only",
-            "architecture": "Two-Stage Hybrid Studio v8.0 Flagship Edition (24 Minimalist Traditions × 27 Couture Palettes × AI Editorial Director × Brand Style Lock)",
+            "architecture": "Full-Article Editorial Visual Suite v9.0 (24 Minimalist Traditions × 27 Couture Palettes × Titled/Wordless Covers × Section-Parsed Unified Inline Illustrations)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,
             "profile_path": str(PROFILE_PATH),
             "locked_profile": locked_prof,
             "style_count": len(STYLE_PRESETS),
             "palette_count": len(PALETTES),
+            "modes": VISUAL_MODES,
             "layouts": LAYOUT_MODES,
             "capabilities": [
                 "24-minimalist-art-traditions (full 24-style auto routing)",
                 "27-couture-palettes (648 preset combinations)",
+                "wordless-golden-centered-cover (--wordless / --mode wordless-cover)",
+                "full-article-unified-inline-suite (--article-pack / --mode inline)",
+                "section-content-semantic-parser-and-storyboard",
+                "pure-2-element-sculptural-abstraction",
                 "ai-chief-editorial-director (semantic hook & bespoke metaphor distiller)",
                 "atomic-cjk-numeral-unit-line-breaker (zero split numbers/units)",
                 "bidirectional-golden-sculptural-scale",
@@ -2810,24 +3674,34 @@ def main() -> int:
     if args.check_only:
         src = args.check_only.expanduser().resolve()
         qa_path = src.with_name(f"{src.stem}_safezone_qa.png")
-        rl = "16:9" if "16x9" in src.stem or args.ratio == "16:9" else "5:2"
-        metrics = verify_and_render_safe_zone_qa(src, qa_path, ratio_label=rl)
+        rl = "16:9" if "16x9" in src.stem or args.ratio == "16:9" else ("3:2" if "3x2" in src.stem or args.ratio == "3:2" else "5:2")
+        metrics = verify_and_render_safe_zone_qa(src, qa_path, ratio_label=rl, is_wordless=("wordless" in src.stem or args.wordless or args.mode == "wordless-cover"))
         metrics["qa_sheet"] = str(qa_path)
         print(json.dumps(metrics, ensure_ascii=False, indent=2))
         return 0
 
+    effective_mode = "wordless-cover" if args.wordless else args.mode
+    effective_ratio = args.ratio or ("16:9" if effective_mode == "inline" else "5:2")
+
     is_md = False
+    md_source_path: Path | None = None
     tweet_text = args.tweet
     if args.md_file:
-        tweet_text = args.md_file.expanduser().resolve().read_text(encoding="utf-8-sig").strip()
+        md_source_path = args.md_file.expanduser().resolve()
+        tweet_text = md_source_path.read_text(encoding="utf-8-sig").strip()
         is_md = True
     elif args.tweet_file:
         tf = args.tweet_file.expanduser().resolve()
         tweet_text = tf.read_text(encoding="utf-8-sig").strip()
         is_md = tf.suffix.lower() in (".md", ".markdown")
+        if is_md:
+            md_source_path = tf
 
-    if not args.hook_title and not tweet_text:
-        parser.error("Provide --tweet / --tweet-file / --md-file or --hook-title.")
+    if args.article_pack and not tweet_text:
+        parser.error("--article-pack requires --md-file <article.md> (or --tweet-file <article.md>).")
+
+    if not args.hook_title and not tweet_text and not args.metaphor:
+        parser.error("Provide --tweet / --tweet-file / --md-file, --hook-title, or --metaphor.")
 
     active_pool = (locked_prof.get("pool") if (locked_prof and not args.ignore_lock) else None)
     use_single_lock = bool(locked_prof) and not active_pool and not args.ignore_lock and args.variants == 1
@@ -2902,7 +3776,7 @@ def main() -> int:
 
     # v8.0 AI Chief Editorial Director: when raw --tweet / --md-file is given without manual --hook-title or --metaphor, distill deeply!
     llm_plan: dict | None = None
-    needs_editorial_distill = bool(tweet_text) and (not args.hook_title or not args.metaphor)
+    needs_editorial_distill = bool(tweet_text) and (not args.hook_title or not args.metaphor) and not args.article_pack
     if needs_editorial_distill and not args.no_llm_plan and not args.dry_run and not args.composite_only:
         is_style_pinned = (args.style != "auto") or use_lock
         llm_plan = distill_with_codex_editor(
@@ -2961,7 +3835,235 @@ def main() -> int:
 
     out_dir = args.out_dir.expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    targets = ["5:2", "16:9"] if args.ratio == "both" else [("5:2" if args.ratio == "x" else args.ratio)]
+
+    # -----------------------------------------------------------------------
+    # v9.0 Flagship Path: Full-Article Unified Visual Suite (`--article-pack`)
+    # -----------------------------------------------------------------------
+    if args.article_pack:
+        max_inline = max(1, min(8, args.max_inline))
+        parsed_doc = parse_markdown_sections(tweet_text or "")
+        art_plan = None
+        if not args.no_llm_plan and not args.dry_run:
+            art_plan = distill_article_visual_plan(
+                codex_exe,
+                parsed_doc,
+                full_md_text=tweet_text or "",
+                style_key=style_key,
+                pal=primary_pal,
+                max_inline=max_inline,
+            )
+        if not art_plan:
+            art_plan = fallback_article_visual_plan(
+                parsed_doc,
+                full_md_text=tweet_text or "",
+                style_key=style_key,
+                pal=primary_pal,
+                max_inline=max_inline,
+            )
+
+        pack_hook = args.hook_title or art_plan.get("hook_title") or hook_title
+        pack_sub = args.sub_hook if args.sub_hook is not None else (art_plan.get("sub_hook") or sub_hook)
+        pack_hook = sanitize_and_validate_hook(pack_hook, allow_raw_copy=args.allow_raw_copy) or hook_title
+        pack_sub = sanitize_and_validate_hook(pack_sub, allow_raw_copy=args.allow_raw_copy)
+        pack_hl = args.highlight if args.highlight is not None else (art_plan.get("highlight") or highlight)
+        if pack_hl and str(pack_hl) not in pack_hook:
+            pack_hl = highlight
+
+        series_lock_note = (
+            f"All images in this suite belong to ONE unified editorial feature in `{style_key}` × `{primary_pal_key}`. "
+            f"Maintain identical surface texture ({primary_pal['ground_prompt']} `{primary_pal['bg']}`), identical 25-degree upper-left "
+            f"raking studio illumination, identical secondary tone (`{primary_pal['co_star']}`), and reserve `{primary_pal['spark']}` "
+            f"strictly for the single small focal climax element."
+        )
+
+        cover_ratio = "5:2" if effective_ratio in ("x", "both") else effective_ratio
+        cover_sp = RATIO_SPECS[cover_ratio]
+        inline_sp = RATIO_SPECS[args.inline_ratio]
+
+        jobs: list[dict] = []
+        if args.cover_type in ("wordless", "both"):
+            jobs.append(
+                {
+                    "kind": "wordless_cover",
+                    "base_name": "00_cover_wordless",
+                    "visual_mode": "wordless-cover",
+                    "targets": [cover_ratio],
+                    "metaphor": args.metaphor or str(art_plan.get("wordless_cover_metaphor") or metaphor),
+                    "hook_title": pack_hook,
+                    "sub_hook": pack_sub,
+                    "highlight": pack_hl,
+                    "inline_caption": None,
+                    "safe_zone_check": args.safe_zone_check,
+                }
+            )
+        if args.cover_type in ("titled", "both"):
+            jobs.append(
+                {
+                    "kind": "titled_cover",
+                    "base_name": "00_cover_titled",
+                    "visual_mode": "cover",
+                    "targets": [cover_ratio],
+                    "metaphor": args.metaphor or str(art_plan.get("titled_cover_metaphor") or metaphor),
+                    "hook_title": pack_hook,
+                    "sub_hook": pack_sub,
+                    "highlight": pack_hl,
+                    "inline_caption": None,
+                    "safe_zone_check": args.safe_zone_check,
+                }
+            )
+
+        for idx_in, in_plan in enumerate(art_plan["inline_plans"], start=1):
+            jobs.append(
+                {
+                    "kind": "inline",
+                    "order": idx_in,
+                    "sec_id": in_plan["sec_id"],
+                    "heading": in_plan["heading"],
+                    "content_insight": in_plan["content_insight"],
+                    "composition_posture": in_plan.get("composition_posture", "centered"),
+                    "base_name": f"{idx_in:02d}_inline_sec{in_plan['sec_id']:02d}",
+                    "visual_mode": "inline",
+                    "targets": [args.inline_ratio],
+                    "metaphor": in_plan["metaphor"],
+                    "hook_title": in_plan["heading"],
+                    "sub_hook": in_plan["content_insight"],
+                    "highlight": None,
+                    "inline_caption": in_plan["content_insight"] if args.with_inline_captions else None,
+                    "safe_zone_check": False,
+                }
+            )
+
+        if args.dry_run:
+            print(
+                json.dumps(
+                    {
+                        "mode": "article-pack",
+                        "unified_style": style_key,
+                        "unified_palette": primary_pal_key,
+                        "cover_type": args.cover_type,
+                        "cover_ratio": cover_ratio,
+                        "inline_ratio": args.inline_ratio,
+                        "h1_title": parsed_doc["h1_title"],
+                        "hook_title": pack_hook,
+                        "highlight": pack_hl,
+                        "sub_hook": pack_sub,
+                        "total_jobs": len(jobs),
+                        "jobs": [
+                            {
+                                "base_name": jb["base_name"],
+                                "visual_mode": jb["visual_mode"],
+                                "heading": jb.get("heading"),
+                                "content_insight": jb.get("content_insight"),
+                                "composition_posture": jb.get("composition_posture"),
+                                "metaphor": jb["metaphor"],
+                            }
+                            for jb in jobs
+                        ],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 0
+
+        job_outputs: dict[str, list[dict]] = {}
+        try:
+            with ThreadPoolExecutor(max_workers=min(4, max(1, len(jobs)))) as pool:
+                fut_map = {}
+                for jb in jobs:
+                    fut = pool.submit(
+                        _execute_one_variant,
+                        codex_exe=codex_exe,
+                        out_dir=out_dir,
+                        base_name=jb["base_name"],
+                        pal=primary_pal,
+                        art_style=STYLE_PRESETS[style_key]["art_style"],
+                        metaphor=jb["metaphor"],
+                        custom_style=effective_custom_style,
+                        style_ref=args.style_ref,
+                        composite_only=None,
+                        typo_style=typo_style,
+                        layout=effective_layout,
+                        visual_mode=jb["visual_mode"],
+                        series_lock_note=series_lock_note,
+                        inline_caption=jb["inline_caption"],
+                        eyebrow=eyebrow,
+                        hook_title=jb["hook_title"],
+                        highlight=jb["highlight"],
+                        sub_hook=jb["sub_hook"],
+                        byline=effective_byline if jb["visual_mode"] != "inline" else None,
+                        targets=jb["targets"],
+                        crop_y=args.crop_y,
+                        effort=args.effort,
+                        timeout=args.timeout,
+                        safe_zone_check=jb["safe_zone_check"],
+                    )
+                    fut_map[fut] = jb
+                for fut in as_completed(fut_map):
+                    jb = fut_map[fut]
+                    job_outputs[jb["base_name"]] = fut.result()
+        except RuntimeError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 4
+
+        wordless_cov_p = (out_dir / f"00_cover_wordless_{cover_sp['suffix']}.png") if args.cover_type in ("wordless", "both") else None
+        titled_cov_p = (out_dir / f"00_cover_titled_{cover_sp['suffix']}.png") if args.cover_type in ("titled", "both") else None
+
+        inline_records = []
+        for jb in jobs:
+            if jb["kind"] == "inline":
+                img_file = out_dir / f"{jb['base_name']}_{inline_sp['suffix']}.png"
+                inline_records.append(
+                    {
+                        "order": jb["order"],
+                        "sec_id": jb["sec_id"],
+                        "heading": jb["heading"],
+                        "content_insight": jb["content_insight"],
+                        "composition_posture": jb["composition_posture"],
+                        "metaphor": jb["metaphor"],
+                        "image": str(img_file),
+                    }
+                )
+        inline_records.sort(key=lambda r: r["order"])
+
+        storyboard_path = out_dir / "00_article_visual_storyboard.png"
+        render_article_storyboard(
+            out_path=storyboard_path,
+            article_title=parsed_doc["h1_title"] or pack_hook.replace("\n", " "),
+            style_key=style_key,
+            pal_key=primary_pal_key,
+            pal=primary_pal,
+            wordless_cover=wordless_cov_p,
+            titled_cover=titled_cov_p,
+            inline_records=inline_records,
+        )
+
+        md_stem = md_source_path.stem if md_source_path else args.name
+        md_out = args.write_md.expanduser().resolve() if args.write_md else (out_dir / f"{md_stem}_illustrated.md")
+        export_illustrated_markdown(
+            parsed_doc,
+            inline_records=inline_records,
+            md_out_path=md_out,
+            replace_existing_images=args.replace_images,
+        )
+
+        manifest = {
+            "version": VERSION,
+            "unified_style": style_key,
+            "unified_palette": primary_pal_key,
+            "article_h1": parsed_doc["h1_title"],
+            "wordless_cover": str(wordless_cov_p) if wordless_cov_p else None,
+            "titled_cover": str(titled_cov_p) if titled_cov_p else None,
+            "storyboard": str(storyboard_path),
+            "illustrated_markdown": str(md_out),
+            "inline_illustrations": inline_records,
+        }
+        manifest_path = out_dir / "visual_manifest.json"
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps(manifest, ensure_ascii=False, indent=2))
+        return 0
+
+    targets = ["5:2", "16:9"] if effective_ratio == "both" else [("5:2" if effective_ratio == "x" else effective_ratio)]
 
     v_plans = build_variant_plans(
         style_key,
@@ -2989,26 +4091,30 @@ def main() -> int:
                 sub_hook=sub_hook,
                 highlight=highlight,
                 layout=effective_layout,
+                visual_mode=effective_mode,
                 custom_style=effective_custom_style,
                 has_style_ref=bool(args.style_ref),
                 master_out_path=out_dir / f"{v_name}_art_master.png",
             )
-            print(f"=== VARIANT {idx}: {vp['style']} × {vp['pal_key']} ({effective_layout}) ===")
+            print(f"=== VARIANT {idx}: {vp['style']} × {vp['pal_key']} ({effective_mode} / {effective_layout}) ===")
             print(p_txt)
-        print("=== STAGE 2: 4X RETINA FOUNDRY TYPOGRAPHY PLAN ===")
+        print("=== STAGE 2: EDITORIAL VISUAL PLAN ===")
         print(
             json.dumps(
                 {
                     "used_locked_profile": use_lock,
+                    "visual_mode": effective_mode,
                     "style": style_key,
                     "palette": primary_pal_key,
-                    "hook_title": hook_title,
-                    "split_lines": smart_split_headline(hook_title),
-                    "highlight": highlight,
-                    "sub_hook": sub_hook,
-                    "eyebrow": eyebrow,
+                    "hook_title": hook_title if effective_mode == "cover" else None,
+                    "split_lines": smart_split_headline(hook_title) if (effective_mode == "cover" and hook_title) else [],
+                    "highlight": highlight if effective_mode == "cover" else None,
+                    "sub_hook": sub_hook if effective_mode == "cover" else None,
+                    "inline_caption": args.inline_caption if effective_mode == "inline" else None,
+                    "eyebrow": eyebrow if effective_mode == "cover" else None,
                     "byline": effective_byline,
                     "layout": effective_layout,
+                    "ratio": effective_ratio,
                     "variants": len(v_plans),
                 },
                 ensure_ascii=False,
@@ -3032,6 +4138,8 @@ def main() -> int:
                 composite_only=args.composite_only,
                 typo_style=vp["typo"],
                 layout=effective_layout,
+                visual_mode=effective_mode,
+                inline_caption=args.inline_caption,
                 eyebrow=eyebrow,
                 hook_title=hook_title,
                 highlight=highlight,
@@ -3065,6 +4173,8 @@ def main() -> int:
                         composite_only=None,
                         typo_style=vp["typo"],
                         layout=effective_layout,
+                        visual_mode=effective_mode,
+                        inline_caption=args.inline_caption,
                         eyebrow=eyebrow,
                         hook_title=hook_title,
                         highlight=highlight,

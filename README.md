@@ -1,17 +1,17 @@
 # X Minimal Visual · 极简钩子标题图双擎制版室
 
-> **Two-Stage Hybrid Studio Agent Skill (`v8.0.1`)** — Generate scroll-stopping, museum-grade horizontal hook cover images (`5:2` X Articles & `16:9` X Posts) across **24 Minimalist Art Traditions × 27 Couture Palettes (`648` combinations)**, uniting **AI Chief Editorial Director hook & physical-metaphor distillation**, **Pure 2-Element Sculptural Abstraction**, **persistent Brand Style / Trio Pool Lock (`--lock-style` / `--lock-pool`)**, and **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
+> **Full-Article Editorial Visual Suite (`v9.0`)** — Generate scroll-stopping **Titled Hook Covers**, **100% Wordless Golden-Centered Covers (`--wordless`)**, and **Section-Parsed Unified Inline Illustrations (`--article-pack`)** across **24 Minimalist Art Traditions × 27 Couture Palettes (`648` combinations)**, uniting **AI Chief Editorial Director section analysis**, **Pure 2-Element Sculptural Abstraction**, **persistent Brand Style / Trio Pool Lock**, and **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
 
 <p align="left">
   <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
 </p>
 
-[![Version: 8.0.1](https://img.shields.io/badge/Version-v8.0.1-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 9.0.0](https://img.shields.io/badge/Version-v9.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v801)
+[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v90)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
 
-Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare. **X Minimal Visual (`v8.0.1`)** solves both by replicating how *The New Yorker*, *Monocle*, *Kinfolk*, and Nippon Design Center actually print magazine covers:
+Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare; and illustrating a full X Long-Form Article usually leaves you with mismatched, cluttered inline images. **X Minimal Visual (`v9.0`)** solves the entire visual pipeline of an X Article by replicating how *The New Yorker*, *Monocle*, *Kinfolk*, and Nippon Design Center illustrate feature spreads:
 
 1. **Stage 1 · The Editorial Illustrator**: Generates a seamless archival paper/mineral canvas + **100% wordless minimalist artwork** whose physical proportion, state change, and single jewel-spark accent color directly embody your headline's thesis;
 2. **Stage 2 · The `4×` Retina Foundry Typographer**: Composites real vector OpenType/Variable fonts (`Noto Serif SC` + `Bodoni` or `Source Han Sans` + `Inter`) at `6000×2400` supersampling with `getbbox` optical baseline alignment, GPOS pair-kerning, and 4% paper-fiber ink integration — **0.000% stroke deformation, 0.00% Desktop & Mobile (`358×143px`) safe-zone error**.
@@ -24,6 +24,14 @@ npx skills add rch618/x-minimal-visual
 ![24 Minimalist Art Traditions Master Lookbook](./assets/master_lookbook_v8.jpg)
 
 ![27 Couture Color Palettes Swatch Matrix](./assets/palettes_27_swatch_board.jpg)
+
+---
+
+## Full-Article Unified Visual Suite (`v9.0` · `--article-pack` & `--wordless`)
+
+Because X Article timeline cards already render the bold H1 title directly underneath the `5:2` cover image, creators often want a **100% Wordless Golden-Centered Cover (`--wordless`)** PLUS **content-aware inline illustrations inside the article body that all share the exact same unified visual style & palette**. Pass `--article-pack --md-file article.md` to analyze every section and generate the entire unified visual suite + storyboard + illustrated Markdown in one run:
+
+![v9.0 Full-Article Unified Visual Storyboard](./assets/v9_article_suite_storyboard.jpg)
 
 ---
 
@@ -65,8 +73,11 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 
 ---
 
-## Key Features (`v8.0.1`)
+## Key Features (`v9.0`)
 
+- **Full-Article Unified Inline Suite & Wordless Covers (`v9.0` · `--article-pack` / `--wordless` / `--mode inline`)**:
+  - **Wordless Pure Cover (`--wordless`)**: Golden-centered (`x: 32%–71%`) `5:2` / `16:9` pure minimalist cover tailored for X's native title card below, with `0.00%` `X 文章` badge & viewport crop clearance.
+  - **Section-Parsed Unified Inline Illustrations (`--article-pack`)**: Reads all `##` sections of an `.md` draft, locks **ONE unified `(style, palette)` visual anchor** across the entire article, extracts each section's exact insight, and renders posture-varied Pure 2-Element `16:9` / `3:2` inline illustrations in parallel — outputting `00_article_visual_storyboard.png`, `<stem>_illustrated.md`, and `visual_manifest.json`.
 - **Pure 2-Element Sculptural Abstraction (`v8.0.1` · "神似而非形似")**: Hard-enforces museum-grade restraint in both Stage 1 art direction and AI editorial distillation — **at most 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival space, strictly banning literal prop-stuffing (gadgets, consoles, bowls, stacked UI bars, miniature furniture) so real article covers match the breathtaking cleanliness of the 24 style showcase templates.
 - **AI Chief Editorial Director & Atomic Line-Breaker (`v8.0`)**: Reads raw `.md` drafts or tweets semantically to distill symmetric, zero-sleaze 2-line hooks + bespoke physical-tension visual metaphors; built-in atomic CJK numeral-unit tokenizer prevents ever splitting numbers from units (`3 分钟`, `2000 人`, `10 万`).
 - **Persistent Brand Style & Curated Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**: Lock either **1 signature style** OR a **curated 2–3 style column trio** (`~/.x-minimal-visual/profile.json`). Every future post automatically routes within your locked visual identity (and `--variants 3` pitches your 3 locked favorites side-by-side) while crafting a fresh visual metaphor for each new headline.
@@ -127,10 +138,14 @@ python scripts/generate.py \
   --sub-hook "所有命运馈赠的安逸，都在暗中标好了重量" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_paradox
 
-# 3. Generate directly from an X Article Markdown draft (.md) with reverse layout & colophon
+# 3. Full-Article Unified Visual Suite (v9.0): wordless cover + titled cover + 4 section-matched inline illustrations + storyboard + illustrated .md
 python scripts/generate.py \
-  --md-file ./my_article.md --style cyanotype-blueprint --layout cinematic-right \
-  --byline "@yourhandle" --ratio both --safe-zone-check --out-dir ./output --name article_cover
+  --article-pack --md-file ./my_article.md --max-inline 4 --cover-type both \
+  --safe-zone-check --out-dir ./article_visual_pack
+
+# 4. Standalone 100% Wordless Golden-Centered Cover (--wordless) or Single Section Inline Illustration (--mode inline)
+python scripts/generate.py --wordless --md-file ./my_article.md --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_wordless
+python scripts/generate.py --mode inline --tweet "Your section paragraph..." --ratio 16:9 --out-dir ./output --name sec01_inline
 
 # 4. Lock ONE signature style OR a curated 3-column brand pool for your X account
 python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left

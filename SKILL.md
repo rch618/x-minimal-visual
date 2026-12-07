@@ -1,20 +1,21 @@
 ---
 name: x-minimal-visual
 description: >-
-  Flagship v8.0 Two-Stage Hybrid Studio engine for X (Twitter) horizontal
-  minimalist hook title images (双擎合一 v8.0·24大东西方极简艺术流派 × 27套高定色盘 ×
-  AI主编级语义抽标题与物理隐喻引擎 × 个人品牌风格锁定 × 4x真字库零变形排印) across X Articles
-  (5:2) and X Posts (16:9). Supports persistent Brand Style / Pool Lock
-  (--lock-style / --lock-pool), AI semantic hook & bespoke metaphor distillation,
-  and atomic CJK numeral-unit line-breaking with 0.00% Desktop/Mobile safe-zone error.
+  Flagship v9.0 Full-Article Editorial Visual Suite for X (Twitter) Articles
+  (5:2) and Posts (16:9 / 3:2): 24 Minimalist Art Traditions × 27 Couture
+  Palettes × Titled Hook Covers + Wordless Pure Covers (--wordless) +
+  Section-Parsed Unified Inline Illustrations (--article-pack / --mode inline).
+  Combines AI Chief Editorial Director semantic distillation, persistent Brand
+  Style / Pool Lock (--lock-style / --lock-pool), Pure 2-Element Sculptural
+  Abstraction, and 4x Retina zero-deformation OpenType foundry typography.
 license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "8.0.1"
+  version: "9.0.0"
 ---
 
-# X Minimal Visual v8.0.1 · 极简钩子标题图双擎制版室
+# X Minimal Visual v9.0 · X 长文全篇视觉统合制版室
 
 Replicates the real two-stage cover production pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, and Song-Dynasty Oriental minimalism (`计白当黑`) so every X Article (`5:2`) or X Post (`16:9`) header combines **scroll-stopping hook clarity, poetic visual wit, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
@@ -54,9 +55,13 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
 
 ---
 
-## 2. Three Editorial Layouts (`--layout`) & Mandatory Headline-Echo Rule
+## 2. Three Visual Modes (`--mode` / `--wordless` / `--article-pack`) & Three Editorial Layouts
 
-- **Three Safe-Zone-Verified Layouts (`5:2` `1500×600` & `16:9` `1600×900`)**:
+- **Three Cohesive Editorial Visual Modes (`v9.0`)**:
+  1. **Titled Hook Cover (`--mode cover`, default)**: Two-stage hybrid cover (`5:2` `1500×600` or `16:9` `1600×900`) across `classic-left`, `editorial-split`, or `cinematic-right` (`0.00%` X badge & viewport bleed).
+  2. **Wordless Pure Cover (`--wordless` / `--mode wordless-cover`)**: Golden-centered (`x: 32%–71%`) **100% wordless** `5:2` / `16:9` cover built specifically for X Article cards (where X natively renders the bold H1 title right below the cover image!), keeping the bottom-left `X 文章` badge zone (`x: 0%–28%, y: 68%–100%`) `100.00%` clear.
+  3. **Full-Article Unified Inline Suite (`--article-pack` / `--mode inline`)**: Parses every `##` section (or narrative act) of a `--md-file`, locks **ONE unified `(style, palette)` visual anchor** across the entire article, analyzes each section's concrete insight (`distill_article_visual_plan`), and generates posture-varied Pure 2-Element inline illustrations (`16:9` `1600×900` default, or `3:2` / `5:2`) in parallel — exporting `00_article_visual_storyboard.png`, `<stem>_illustrated.md`, and `visual_manifest.json`!
+- **Three Safe-Zone-Verified Cover Layouts (`--layout`)**:
   - `classic-left` *(default)*: Enlarged `4×` Retina typography at `x: 16.8%–52.2%`, bespoke artwork at `x: 54%–81%`;
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
   - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
@@ -85,11 +90,20 @@ python scripts/generate.py \
   --sub-hook "杀不死你的裂缝，是光进来的地方" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_kintsugi
 
-# 3. Parse a Markdown long-form draft (.md) directly & pitch 2 parallel studio variants
+# 3. Full-Article Unified Visual Suite (v9.0): wordless cover + titled cover + 4 section-parsed inline illustrations + storyboard + illustrated .md
 python scripts/generate.py \
-  --md-file ./article_draft.md --variants 2 --ratio 5:2 --safe-zone-check --out-dir ./output --name article_cover
+  --article-pack --md-file ./article_draft.md --max-inline 4 --cover-type both \
+  --safe-zone-check --out-dir ./article_visual_pack
 
-# 4. Instant 1-second typography re-compositing on an existing wordless art master
+# 4. Standalone 100% Wordless Golden-Centered X Article Cover (ideal when X's card title below is enough)
+python scripts/generate.py \
+  --wordless --md-file ./article_draft.md --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_wordless
+
+# 5. Standalone Section Inline Illustration (16:9 centered, unified with your locked brand style)
+python scripts/generate.py \
+  --mode inline --tweet "把出图拆成两步：AI 只管画无字底图，电脑本地真字体负责印字。" --ratio 16:9 --out-dir ./output --name sec01_inline
+
+# 6. Instant 1-second typography re-compositing on an existing wordless art master
 python scripts/generate.py \
   --composite-only ./output/cover_kintsugi_art_master.png \
   --style kintsugi-ceramic --palette kintsugi-clay --hook-title "Less code,\n10x leverage." --highlight "10x" \
