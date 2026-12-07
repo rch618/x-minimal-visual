@@ -39,24 +39,81 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "7.2.0"
+VERSION = "7.3.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
 def load_locked_profile() -> dict | None:
-    """Load the user's persistent locked brand visual profile if configured."""
+    """Load the user's persistent locked brand visual profile (single style or curated multi-style pool) if configured."""
     if not PROFILE_PATH.exists():
         return None
     try:
         data = json.loads(PROFILE_PATH.read_text(encoding="utf-8-sig"))
         if not isinstance(data, dict):
             return None
+        if "pool" in data and isinstance(data["pool"], list):
+            valid_pool = [e for e in data["pool"] if isinstance(e, dict) and e.get("style") in STYLE_PRESETS]
+            if not valid_pool:
+                return None
+            data["pool"] = valid_pool
+            return data
         st = data.get("style")
         if st and st != "auto" and st not in STYLE_PRESETS:
             return None
         return data
     except Exception:
         return None
+
+
+def parse_style_pool_spec(spec: str) -> list[dict]:
+    """Parse '--lock-pool style1:palette1,style2:palette2[:layout2]' into validated pool entries."""
+    entries: list[dict] = []
+    for raw_item in spec.split(","):
+        item = raw_item.strip()
+        if not item:
+            continue
+        parts = [p.strip() for p in item.split(":") if p.strip()]
+        st = parts[0]
+        if st not in STYLE_PRESETS:
+            raise ValueError(f"Unknown style '{st}' in --lock-pool. Valid styles: {', '.join(sorted(STYLE_PRESETS))}")
+        raw_pal = parts[1] if len(parts) >= 2 else STYLE_PRESETS[st]["palette"]
+        pal_key = PALETTE_ALIASES.get(raw_pal, raw_pal)
+        if pal_key not in PALETTES:
+            raise ValueError(f"Unknown palette '{raw_pal}' in --lock-pool. Valid palettes: {', '.join(sorted(PALETTES))}")
+        lay = parts[2] if len(parts) >= 3 else None
+        if lay and lay not in LAYOUT_MODES:
+            raise ValueError(f"Unknown layout '{lay}' in --lock-pool. Valid layouts: {', '.join(LAYOUT_MODES)}")
+        entries.append(
+            {
+                "style": st,
+                "palette": pal_key,
+                "typo_style": STYLE_PRESETS[st]["typo"],
+                "layout": lay or "classic-left",
+            }
+        )
+    if not entries:
+        raise ValueError("Pass at least 1 style in --lock-pool, e.g. 'industrial-precision:braun-industrial,architectural-light:nordic-petrol'")
+    return entries
+
+
+def route_within_locked_pool(pool: list[dict], raw_text: str) -> dict:
+    """Choose the highest-affinity style from the user's curated brand pool based on topic keywords."""
+    lower_txt = raw_text.lower()
+    best_entry = pool[0]
+    best_score = -1
+    for entry in pool:
+        st = entry["style"]
+        pk = entry.get("palette")
+        score = 0
+        for arch in SEMANTIC_ARCHETYPES:
+            if arch["style"] == st:
+                hits = sum(1 for k in arch["keys"] if k in lower_txt)
+                if hits > 0:
+                    score += hits * (3 if arch.get("palette") == pk else 2)
+        if score > best_score:
+            best_score = score
+            best_entry = entry
+    return best_entry
 
 
 def save_locked_profile(profile: dict) -> Path:
@@ -1736,13 +1793,15 @@ def build_variant_plans(
     highlight: str | None = None,
     raw_text: str = "",
     explicit_metaphor: str | None = None,
+    locked_pool: list[dict] | None = None,
 ) -> list[dict]:
-    """Return `count` (1..3) distinct studio directions across Oriental, Surreal, Architectural & Swiss traditions."""
+    """Return `count` (1..3) distinct studio directions (prioritizing the user's locked pool when configured!)."""
     base = [{"style": primary_style, "pal_key": primary_pal_key, "typo": primary_typo, "metaphor": primary_metaphor}]
     if count <= 1:
         return base
 
-    contrast_pool = [
+    pool_pairs = [(e["style"], e["palette"]) for e in (locked_pool or []) if e.get("style") in STYLE_PRESETS and e.get("palette") in PALETTES]
+    contrast_pool = pool_pairs + [
         ("architectural-light", "nordic-petrol"),
         ("oriental-zen-ink", "xuan-rice-paper"),
         ("kintsugi-ceramic", "kintsugi-clay"),
@@ -1754,13 +1813,13 @@ def build_variant_plans(
         ("swiss-grid", "klein-parchment"),
         ("parisian-luxury", "bordeaux-gold"),
     ]
-    used_styles = {primary_style}
+    used_pairs = {(primary_style, primary_pal_key)}
     for st, pk in contrast_pool:
         if len(base) >= count:
             break
-        if st in used_styles:
+        if (st, pk) in used_pairs:
             continue
-        used_styles.add(st)
+        used_pairs.add((st, pk))
         pr = STYLE_PRESETS[st]
         v_meta = explicit_metaphor or synthesize_echo_metaphor(hook_title, sub_hook, highlight, raw_text, st, PALETTES[pk])
         base.append({
@@ -2142,7 +2201,11 @@ def main() -> int:
         "--save-default",
         dest="lock_style",
         action="store_true",
-        help="Lock & save the chosen style/palette/layout/typography as your persistent default brand visual identity",
+        help="Lock & save a single chosen style/palette/layout/typography as your persistent default brand identity",
+    )
+    parser.add_argument(
+        "--lock-pool",
+        help="Lock a curated 2-3 style brand pool (e.g. 'industrial-precision:braun-industrial,architectural-light:nordic-petrol,refractive-caustics:song-celadon')",
     )
     parser.add_argument(
         "--show-default",
@@ -2191,6 +2254,25 @@ def main() -> int:
     if args.show_default:
         print(json.dumps({"locked": bool(locked_prof), "profile_path": str(PROFILE_PATH), "profile": locked_prof}, ensure_ascii=False, indent=2))
         return 0
+
+    if args.lock_pool:
+        try:
+            pool_entries = parse_style_pool_spec(args.lock_pool)
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+        saved_p = save_locked_profile(
+            {
+                "mode": "pool",
+                "pool": pool_entries,
+                "byline": args.byline,
+                "eyebrow": None if (not args.eyebrow or args.eyebrow.strip().lower() == "none") else args.eyebrow.strip(),
+            }
+        )
+        locked_prof = load_locked_profile()
+        if not (args.hook_title or args.tweet or args.tweet_file or args.md_file):
+            print(json.dumps({"locked": True, "mode": "pool", "profile_path": str(saved_p), "profile": locked_prof}, ensure_ascii=False, indent=2))
+            return 0
 
     if args.lock_style and not (args.hook_title or args.tweet or args.tweet_file or args.md_file):
         if args.style == "auto" and not args.custom_style:
@@ -2293,12 +2375,18 @@ def main() -> int:
     if not args.hook_title and not tweet_text:
         parser.error("Provide --tweet / --tweet-file / --md-file or --hook-title.")
 
-    use_lock = bool(locked_prof) and not args.ignore_lock and args.variants == 1
-    auto_plan = auto_plan_from_tweet(tweet_text or args.hook_title or "", is_markdown=is_md)
+    active_pool = (locked_prof.get("pool") if (locked_prof and not args.ignore_lock) else None)
+    use_single_lock = bool(locked_prof) and not active_pool and not args.ignore_lock and args.variants == 1
+    use_lock = bool(active_pool or use_single_lock)
+    raw_query = tweet_text or args.hook_title or ""
+    auto_plan = auto_plan_from_tweet(raw_query, is_markdown=is_md)
+    pool_pick = route_within_locked_pool(active_pool, raw_query) if active_pool else None
 
     if args.style != "auto":
         style_key = args.style
-    elif use_lock and locked_prof.get("style"):
+    elif pool_pick:
+        style_key = pool_pick["style"]
+    elif use_single_lock and locked_prof.get("style"):
         style_key = locked_prof["style"]
     else:
         style_key = auto_plan["style"]
@@ -2307,15 +2395,22 @@ def main() -> int:
 
     if args.typo_style != "auto":
         typo_style = args.typo_style
-    elif use_lock and locked_prof.get("typo_style"):
+    elif pool_pick and args.style == "auto":
+        typo_style = pool_pick.get("typo_style") or preset["typo"]
+    elif use_single_lock and locked_prof.get("typo_style"):
         typo_style = locked_prof["typo_style"]
     else:
         typo_style = preset["typo"]
 
-    effective_layout = args.layout or (locked_prof.get("layout") if use_lock else None) or "classic-left"
-    effective_custom_style = args.custom_style or (locked_prof.get("custom_style") if (use_lock and args.style == "auto") else None)
+    effective_layout = (
+        args.layout
+        or (pool_pick.get("layout") if (pool_pick and args.style == "auto") else None)
+        or (locked_prof.get("layout") if use_single_lock else None)
+        or "classic-left"
+    )
+    effective_custom_style = args.custom_style or (locked_prof.get("custom_style") if (use_single_lock and args.style == "auto") else None)
     effective_custom_palette = args.custom_palette or (
-        locked_prof.get("custom_palette") if (use_lock and args.palette == "auto" and args.style == "auto") else None
+        locked_prof.get("custom_palette") if (use_single_lock and args.palette == "auto" and args.style == "auto") else None
     )
     effective_byline = args.byline if args.byline is not None else (locked_prof.get("byline") if use_lock else None)
 
@@ -2325,7 +2420,9 @@ def main() -> int:
     else:
         if args.palette != "auto":
             raw_p = args.palette
-        elif use_lock and args.style == "auto" and locked_prof.get("palette"):
+        elif pool_pick and args.style == "auto":
+            raw_p = pool_pick["palette"]
+        elif use_single_lock and args.style == "auto" and locked_prof.get("palette"):
             raw_p = locked_prof["palette"]
         else:
             raw_p = auto_plan["palette"] if (args.style == "auto" and not use_lock) else preset["palette"]
@@ -2377,6 +2474,7 @@ def main() -> int:
         highlight=highlight,
         raw_text=tweet_text or "",
         explicit_metaphor=args.metaphor,
+        locked_pool=active_pool,
     )
 
     if args.dry_run:

@@ -1,12 +1,12 @@
 # X Minimal Visual · 极简钩子标题图双擎制版室
 
-> **Two-Stage Hybrid Studio Agent Skill (`v7.2`)** — Generate scroll-stopping, museum-grade horizontal hook cover images (`5:2` X Articles & `16:9` X Posts) uniting **wordless headline-resonant minimalist editorial art**, **persistent Brand Style Lock (`--lock-style`)**, and **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
+> **Two-Stage Hybrid Studio Agent Skill (`v7.3`)** — Generate scroll-stopping, museum-grade horizontal hook cover images (`5:2` X Articles & `16:9` X Posts) uniting **wordless headline-resonant minimalist editorial art**, **persistent Brand Style / Trio Pool Lock (`--lock-style` / `--lock-pool`)**, and **100.000% zero-deformation `4×` Retina OpenType foundry typography**.
 
 <p align="left">
   <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
 </p>
 
-[![Version: 7.2.0](https://img.shields.io/badge/Version-v7.2.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
+[![Version: 7.3.0](https://img.shields.io/badge/Version-v7.3.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-C9372C.svg)](./LICENSE)
 [![Styles & Palettes: 15 × 18](https://img.shields.io/badge/Matrix-15%20Styles%20%C3%97%2018%20Palettes-1D4ED8.svg)](#the-15-minimalist-art-traditions)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
@@ -63,9 +63,9 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 
 ---
 
-## Key Features (`v7.2`)
+## Key Features (`v7.3`)
 
-- **Persistent Brand Style Lock (`--lock-style` / `--show-default` / `--unlock-style`)**: Pick ONE signature art style, couture palette, typography weight, and layout once (`~/.x-minimal-visual/profile.json`), and every future post automatically generates in your unified visual identity while dynamically crafting a fresh visual metaphor for each new headline.
+- **Persistent Brand Style & Curated Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**: Lock either **1 signature style** OR a **curated 2–3 style column trio** (`~/.x-minimal-visual/profile.json`). Every future post automatically routes within your locked visual identity (and `--variants 3` pitches your 3 locked favorites side-by-side) while crafting a fresh visual metaphor for each new headline.
 - **15 East-meets-West Minimalist Art Traditions (Full 15-Style Auto Routing)**: Goes far beyond rigid geometric blocks — spanning *Song-Dynasty Zen dry-brush ink*, *24K Kintsugi stoneware*, *René Magritte poetic surrealism*, *Kinfolk pressed herbarium*, *19th-century Prussian cyanotype*, *Ru-kiln optical caustics*, *Issey Miyake sculptural silk*, *Bauhaus paper collage*, *Kenya Hara paper relief*, *New Yorker silkscreen*, *Tadao Ando Tyndall light*, *Swiss frosted vellum*, *Dieter Rams industrial dials*, *Parisian velvet scales*, and *Linear dark optics*.
 - **18 Couture Color Palettes + Custom Hex**: Curated `70 : 20 : 6 : 4` museum palettes (`xuan-rice-paper`, `kintsugi-clay`, `song-celadon`, `magritte-sky`, `kinfolk-oat`, `cyanotype-prussian`, `kyoto-linen`, `klein-parchment`, `emerald-obsidian`, `zurich-cobalt`, `bordeaux-gold`, `braun-industrial`, etc.) plus `--custom-palette "#bg,#ink,#co_star,#spark"`.
 - **Headline-to-Artwork Semantic & Chromatic Echo**: Automatically translates exact numbers (`80%`, `100 → 0`, `9 of 10`, `10x`), contrasts, and your `--highlight` color into the physical structure of the right-side artwork.
@@ -128,10 +128,11 @@ python scripts/generate.py \
   --md-file ./my_article.md --style cyanotype-blueprint --layout cinematic-right \
   --byline "@yourhandle" --ratio both --safe-zone-check --out-dir ./output --name article_cover
 
-# 4. Lock ONE signature style for your X account so all future posts stay visually unified
+# 4. Lock ONE signature style OR a curated 3-column brand pool for your X account
 python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left
-python scripts/generate.py --md-file ./next_post.md --out-dir ./output --name next_cover  # Automatically uses locked style!
-python scripts/generate.py --unlock-style                                                 # Reset back to dynamic auto mode
+python scripts/generate.py --lock-pool "industrial-precision:braun-industrial,architectural-light:nordic-petrol,refractive-caustics:song-celadon"
+python scripts/generate.py --md-file ./next_post.md --out-dir ./output --name next_cover  # Auto-routes inside your locked brand pool!
+python scripts/generate.py --unlock-style                                                 # Reset back to 15-style auto mode
 
 # 5. Build a 3-column Retina Exhibition Master Lookbook from generated banners
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook

@@ -14,10 +14,10 @@ license: CC-BY-NC-SA-4.0
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "7.2.0"
+  version: "7.3.0"
 ---
 
-# X Minimal Visual v7.2 · 极简钩子标题图双擎制版室
+# X Minimal Visual v7.3 · 极简钩子标题图双擎制版室
 
 Replicates the real two-stage cover production pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, and Song-Dynasty Oriental minimalism (`计白当黑`) so every X Article (`5:2`) or X Post (`16:9`) header combines **scroll-stopping hook clarity, poetic visual wit, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
@@ -55,11 +55,11 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
   - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
 - **Mandatory Semantic & Chromatic Echo**: Never place generic decorative geometry next to a headline! Always craft `--metaphor` (or let the built-in echo engine synthesize one) so object count, proportion, physical state, and the single Jewel Spark accent color directly embody the headline's core tension and `--highlight` token.
-- **Persistent Brand Style Lock (`--lock-style` / `--show-default` / `--unlock-style`)**:
-  - Top X creators maintain **one recognizable signature visual identity** across their timeline rather than switching styles randomly every post.
+- **Persistent Brand Style Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**:
+  - Top X creators maintain **one signature style OR a cohesive 2–3 column visual trio** across their timeline rather than switching across 15 unrelated styles randomly.
   - Check `locked_profile` in `python scripts/generate.py --self-check` (or `--show-default`).
-  - **When `locked_profile` is already set**: Do NOT pass `--style` or `--palette` overrides unless the user explicitly asks to try a different style! The script automatically inherits their locked style, palette, font weight, and layout (`~/.x-minimal-visual/profile.json`) while you craft a fresh headline-resonant `--metaphor` for each new post.
-  - **When `locked_profile` is `null` (first-time setup)** and the user picks or praises a style (or asks to fix a consistent account style): immediately persist it via `--lock-style` (e.g. `python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol`) so every future post automatically stays in that locked brand style!
+  - **When `locked_profile` is already set** (`mode: "pool"` or single `style`): Do NOT pass `--style` or `--palette` overrides unless the user explicitly asks for a specific style! In `pool` mode, `generate.py` automatically picks the highest-affinity style from the user's locked favorites (and `--variants 3` pitches all 3 locked favorites side-by-side!), while you craft a fresh headline-resonant `--metaphor` for each new post.
+  - **When `locked_profile` is `null` (first-time setup)** and the user picks 1 favorite style or 2–3 favorite styles: immediately persist it via `--lock-style` (for 1 style) or `--lock-pool "style1:pal1,style2:pal2,style3:pal3"` (for 2–3 favorite styles)!
 - **No Unrequested Fake Eyebrows or Bylines**: `--eyebrow` and `--byline` are **OFF (`None`) by default**. NEVER invent fake English magazine serial headers (such as `01 / CHRONICLE`, `POST 07 / TRUST & MEASURE`, or `INSIGHT / 01`) or watermarks unless the user explicitly asks to display a specific column name or handle signature. Keep the typography zone 100% pure: **Hook Headline + optional 1-line Sub-hook only**.
 
 ---
@@ -89,8 +89,9 @@ python scripts/generate.py \
   --style kintsugi-ceramic --palette kintsugi-clay --hook-title "Less code,\n10x leverage." --highlight "10x" \
   --ratio both --safe-zone-check --out-dir ./output --name cover_bilingual
 
-# 5. Lock a chosen signature style as your persistent account-wide brand identity (stored in ~/.x-minimal-visual/profile.json)
+# 5. Lock 1 signature style OR a curated 3-column brand pool (stored in ~/.x-minimal-visual/profile.json)
 python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left
+python scripts/generate.py --lock-pool "industrial-precision:braun-industrial,architectural-light:nordic-petrol,refractive-caustics:song-celadon"
 python scripts/generate.py --show-default   # Inspect current lock (use --unlock-style to reset to auto)
 
 # 6. Compile a 3-column Retina Exhibition Master Lookbook Poster
