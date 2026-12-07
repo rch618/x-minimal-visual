@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC-BY-NC-SA-4.0
+# SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
 """X Minimal Visual v7.2 — Master Exhibition & Brand Identity Edition (15 Traditions × 18 Couture Palettes × Brand Style Lock).
 
@@ -2304,7 +2304,7 @@ def main() -> int:
         report = {
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
-            "license": "CC-BY-NC-SA-4.0",
+            "license": "AGPL-3.0-only",
             "architecture": "Two-Stage Hybrid Studio v7.2 Brand Identity Edition (15 Minimalist Traditions × 18 Couture Palettes × Persistent Brand Lock)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,

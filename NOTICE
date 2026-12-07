@@ -4,34 +4,33 @@ Copyright (c) 2026 rch618 (https://github.com/rch618)
 Original Repository:
 https://github.com/rch618/x-minimal-visual
 
+SPDX-License-Identifier: AGPL-3.0-only
+
 ========================================================================
-LICENSE & ATTRIBUTION SUMMARY (中文 / English)
+DUAL-LICENSING & ATTRIBUTION NOTICE (中文 / English)
 ========================================================================
 
-本项目采用「知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议」（CC BY-NC-SA 4.0）：
+本项目采用「GNU Affero 通用公共许可证 v3.0（AGPL-3.0）」与「商业闭源授权」双许可模式发布：
 
-1. 个人非商业免费使用（Personal / Non-Commercial Use）
-   个人学习、研究、个人自媒体（X / 公众号 / 个人博客等）非商业内容创作可自由免费使用。
+1. 开源与个人创作者免费使用（Open-Source & Creator Use under AGPL-3.0）
+   - 个人学习、学术研究、个人自媒体日常内容创作及遵循 AGPL-3.0 的开源项目可免费自由使用。
+   - 任何复制、修改、衍生开发或再分发，均必须保留原作者 `rch618` 版权署名及原始仓库链接（https://github.com/rch618/x-minimal-visual），清晰标明修改之处，并以相同的 AGPL-3.0 协议完整开源。
 
-2. 修改、二次开发与再分发必须署名并开源（Attribution + ShareAlike）
-   任何基于本 Skill、双阶制版架构、视觉锚图、提示词规范、色盘矩阵或脚本进行的修改、衍生、翻译或再分发，均必须：
-   - 明确署名原作者 `rch618` 并附带原始仓库链接（https://github.com/rch618/x-minimal-visual）；
-   - 清晰标明所作修改；
-   - 以完全相同的 CC BY-NC-SA 4.0 协议公开开源发布，严禁抹去署名、洗稿打包或闭源垄断。
+2. 网络服务与云端/SaaS 强传染条款（AGPL-3.0 Section 13 Network Interaction）
+   - 根据 AGPL-3.0 第 13 条规定：任何将本 Skill、双阶制版架构、提示词规范或脚本集成至网站、云端 API、SaaS 平台、浏览器插件或在线服务并向用户提供功能交互的个人或机构，必须向所有服务用户免费公开其完整对应源代码（采用 AGPL-3.0 协议）。
 
-3. 商业用途须单独获取授权（Commercial Licensing Required）
-   任何商业用途（包括但不限于：企业/MCN/设计机构商业客户交付、集成至付费软件/SaaS/浏览器插件/API 服务、商业课程/付费社群打包售卖、商业广告批量生产等）均不包含在 CC BY-NC-SA 4.0 免费许可范围内。
-   如需商业授权，请通过本仓库 GitHub Issues 联系作者 `rch618` 获取书面商业许可。
+3. 商业闭源与免传染授权（Commercial Closed-Source Dual License）
+   - 若企业、机构或开发者希望将本项目集成至闭源商业软件、付费 SaaS 产品、收费插件/客户端、商业课程/付费社群套件中，而不希望履行 AGPL-3.0 的全量源码公开义务，必须事先联系作者 `rch618`（通过本仓库 GitHub Issues）单独获取书面商业授权。
 
 4. 第三方字库与商标合规说明（Third-Party Fonts & Trademarks Notice）
-   - 本仓库不打包、不分发任何第三方字体二进制文件；排版引擎在用户本地调用操作系统内置字体或用户自行安装的开源字库（如 SIL Open Font License 授权的 Noto Serif SC / Source Han Sans / Inter 等）。
-   - 文中提及的 X (Twitter) 及相关版式尺寸仅作技术兼容性适配说明，相关商标归各自权利人所有。
+   - 本仓库不打包、不分发任何第三方字体二进制文件；排版引擎在用户本地调用操作系统内置字体或开源 SIL Open Font License 字库（如 Noto Serif SC / Source Han Sans / Inter 等）。
+   - 文中提及的 X (Twitter) 及相关版式尺寸仅作技术兼容性说明，相关商标归各自权利人所有。
 
 ------------------------------------------------------------------------
 
-This project is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License (CC BY-NC-SA 4.0).
+This project is dual-licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only) and a separate Commercial License:
 
-- Personal & Non-Commercial Use: Permitted free of charge for personal study, research, and personal non-commercial creator posts.
-- Attribution & ShareAlike: Any modifications, forks, translations, or derivative works MUST credit `rch618` with a link to https://github.com/rch618/x-minimal-visual, indicate changes made, and be distributed publicly under the same CC BY-NC-SA 4.0 license.
-- Commercial Use: NOT permitted under CC BY-NC-SA 4.0. Any commercial usage (agency/client deliverables, paid SaaS/apps/extensions, paid courses/communities, commercial ad production, etc.) requires a separate written commercial license from `rch618` via GitHub Issues.
-- Third-Party Fonts Notice: No font binaries are bundled or redistributed in this repository; Stage 2 typography renders locally using OS-installed or open-source SIL OFL fonts (e.g., Noto Serif SC, Source Han Sans, Inter) on the user's machine.
+1. Open-Source Use (AGPL-3.0): Free to use, modify, and redistribute under the terms of the GNU AGPL v3.0 (see ./LICENSE). You MUST preserve the `Copyright (c) 2026 rch618` notice and link to https://github.com/rch618/x-minimal-visual, state any modifications, and release derivative works under AGPL-3.0.
+2. Network / SaaS Copyleft (Section 13): If you run a modified or unmodified version of this project on a server, cloud API, SaaS product, or hosted service and let users interact with it remotely, AGPL-3.0 Section 13 requires you to make the complete corresponding source code of your service publicly available under AGPL-3.0.
+3. Commercial Closed-Source License: If you wish to integrate, bundle, or deploy this project within proprietary/closed-source software, paid SaaS/extensions, or commercial products without AGPL-3.0 source-disclosure obligations, please open an issue at https://github.com/rch618/x-minimal-visual/issues to obtain a written commercial license from `rch618`.
+4. Third-Party Fonts Notice: Zero font binaries are bundled or redistributed in this repository; Stage 2 typography renders locally using OS-installed or open-source SIL OFL fonts on the user's machine.

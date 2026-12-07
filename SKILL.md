@@ -10,7 +10,7 @@ description: >-
   composites enlarged 4x-Retina foundry typography (0.000% deformation, CJK +
   English OpenType kerning, .md draft parsing, and Master Lookbook contact
   sheets) with 0.00% Desktop/Mobile safe-zone error.
-license: CC-BY-NC-SA-4.0
+license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual

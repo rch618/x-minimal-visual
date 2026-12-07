@@ -7,7 +7,7 @@
 </p>
 
 [![Version: 7.3.0](https://img.shields.io/badge/Version-v7.3.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-C9372C.svg)](./LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
 [![Styles & Palettes: 15 × 18](https://img.shields.io/badge/Matrix-15%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2018%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#15-大东西方极简艺术流派)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
 
@@ -139,11 +139,11 @@ python scripts/generate.py --contact-sheet ./output --out-dir ./output --name ma
 
 ---
 
-## 开源许可与商业授权声明（License）
+## 开源许可与商业双许可声明（License）
 
-本项目采用 **[CC BY-NC-SA 4.0（知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议）](./LICENSE)** 开源发布，中英双语摘要见 **[NOTICE](./NOTICE)**：
+本项目采用 **[GNU Affero 通用公共许可证 v3.0（AGPL-3.0）](./LICENSE)** 与 **商业闭源双许可（Dual-Licensing）** 模式发布，中英双语摘要见 **[NOTICE](./NOTICE)**：
 
-1. **个人非商业免费使用**：个人学习、研究与个人自媒体非商业创作可免费自由使用。
-2. **修改与再分发必须署名并同协议开源（Attribution + ShareAlike）**：任何修改、二次开发、汉化/翻译或再分发，**必须**保留原作者 **[rch618](https://github.com/rch618)** 署名及原始仓库链接（`https://github.com/rch618/x-minimal-visual`），并以相同的 **CC BY-NC-SA 4.0** 协议公开开源，严禁抹除署名或闭源打包售卖。
-3. **商业用途需单独授权**：企业/机构商业交付、付费软件/SaaS/插件集成、付费课程/社群打包等商业行为均需通过 GitHub Issues 联系作者 `rch618` 获取书面商业授权。
+1. **开源与个人创作者免费使用（`AGPL-3.0`）**：个人自媒体日常创作、学习研究及遵循 AGPL-3.0 的开源项目可免费自由使用；任何修改、衍生或再分发**必须**保留原作者 **[rch618](https://github.com/rch618)** 版权署名及原始仓库链接（`https://github.com/rch618/x-minimal-visual`），并以相同的 **AGPL-3.0** 协议完整公开源码。
+2. **云端/SaaS 强传染保护（`AGPL-3.0` 第 13 条）**：任何将本项目集成至网站、云端 API、SaaS 平台、在线插件或远程服务向用户提供功能的个人或机构，必须向用户免费公开该服务的完整对应源代码（采用 **AGPL-3.0** 协议）。
+3. **商业闭源授权（Commercial License）**：若企业或开发者希望将本项目集成至闭源商业软件、收费 SaaS/插件或商业付费套件中而不公开自身产品源码，必须事先通过 GitHub Issues 联系作者 `rch618` 获取单独的书面商业授权。
 4. **字库合规说明**：本仓库不打包分发任何第三方商业字体文件，排版脚本仅在用户本机调用系统内置字体或开源 SIL OFL 字体。

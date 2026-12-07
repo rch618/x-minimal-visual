@@ -7,7 +7,7 @@
 </p>
 
 [![Version: 7.3.0](https://img.shields.io/badge/Version-v7.3.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-C9372C.svg)](./LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
 [![Styles & Palettes: 15 × 18](https://img.shields.io/badge/Matrix-15%20Styles%20%C3%97%2018%20Palettes-1D4ED8.svg)](#the-15-minimalist-art-traditions)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
 
@@ -140,11 +140,11 @@ python scripts/generate.py --contact-sheet ./output --out-dir ./output --name ma
 
 ---
 
-## License & Commercial Use
+## License & Commercial Dual-Licensing
 
-This project is released under the **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)](./LICENSE)** — see **[NOTICE](./NOTICE)** for the bilingual summary:
+This project is dual-licensed under the **[GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE)** and a separate **Commercial License** — see **[NOTICE](./NOTICE)** for the bilingual summary:
 
-1. **Personal & Non-Commercial Use**: Free for personal study, research, and personal non-commercial social/blog posts.
-2. **Attribution & ShareAlike**: Any fork, modification, translation, or redistribution **must** credit **[rch618](https://github.com/rch618)** with a link to `https://github.com/rch618/x-minimal-visual` and **must** be released publicly under the same **CC BY-NC-SA 4.0** license.
-3. **Commercial Licensing**: Commercial usage (agency/client deliverables, paid SaaS/apps/extensions, paid courses/communities, commercial ad production) is **not** covered by the free license — please open an issue on GitHub to obtain a written commercial license from `rch618`.
+1. **Open-Source & Creator Use (`AGPL-3.0`)**: Free for personal creators, researchers, and open-source projects adhering to AGPL-3.0. Any modification, redistribution, or derivative work **must** retain attribution to **[rch618](https://github.com/rch618)** (`https://github.com/rch618/x-minimal-visual`) and be licensed under **AGPL-3.0**.
+2. **SaaS & Network Interaction (`AGPL-3.0 Section 13`)**: Hosting or integrating this project behind a web app, cloud API, browser extension service, or SaaS platform requires disclosing the complete corresponding source code to users under **AGPL-3.0**.
+3. **Commercial Closed-Source Licensing**: To embed or bundle this Skill in proprietary/closed-source commercial products, paid SaaS platforms, or commercial packages without AGPL-3.0 source-disclosure obligations, please open an issue on GitHub to obtain a separate written commercial license from `rch618`.
 4. **Font Compliance**: Zero font binaries are bundled in this repository; typography renders locally using OS-installed or open-source SIL OFL fonts on your machine.
