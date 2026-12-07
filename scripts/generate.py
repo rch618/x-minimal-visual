@@ -35,7 +35,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "7.0.0"
+VERSION = "7.0.1"
 
 # ---------------------------------------------------------------------------
 # 12 Master Couture Palettes
@@ -1177,21 +1177,26 @@ def composite_foundry_typography_onto_art(
         rule_len = 22 * S
         total_bw = rule_len + 8 * S + b_w
 
-        # Check whether bottom-right safe corner (x=66%..83%, y=74%..82%) is free of sharp artwork edges
+        # Evaluate actual byline footprint across safe candidate slots and pick the cleanest (0-overlap) slot
         gray_chk = art_banner.convert("L")
         grad_chk = ImageChops.difference(gray_chk.filter(ImageFilter.MaxFilter(5)), gray_chk.filter(ImageFilter.MinFilter(5)))
-        br_crop = grad_chk.crop((int(width * 0.66), int(height * 0.73), int(width * 0.84), int(height * 0.83)))
-        br_busy = float((np.asarray(br_crop, dtype=np.uint8) > 34).mean()) > 0.015
+        grad_arr = np.asarray(grad_chk, dtype=np.float32)
 
-        if not br_busy:
-            bx_end = W * 0.822
-            by = H * 0.775
-            bx = bx_end - total_bw
-        else:
-            # Fallback to subtle left-column editorial colophon aligned with lx0 above y=66% or top-right at y=19%
-            bx_end = W * 0.822
-            by = H * 0.192
-            bx = bx_end - total_bw
+        def _slot_busyness(cand_bx: float, cand_by: float) -> float:
+            x0 = max(0, int((cand_bx - 10 * S) / S))
+            y0 = max(0, int((cand_by - 8 * S) / S))
+            x1 = min(width, int((cand_bx + total_bw + 10 * S) / S))
+            y1 = min(height, int((cand_by + 24 * S) / S))
+            patch = grad_arr[y0:y1, x0:x1]
+            return float((patch > 26).mean()) if patch.size else 1.0
+
+        bx_right = W * 0.822 - total_bw
+        candidates_xy = [
+            (bx_right, H * 0.775),  # Primary: bottom-right safe corner
+            (bx_right, H * 0.192),  # Secondary: top-right safe corner
+            (lx0, min(H * 0.648, cur_y + (sub_pt + 16) * S) if sub_hook else (cur_y + 10 * S)),  # Tertiary: text column foot
+        ]
+        bx, by = min(candidates_xy, key=lambda xy: (_slot_busyness(xy[0], xy[1]), candidates_xy.index(xy)))
 
         b_bb = b_font.getbbox("A0")
         b_mid = by + (b_bb[1] + b_bb[3]) * 0.5
@@ -1534,7 +1539,7 @@ def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False) -> dict:
     return {
         "style": matched_arch["style"],
         "palette": matched_arch["palette"],
-        "eyebrow": matched_arch["eyebrow"],
+        "eyebrow": None,
         "hook_title": hook_title,
         "highlight": highlight,
         "sub_hook": sub_hook,
@@ -1720,7 +1725,13 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
 # ---------------------------------------------------------------------------
 # Exhibition Master Lookbook Poster Generator (`--contact-sheet`)
 # ---------------------------------------------------------------------------
-def render_master_lookbook(folder: Path, out_path: Path, prefix_filter: str = "") -> Path:
+def render_master_lookbook(
+    folder: Path,
+    out_path: Path,
+    prefix_filter: str = "",
+    sheet_title: str | None = None,
+    sheet_subtitle: str | None = None,
+) -> Path:
     """Compile a 3-column museum-grade Retina Exhibition Lookbook Poster from generated *_5x2.png banners."""
     candidates = sorted(
         p
@@ -1757,11 +1768,13 @@ def render_master_lookbook(folder: Path, out_path: Path, prefix_filter: str = ""
     bd.ellipse([cx + 128, 69, cx + 134, 75], fill=(229, 72, 46, 240))
 
     # Main Exhibition Title
+    main_lbl = sheet_title or f"双擎合一 · {len(candidates)} 幅国际极简流派高定标题图全览"
+    sub_lbl = sheet_subtitle or "Stage 1 文图强呼应无字极简艺术  ×  Stage 2 4× Retina 真字库零变形排印  ·  电脑端与手机 358×143px 双端 0.00% 安全区全通过"
     render_minimalist_line(
         bd,
         float(pad_x),
         104.0,
-        f"双擎合一 · {len(candidates)} 幅国际极简流派高定标题图全览",
+        main_lbl,
         cjk_title_f,
         lat_title_f,
         52,
@@ -1774,7 +1787,7 @@ def render_master_lookbook(folder: Path, out_path: Path, prefix_filter: str = ""
         bd,
         float(pad_x),
         176.0,
-        "Stage 1 文图强呼应无字极简艺术  ×  Stage 2 4× Retina 真字库零变形排印  ·  电脑端与手机 358×143px 双端 0.00% 安全区全通过",
+        sub_lbl,
         cjk_sub_f,
         lat_sub_f,
         24,
@@ -1926,6 +1939,8 @@ def main() -> int:
     parser.add_argument("--check-only", type=Path, help="Run Desktop + Mobile safe-zone verification on an existing image")
     parser.add_argument("--contact-sheet", type=Path, help="Compile all *_5x2.png banners in folder into a Retina Exhibition Master Lookbook")
     parser.add_argument("--sheet-prefix", default="", help="Optional filename prefix filter for --contact-sheet (e.g. 'v62_' or 'v70_')")
+    parser.add_argument("--sheet-title", help="Optional custom masthead title for --contact-sheet")
+    parser.add_argument("--sheet-subtitle", help="Optional custom masthead subtitle for --contact-sheet")
     parser.add_argument("--composite-only", type=Path, help="Composite 4x Foundry Typography onto an existing wordless art master PNG")
     parser.add_argument("--safe-zone-check", action="store_true", help="Automatically render *_safezone_qa.png")
     parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (15 traditions)")
@@ -1942,7 +1957,7 @@ def main() -> int:
     )
     parser.add_argument("--custom-palette", help="Custom hex palette '#bg,#ink,#co_star,#spark'")
     parser.add_argument("--style-ref", type=Path, help="Optional reference image to extract visual feel from")
-    parser.add_argument("--eyebrow", help="Optional minimal micro-index eyebrow (pass 'none' to omit)")
+    parser.add_argument("--eyebrow", help="Optional series/column micro-label; omitted by default for pure minimalism unless explicitly set")
     parser.add_argument("--hook-title", "--caption", dest="hook_title", help="Minimalist Hook Headline (Chinese, English, or Bilingual)")
     parser.add_argument("--highlight", help="Single token in --hook-title to highlight in Jewel Spark color")
     parser.add_argument("--sub-hook", help="Optional concise 1-line secondary sub-hook")
@@ -2006,7 +2021,13 @@ def main() -> int:
     if args.contact_sheet:
         src_dir = args.contact_sheet.expanduser().resolve()
         sheet_out = (args.out_dir.expanduser().resolve() / f"{args.name}.png") if args.name != "x_studio_banner" else (src_dir / "master_lookbook_v7.png")
-        saved_sheet = render_master_lookbook(src_dir, sheet_out, prefix_filter=args.sheet_prefix)
+        saved_sheet = render_master_lookbook(
+            src_dir,
+            sheet_out,
+            prefix_filter=args.sheet_prefix,
+            sheet_title=args.sheet_title,
+            sheet_subtitle=args.sheet_subtitle,
+        )
         print(json.dumps({"lookbook": str(saved_sheet)}, ensure_ascii=False))
         return 0
 
@@ -2056,7 +2077,7 @@ def main() -> int:
         return 2
 
     highlight = args.highlight if args.highlight is not None else auto_plan["highlight"]
-    eyebrow = None if args.eyebrow == "none" else (args.eyebrow if args.eyebrow is not None else auto_plan["eyebrow"])
+    eyebrow = None if (not args.eyebrow or args.eyebrow.strip().lower() == "none") else args.eyebrow.strip()
     metaphor = args.metaphor or synthesize_echo_metaphor(hook_title, sub_hook, highlight, tweet_text or "", style_key, primary_pal)
 
     out_dir = args.out_dir.expanduser().resolve()

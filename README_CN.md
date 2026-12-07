@@ -114,10 +114,9 @@ pip install pillow numpy
 # 1. 环境、Codex CLI 与本地字库自检
 python scripts/generate.py --self-check
 
-# 2. 指定流派与色盘生成 5:2 标题图 + 双端安全区验收板
+# 2. 指定流派与色盘生成 5:2 标题图 + 双端安全区验收板（默认不生成多余眉标，保持极致纯净）
 python scripts/generate.py \
   --style surreal-poetic --palette magritte-sky \
-  --eyebrow "01 / PARADOX" \
   --hook-title "看起来最轻的捷径，\n代价往往最重" --highlight "最重" \
   --sub-hook "所有命运馈赠的安逸，都在暗中标好了重量" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_paradox

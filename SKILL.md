@@ -15,7 +15,7 @@ license: CC-BY-NC-SA-4.0
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "7.0.0"
+  version: "7.0.1"
 ---
 
 # X Minimal Visual v7.0 · 极简钩子标题图双擎制版室
@@ -56,6 +56,7 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
   - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
 - **Mandatory Semantic & Chromatic Echo**: Never place generic decorative geometry next to a headline! Always craft `--metaphor` (or let the built-in echo engine synthesize one) so object count, proportion, physical state, and the single Jewel Spark accent color directly embody the headline's core tension and `--highlight` token.
+- **No Unrequested Fake Eyebrows or Bylines**: `--eyebrow` and `--byline` are **OFF (`None`) by default**. NEVER invent fake English magazine serial headers (such as `01 / CHRONICLE`, `POST 07 / TRUST & MEASURE`, or `INSIGHT / 01`) or watermarks unless the user explicitly asks to display a specific column name or handle signature. Keep the typography zone 100% pure: **Hook Headline + optional 1-line Sub-hook only**.
 
 ---
 
@@ -70,7 +71,7 @@ python scripts/generate.py --self-check
 # 2. Generate a headline-resonant 5:2 X Article cover + Desktop/Mobile (358x143px) QA sheet
 python scripts/generate.py \
   --style kintsugi-ceramic --palette kintsugi-clay --layout editorial-split \
-  --eyebrow "01 / KINTSUGI" --hook-title "踩过的坑，\n后来都成了护城河" --highlight "护城河" \
+  --hook-title "踩过的坑，\n后来都成了护城河" --highlight "护城河" \
   --sub-hook "杀不死你的裂缝，是光进来的地方" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_kintsugi
 

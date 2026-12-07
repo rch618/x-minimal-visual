@@ -115,10 +115,9 @@ pip install pillow numpy
 # 1. Verify Codex CLI, local system/open-source fonts, Pillow, and NumPy
 python scripts/generate.py --self-check
 
-# 2. Generate from raw tweet or explicit hook + Desktop/Mobile safe-zone QA sheet
+# 2. Generate from raw tweet or explicit hook + Desktop/Mobile safe-zone QA sheet (no clutter eyebrows by default)
 python scripts/generate.py \
   --style surreal-poetic --palette magritte-sky \
-  --eyebrow "01 / PARADOX" \
   --hook-title "看起来最轻的捷径，\n代价往往最重" --highlight "最重" \
   --sub-hook "所有命运馈赠的安逸，都在暗中标好了重量" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_paradox
