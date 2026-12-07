@@ -2392,7 +2392,7 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
 
     status_txt = "PASS · 零字体变形 + 极简艺术双端通过" if metrics["safe_zone_pass"] else "WARN · 请检查边缘"
     status_col = (26, 135, 84) if metrics["safe_zone_pass"] else (196, 65, 42)
-    bd_draw.text((pad, 24), f"X 横式标题图 v6.2 · 文图强呼应 + 放大版真字库双端验收板 ({ratio_label} · {w}×{h})", fill=(26, 27, 30), font=font_md)
+    bd_draw.text((pad, 24), f"X 横式标题图 v{VERSION} · 文图强呼应 + 放大版真字库双端验收板 ({ratio_label} · {w}×{h})", fill=(26, 27, 30), font=font_md)
     bd_draw.text((board_w - pad - 360, 26), status_txt, fill=status_col, font=font_sm)
     board.paste(annotated_rgb, (pad, 70))
 
