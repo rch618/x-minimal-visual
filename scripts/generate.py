@@ -39,7 +39,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "8.0.0"
+VERSION = "8.0.1"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
@@ -1672,7 +1672,7 @@ You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Chr
 
 ### 3. Absolute Hard Constraints
 1. **STRICTLY ZERO TEXT OR DIGITS ANYWHERE**: Render **NO Chinese characters, NO English letters, NO Arabic numerals (`0-9`, `%`), NO labels, NO signatures, NO watermarks** anywhere in the image! Express numbers/ratios purely through physical object count, proportion, or geometry!
-2. **ICONIC SILHOUETTE RULE (NO SCALE-MODEL CLUTTER OR WRONG ARCHITECTURE)**: Use **1–2 bold, poetic minimalist object silhouettes + 1 clean directional light beam or gesture**; NEVER draw miniature architectural scale-model rows of dozens of tiny chairs/people, and NEVER draw traditional Chinese pavilions/pagodas/gazebos unless the headline is explicitly about ancient architecture!
+2. **PURE 2-ELEMENT SCULPTURAL ABSTRACTION (NEVER LITERAL PROP-STUFFING)**: Preserve 100% of the style's pure gallery elegance with **AT MOST 2 clean sculptural/printmaker elements** (e.g., layered contour + 1 pin, 1 frosted glass slab + 1 sphere, 1 scored paper fold unveiling color, 1 mineral mist arc + 1 flying silk ribbon, 1 wireframe structure + 1 solid core). **NEVER stuff literal real-world gadgets, mixing consoles, appliances, bars, heavy kitchen bowls, miniature chair rows, or traditional pavilions** onto an abstract minimalist style — echo the headline through **structural & poetic resemblance ("神似而非形似")**, never cluttered literal illustrations!
 3. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame), with generous breathing room above `y = 31%` and below `y = 67%` so nothing touches the crop edge.
 4. Save the `1536x1024` PNG straight to `{master_out_path}`.
 """
@@ -2051,10 +2051,11 @@ Read the user's raw X post / Markdown article below and output ONLY a single raw
    - NEVER split a number from its unit (`3 分钟`, `2000 人`, `10 万` must stay together on the same line!).
 2. `"highlight"`: Exact substring inside `"hook_title"` (1 key number+unit like `"2000 人"`, `"10 万"`, `"80%"`, or 2–4 char core contrast word) to print in `{pal['spark']}`.
 3. `"sub_hook"`: One calm, grounded, complete 12–20 character Chinese sentence (or 5–10 word English phrase) summarizing the real takeaway. NEVER truncate mid-clause!
-4. `"metaphor"`: Write a 45–75 word English visual brief for the **100% WORDLESS minimalist artwork** matching `{style_key}`:
-   - Extract **1–2 concrete, iconic minimalist object silhouettes** directly from the post's real subject + **1 active physical relationship/contrast** (*refracting, halting millimeter-short of a boundary line, retiring old key vs unlocked dial, fader projecting a spotlight across semicircular stage arcs, X-ray wireframe revealing a solid core, scored paper fold unveiling inner color, crystal lens focusing onto a lacquer vein*).
+4. `"metaphor"`: Write a 35–60 word English visual brief for the **100% WORDLESS, GALLERY-PURE minimalist artwork** matching `{style_key}`:
+   - Strictly obey **MAX 2 PURE SCULPTURAL ELEMENTS ("神似而非形似")** native to `{style_key}` (e.g. frosted glass + 1 sphere, 7 contour layers + 1 summit pin, 1 scored paper crease unveiling inner color, 1 wireframe enclosing 1 solid core, 1 mineral wave + 1 glowing ribbon).
+   - Express the post's core tension purely through **physical state contrast** (*blurred behind glass vs sharp in front, low valley rising step-by-step to 1 summit spark, hollow shell vs solid core, veiled vs unveiled*).
    - Assign `{pal['spark']}` EXCLUSIVELY to the single focal element echoing `"highlight"`.
-   - STRICTLY FORBID any text, letters, digits, miniature rows of tiny chairs/crowds, or traditional pavilions/pagodas (unless the post is literally about ancient architecture).
+   - STRICTLY FORBID literal real-world gadgets/consoles/appliances/props glued onto abstract styles, any text/digits, miniature chair rows, or unrequested pavilions.
 
 ### Output JSON Schema (output ONLY valid JSON)
 {{"style": "{style_key}", "hook_title": "第一行短句，\\n第二行短句", "highlight": "核心词", "sub_hook": "平实完整的一句副标题", "metaphor": "On seamless {pal['bg']} ground, ..."}}

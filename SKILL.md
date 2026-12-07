@@ -11,7 +11,7 @@ license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "8.0.0"
+  version: "8.0.1"
 ---
 
 # X Minimal Visual v8.0 · 极简钩子标题图双擎制版室
@@ -60,7 +60,7 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
   - `classic-left` *(default)*: Enlarged `4×` Retina typography at `x: 16.8%–52.2%`, bespoke artwork at `x: 54%–81%`;
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
   - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
-- **Mandatory Semantic & Chromatic Echo**: Never place generic decorative geometry next to a headline! Always craft `--metaphor` (or let the built-in echo engine synthesize one) so object count, proportion, physical state, and the single Jewel Spark accent color directly embody the headline's core tension and `--highlight` token.
+- **Mandatory Pure 2-Element Sculptural Abstraction ("神似而非形似")**: Match the breathtaking museum restraint of the 24 style showcase templates! NEVER stuff literal narrative props (mixing consoles, coffee bowls, stacked black UI bars, miniature furniture, extra spheres, gadgets, or book spines) on top of a minimalist sculptural motif. Every artwork must use **AT MOST TWO pure sculptural forms** (1 calm structural form + 1 luminous/tactile accent spark) suspended in generous empty space, evoking the headline's tension through **pure geometry, light, and material**—never literal illustration. Always keep hook lines ultra-crisp (**6–9 CJK chars/line**) so typography locks at commanding `72–79px` scale.
 - **Persistent Brand Style Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**:
   - Top X creators maintain **one signature style OR a cohesive 2–3 column visual trio** across their timeline rather than switching across 15 unrelated styles randomly.
   - Check `locked_profile` in `python scripts/generate.py --self-check` (or `--show-default`).
