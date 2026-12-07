@@ -39,7 +39,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "7.3.0"
+VERSION = "8.0.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
@@ -333,6 +333,105 @@ PALETTES: dict[str, dict] = {
         "art_palette_prompt": "chalk-white (`#F2F6FA`) & pale cyan (`#8AB4D8`) exposed blueprint compass/astrolabe drafting hairlines, accented by ONE luminous satin brass-amber (`#E89B3C`) true-north pointer",
         "is_light": False,
     },
+    "hasui-twilight": {
+        "label": "Kawase Hasui Twilight Indigo (#17263A) × Washi Ivory (#F4EFE4) × Distant Mist Blue (#52738E) × Lantern Vermilion (#EE6A3E)",
+        "bg": "#17263A",
+        "ink": "#F4EFE4",
+        "sub": "#9DB2C4",
+        "co_star": "#52738E",
+        "spark": "#EE6A3E",
+        "ground_prompt": "handmade Japanese mulberry washi woodblock paper dyed in serene Hasui twilight indigo (`#17263A`) with subtle woodgrain print texture",
+        "art_palette_prompt": "bokashi graded slate-indigo (`#3B5873` / `#6A8BA6`) & crisp carved dark-pine silhouettes, illuminated by ONE warm glowing lantern-vermilion (`#EE6A3E`) focal point and reflection",
+        "is_light": False,
+    },
+    "dunhuang-ochre": {
+        "label": "Dunhuang Fresco Earth (#EAE0CE) × Soot Umber (#1E1915) × Malachite Mineral Green (#3B7A6B) × Cinnabar Vermilion (#D4532F)",
+        "bg": "#EAE0CE",
+        "ink": "#1E1915",
+        "sub": "#6D6255",
+        "co_star": "#3B7A6B",
+        "spark": "#D4532F",
+        "ground_prompt": "warm aged Dunhuang mineral-gesso cotton paper (`#EAE0CE`) with fine crushed-stone mineral grain and subtle desert earth warmth",
+        "art_palette_prompt": "crushed malachite stone-green (`#3B7A6B`), lapis-lazuli mineral accents, matte raw umber contours, and ONE luminous cinnabar-vermilion (`#D4532F`) & antique gold-leaf focal motif",
+        "is_light": True,
+    },
+    "milan-travertine": {
+        "label": "Milan Honed Travertine (#E8E1D5) × Espresso Charcoal (#1D1B19) × Pietra Sandstone (#8F8477) × Rosso Verona Marble (#C4502D)",
+        "bg": "#E8E1D5",
+        "ink": "#1D1B19",
+        "sub": "#6A6258",
+        "co_star": "#8F8477",
+        "spark": "#C4502D",
+        "ground_prompt": "honed matte Italian Roman travertine limestone (`#E8E1D5`) with subtle natural stone pores and architectural gallery lighting",
+        "art_palette_prompt": "carved stepped travertine & Pietra Serena grey stone (`#8F8477`) architectural recesses with satin brushed-brass inlay hairlines and ONE solid Rosso Verona terracotta-marble (`#C4502D`) focal geometry",
+        "is_light": True,
+    },
+    "alpine-glacier": {
+        "label": "Swiss Alpine Glacier (#EDF2F4) × Fjord Ink (#111C24) × Cartographic Steel (#6C8B9E) × Summit Signal Red (#FF4D2E)",
+        "bg": "#EDF2F4",
+        "ink": "#111C24",
+        "sub": "#5A6F7D",
+        "co_star": "#6C8B9E",
+        "spark": "#FF4D2E",
+        "ground_prompt": "crisp Swiss cartographic glacier-white matte archival paper (`#EDF2F4`) with ultra-clean survey paper tooth",
+        "art_palette_prompt": "precision `0.5pt` steel-blue (`#6C8B9E`) & deep fjord-slate stepped topographic contour strata casting subtle elevation shadows, culminating at ONE vivid Summit Signal Red (`#FF4D2E`) peak marker",
+        "is_light": True,
+    },
+    "alabaster-coral": {
+        "label": "Pure Alabaster Card (#F6F4F0) × Carbon Ink (#18191C) × Scored Shadow (#C9C5BC) × Inner-Fold Coral (#F04E37)",
+        "bg": "#F6F4F0",
+        "ink": "#18191C",
+        "sub": "#6B6E75",
+        "co_star": "#C9C5BC",
+        "spark": "#F04E37",
+        "ground_prompt": "heavyweight 400gsm pure alabaster museum cotton card (`#F6F4F0`) under crisp raking side light",
+        "art_palette_prompt": "pure alabaster scored paper folds casting cool pearl-grey (`#C9C5BC`) directional crease shadows, peeling open to reveal ONE vivid matte coral-vermilion (`#F04E37`) inner lining",
+        "is_light": True,
+    },
+    "eclipse-obsidian": {
+        "label": "Deep Cosmos Obsidian (#0C0E12) × Corona Ivory (#F5F2EB) × Umbra Slate (#3A4252) × Solar Flare Amber (#F59E0B)",
+        "bg": "#0C0E12",
+        "ink": "#F5F2EB",
+        "sub": "#939AA8",
+        "co_star": "#3A4252",
+        "spark": "#F59E0B",
+        "ground_prompt": "velvety deep astronomical obsidian matte board (`#0C0E12`) with subtle fine mineral grain",
+        "art_palette_prompt": "velvet umbra-black occluding disc (`#14171F`) rimmed by a whisper-soft corona ivory glow and `0.4pt` orbital arc, ignited at ONE diamond-ring tangent point by radiant Solar Amber (`#F59E0B`)",
+        "is_light": False,
+    },
+    "graphite-amber": {
+        "label": "Anodized Graphite (#181B20) × Titanium White (#F2F4F7) × Drafting Wire Grey (#6A7382) × Molten Core Orange (#F97316)",
+        "bg": "#181B20",
+        "ink": "#F2F4F7",
+        "sub": "#98A1B0",
+        "co_star": "#6A7382",
+        "spark": "#F97316",
+        "ground_prompt": "matte architectural graphite drafting board (`#181B20`) with ultra-fine micro-blasted texture",
+        "art_palette_prompt": "razor-crisp `0.5pt` titanium-silver (`#98A1B0` / `#6A7382`) transparent axonometric wireframe lines enclosing ONE solid matte molten-orange (`#F97316`) geometric core",
+        "is_light": False,
+    },
+    "pearl-persimmon": {
+        "label": "Frosted Pearl Mist (#F2EFE9) × Sumi Charcoal (#17181C) × Frosted Sea-Glass (#9AA6B2) × Diffused Persimmon (#EE5A36)",
+        "bg": "#F2EFE9",
+        "ink": "#17181C",
+        "sub": "#666B73",
+        "co_star": "#9AA6B2",
+        "spark": "#EE5A36",
+        "ground_prompt": "soft pearl-ivory archival matte gallery paper (`#F2EFE9`) with smooth satin cotton tooth",
+        "art_palette_prompt": "translucent sandblasted frosted-glass/resin slab (`#D8DFE5` / `#9AA6B2`) softly diffusing ONE glowing warm persimmon-coral (`#EE5A36`) form half-sharp in front and half-blurred behind the glass",
+        "is_light": True,
+    },
+    "oxford-cream": {
+        "label": "Oxford Rare-Book Cream (#F5EFE2) × Copperplate Ink (#1B1917) × Etched Sepia (#7C7367) × Sealing-Wax Crimson (#B8292F)",
+        "bg": "#F5EFE2",
+        "ink": "#1B1917",
+        "sub": "#6E655A",
+        "co_star": "#7C7367",
+        "spark": "#B8292F",
+        "ground_prompt": "warm 18th-century Oxford rare-book laid cotton rag paper (`#F5EFE2`) with subtle plate-press texture",
+        "art_palette_prompt": "exquisite fine copperplate intaglio parallel line-engraving (`#1B1917` / `#7C7367`) shading a minimalist architectural object, punctuated by ONE crisp matte sealing-wax crimson (`#B8292F`) accent",
+        "is_light": True,
+    },
 }
 
 PALETTE_ALIASES = {
@@ -537,6 +636,123 @@ STYLE_PRESETS: dict[str, dict] = {
         "default_metaphor": (
             "A single serene transparent optical glass pebble resting on matte celadon paper, bending a soft diagonal sunbeam into "
             "delicate silver caustic ripples that converge onto ONE glowing amber-vermilion focal light point"
+        ),
+    },
+    "woodblock-ukiyo": {
+        "typo": "serif-light",
+        "palette": "hasui-twilight",
+        "art_style": (
+            "Kawase Hasui (川濑巴水) × Wu Guanzhong minimalist Shin-Hanga woodblock print (新版画木刻水印): authentic pear-wood "
+            "grain pigment impression on mulberry washi paper, serene hand-brushed *bokashi* color gradation, razor-clean carved "
+            "horizon silhouettes, and poetic nocturnal stillness."
+        ),
+        "default_metaphor": (
+            "A serene minimalist Kawase Hasui woodblock twilight water horizon where three gentle bokashi indigo wave bands lead "
+            "toward a solitary dark-pine promontory silhouette holding ONE warm glowing vermilion lantern dot reflected softly on the water"
+        ),
+    },
+    "dunhuang-mineral": {
+        "typo": "serif-medium",
+        "palette": "dunhuang-ochre",
+        "art_style": (
+            "Contemporary minimalist Dunhuang rock-mineral painting (现代极简岩彩壁画): authentic crushed malachite, azurite, cinnabar, "
+            "and antique gold-leaf mineral particles on weathered warm gesso plaster, distilling ancient Eastern celestial motifs into "
+            "ultra-clean modern minimalist forms."
+        ),
+        "default_metaphor": (
+            "A serene modern minimalist Dunhuang mineral-pigment composition: two poised malachite-green layered cliff/cloud arcs on "
+            "aged mineral gesso, framing ONE weightless ascending cinnabar-vermilion and gold-leaf crescent ribbon"
+        ),
+    },
+    "terrazzo-stone": {
+        "typo": "serif-light",
+        "palette": "milan-travertine",
+        "art_style": (
+            "Carlo Scarpa (卡洛·斯卡帕) × Milan Triennale minimalist carved architectural stone & brass inlay: honed matte Roman "
+            "travertine and Pietra Serena limestone stepped reliefs with micro-porous stone texture, razor-sharp 25-degree stepped "
+            "shadows, and precision inlaid satin brass & Rosso Verona marble."
+        ),
+        "default_metaphor": (
+            "A Carlo Scarpa inspired stepped square recession carved cleanly into honed Roman travertine stone, bridged by a razor-thin "
+            "satin brass bar leading to ONE solid matte Rosso Verona red-marble sphere resting in the inner sanctum"
+        ),
+    },
+    "topographical-contour": {
+        "typo": "sans-normal",
+        "palette": "alpine-glacier",
+        "art_style": (
+            "Swiss Federal Office of Topography (Swisstopo) × minimalist architectural elevation relief: 6–8 concentric stepped "
+            "3D-paper/cartographic contour rings (`等高线浮雕`) with whisper-fine `0.5pt` elevation lines and soft ambient-occlusion "
+            "drop shadows rising cleanly toward a single summit peak."
+        ),
+        "default_metaphor": (
+            "Seven clean minimalist stepped topographic elevation contour rings rising gracefully in 2.5D paper-relief on glacier-white "
+            "survey paper, crowned at the exact summit peak by ONE crisp Signal-Red survey pin casting a delicate shadow"
+        ),
+    },
+    "origami-crease": {
+        "typo": "sans-light",
+        "palette": "alabaster-coral",
+        "art_style": (
+            "Josef Albers × Issey Miyake single-sheet scored architectural paper-fold relief (`一纸折痕光影`): the seamless cotton paper "
+            "surface itself is scored and folded along 2–3 razor-crisp geometric crease lines, catching raking side light to reveal "
+            "a vivid contrasting color hidden beneath the lifted flap."
+        ),
+        "default_metaphor": (
+            "A single razor-sharp diagonal architectural fold scored directly into the pure alabaster card surface, lifting cleanly "
+            "upward to cast a cool triangle of shadow while unveiling a glowing matte coral-vermilion inner sanctuary beneath"
+        ),
+    },
+    "eclipse-celestial": {
+        "typo": "serif-light",
+        "palette": "eclipse-obsidian",
+        "art_style": (
+            "James Turrell × astronomical total-eclipse monograph minimalism: velvety deep cosmos ground, a serene matte occluding "
+            "celestial sphere surrounded by a whisper-soft corona light halo and `0.4pt` golden-ratio orbital geometry, punctuated "
+            "by one radiant diamond-ring flare."
+        ),
+        "default_metaphor": (
+            "A serene total solar eclipse study: a velvety dark umbra disc occluding a soft ivory corona halo intersected by one "
+            "`0.4pt` orbital tangent arc, blazing at ONE single contact point with a warm Solar-Amber diamond-ring spark"
+        ),
+    },
+    "wireframe-axonometric": {
+        "typo": "sans-normal",
+        "palette": "graphite-amber",
+        "art_style": (
+            "Bauhaus architectural axonometric X-ray drafting × *Wallpaper\\** industrial minimalism: outer shell rendered as "
+            "ultra-clean `0.5pt` isometric/axonometric wireframe construction lines (`透明轴测线框`), revealing ONE solid matte "
+            "jewel-colored geometric kernel suspended cleanly inside."
+        ),
+        "default_metaphor": (
+            "A razor-crisp `0.5pt` titanium-silver axonometric wireframe cube drawn in clean architectural projection on matte "
+            "graphite board, revealing ONE solid luminous molten-orange sphere suspended at its exact geometric center"
+        ),
+    },
+    "frosted-dichroic": {
+        "typo": "sans-light",
+        "palette": "pearl-persimmon",
+        "art_style": (
+            "Sabine Marcelis × Dieter Rams minimalist cast frosted-glass & optical diffusion sculpture: a clean sandblasted "
+            "translucent frosted-resin slab partially overlapping a vivid geometric form so half is razor-sharp in the open air "
+            "and half dissolves into a dreamy, velvety diffused glow behind the frosted glass."
+        ),
+        "default_metaphor": (
+            "A sleek upright sandblasted frosted-glass slab standing on pearl-white cotton paper: behind its left side a chaotic "
+            "blur softly diffuses, while emerging cleanly from its right edge into sharp focus is ONE crisp matte persimmon-coral disc"
+        ),
+    },
+    "letterpress-intaglio": {
+        "typo": "serif-medium",
+        "palette": "oxford-cream",
+        "art_style": (
+            "18th-century Oxford copperplate intaglio line-engraving × *The Wall Street Journal* hedcut minimalism: clean monumental "
+            "architectural geometry shaded exclusively through exquisite parallel copperplate cross-hatch ink lines on laid cotton "
+            "rag paper, contrasted with one flat matte sealing-wax spot color."
+        ),
+        "default_metaphor": (
+            "An architectural monolith archway rendered in crisp copperplate intaglio parallel line-engraving on warm laid cotton "
+            "paper, casting an engraved cross-hatched shadow beside ONE solid matte sealing-wax crimson sphere"
         ),
     },
 }
@@ -862,38 +1078,81 @@ def render_minimalist_line(
     return cur_x - x
 
 
+_ATOMIC_HEADLINE_TOKEN_RE = re.compile(
+    r"「[^」]{1,10}」|『[^』]{1,10}』|《[^》]{1,10}》|“[^”]{1,10}”"
+    r"|\d+(?:\.\d+)?%?[xX]?\s*(?:万亿|亿|万|千|百|十|人|倍|步|年|个月|月|周|天|小时|分钟|秒|篇|条|次|个|张|版|镜|款|单|元|块|分|层|代|行)?"
+    r"|[A-Za-z][A-Za-z0-9.\-+]*%?"
+    r"|[\u4e00-\u9fff][，。、；：！？]?"
+    r"|[^\s]"
+)
+
+
 def smart_split_headline(title: str) -> list[str]:
+    """v8.0 Atomic Semantic Line-Breaker: never splits inside `number + unit` (`3 分钟`, `2000 人`), quotes, or English words, and balances visual width."""
     if "\n" in title:
         return [ln.strip() for ln in title.split("\n") if ln.strip()]
-    t = title.strip()
-    if _visual_units(t) <= 6.6:
+    t = re.sub(r"\s+", " ", title.strip())
+    if _visual_units(t) <= 6.8:
         return [t]
 
-    # 1. Prefer explicit editorial punctuation breaks (Chinese or English)
-    for sep in ("，", "：", ", ", ": ", " — ", " - ", " → ", "→", " = "):
+    # 1. Prefer explicit clause punctuation breaks when both halves have reasonable proportion
+    for sep in ("，", "：", "；", ", ", ": ", " — ", " - ", " → ", "→", " = "):
         if sep in t:
             idx = t.index(sep)
-            if sep in ("，", "：", ", ", ": "):
+            if sep in ("，", "：", "；", ", ", ": "):
                 left, right = t[: idx + len(sep)].strip(), t[idx + len(sep) :].strip()
             else:
                 left, right = t[:idx].strip(), t[idx:].strip()
+            if left and right and max(_visual_units(left), _visual_units(right)) <= 12.2:
+                return [left, right]
+
+    # 2. Pure English/Latin whitespace split
+    if not _has_any_cjk(t):
+        space_positions = [m.start() for m in re.finditer(r"\s+", t)]
+        if space_positions:
+            target_u = _visual_units(t) * 0.5
+            best_pos = min(space_positions, key=lambda p: abs(_visual_units(t[:p]) - target_u))
+            left, right = t[:best_pos].strip(), t[best_pos:].strip()
             if left and right:
                 return [left, right]
 
-    # 2. Word-safe whitespace splitting for English / bilingual phrases (NEVER slice inside an English word!)
-    space_positions = [m.start() for m in re.finditer(r"\s+", t)]
-    if space_positions:
-        target_u = _visual_units(t) * 0.5
-        best_pos = min(space_positions, key=lambda p: abs(_visual_units(t[:p]) - target_u))
-        left, right = t[:best_pos].strip(), t[best_pos:].strip()
-        if left and right:
-            return [left, right]
+    # 3. CJK / Mixed Bilingual Atomic Semantic Split (protects `3 分钟`, `10 万`, `「青曦纸画」`, `AI`, etc.)
+    atoms = [m.group(0) for m in _ATOMIC_HEADLINE_TOKEN_RE.finditer(t)]
+    if len(atoms) < 2:
+        mid = len(t) // 2
+        return [t[:mid].strip(), t[mid:].strip()]
 
-    # 3. Pure CJK fallback without splitting inside an inline number
-    mid = len(t) // 2
-    while mid < len(t) - 1 and t[mid - 1].isdigit() and t[mid].isdigit():
-        mid += 1
-    return [t[:mid].strip(), t[mid:].strip()]
+    def _join_atoms(seq: list[str]) -> str:
+        return _normalize_mixed_spacing("".join(seq)).strip()
+
+    total_u = _visual_units(t)
+    target_u = total_u * 0.48
+    best_pair = (_join_atoms(atoms[: len(atoms) // 2]), _join_atoms(atoms[len(atoms) // 2 :]))
+    best_cost = float("inf")
+
+    bad_line1_end = set("的了着把被给在和与及或从向往比最很更太越正")
+    good_line2_start = ("跑出", "做出", "变成", "才是", "不如", "往往", "等于", "却", "才", "就", "都", "只", "不", "别", "先", "再", "让")
+
+    for k in range(1, len(atoms)):
+        left = _join_atoms(atoms[:k])
+        right = _join_atoms(atoms[k:])
+        if not left or not right:
+            continue
+        lu, ru = _visual_units(left), _visual_units(right)
+        if lu < 2.5 or ru < 2.5:
+            continue
+        cost = abs(lu - target_u) + abs(lu - ru) * 0.45
+        if left[-1] in bad_line1_end:
+            cost += 2.2
+        if right[0] in "，。、；：！？）)」』》":
+            cost += 8.0
+        if any(right.startswith(g_tok) for g_tok in good_line2_start):
+            cost -= 0.9
+        if cost < best_cost:
+            best_cost = cost
+            best_pair = (left, right)
+
+    return [best_pair[0], best_pair[1]]
 
 
 # ---------------------------------------------------------------------------
@@ -1032,15 +1291,17 @@ def auto_tuck_artwork_into_safe_zone(art_banner: Image.Image, layout: str = "cla
 
     ax0, ax1 = float(np.percentile(xs, 0.5)), float(np.percentile(xs, 99.5))
     ay0, ay1 = float(np.percentile(ys, 0.5)), float(np.percentile(ys, 99.5))
+    cur_w = max(1.0, ax1 - ax0)
+    cur_h = max(1.0, ay1 - ay0)
 
-    if ax1 <= w * 0.862 and ay0 >= h * 0.135 and ay1 <= h * 0.855 and ax0 >= w * 0.515:
+    too_timid = cur_h < h * 0.27 and cur_w < w * 0.145
+    if not too_timid and ax1 <= w * 0.862 and ay0 >= h * 0.135 and ay1 <= h * 0.855 and ax0 >= w * 0.515:
         return art_banner
 
     tx0, tx1 = w * 0.545, w * 0.822
     ty0, ty1 = h * 0.180, h * 0.800
-    cur_w = max(1.0, ax1 - ax0)
-    cur_h = max(1.0, ay1 - ay0)
-    scale = min(0.96, (tx1 - tx0) / cur_w, (ty1 - ty0) / cur_h)
+    max_up = 1.35 if too_timid else 0.96
+    scale = min(max_up, (tx1 - tx0) / cur_w, (ty1 - ty0) / cur_h)
     scale = max(0.68, scale)
 
     ground = arr.copy()
@@ -1403,9 +1664,11 @@ You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Chr
   - **Highlight-to-Focal-Object Echo**: {spark_echo_rule}
 - **Bespoke Minimalist Visual Metaphor (`{box_label}`)**:
   {metaphor.strip()}
-- **Goldilocks Craft Balance**:
-  - A viewer glancing from the headline on the left to the minimalist object on the right must immediately feel an **"Aha! Visual Wit & Resonance"** — the proportion, physical state (cut away, balanced, refracted, unclosed, opened), and focal color directly mirror the headline's thesis!
-  - Must feel **rich, tactile, and art-directed** (authentic paper/print tooth, translucent layered depth, directional 25-degree raking studio shadows, `0.5pt` hairline accents) while staying **serenely minimalist (only 1 unified visual metaphor of 2–5 sculpted/printed elements)** — NEVER draw busy CGI clutter, cartoon characters, or literal UI screens!
+- **Goldilocks Craft Balance & 4 Sculptural Laws (v8.0)**:
+  1. **Physical Action & State Contrast**: Depict a clear physical tension or transformation (*refracting, halting millimeter-short, unlocking, mending with gold, peeling open a scored fold, X-ray wireframe revealing a solid core, eclipse diamond-ring flare, stepped elevation reaching a peak*) so a viewer glancing from the headline immediately feels an **"Aha! Visual Wit & Resonance"**!
+  2. **Commanding Golden Proportion**: Size the minimalist composition generously so it spans **`~45%–58%` of the `5:2` band height** inside `{box_label}` — bold and legible even on a `358×143px` mobile thumbnail, yet framed by calm museum negative space.
+  3. **Macro Tactile Materiality & 25° Raking Chiaroscuro**: Render authentic micro-texture (mulberry paper fibers, woodblock grain, crushed mineral pigment crystals, honed stone pores, copperplate engraving lines, sandblasted frosted glass, anodized radial brush) with a natural 25-degree directional shadow and soft penumbra — NEVER flat vector clip-art and NEVER glossy plastic 3D CGI!
+  4. **100% Seamless Ground Continuity**: Keep the `{pal['bg']}` background completely uniform across the entire canvas with ZERO dark box, ZERO vignette halo, and ZERO tonal seam around the object.
 
 ### 3. Absolute Hard Constraints
 1. **STRICTLY ZERO TEXT OR DIGITS ANYWHERE**: Render **NO Chinese characters, NO English letters, NO Arabic numerals (`0-9`, `%`), NO labels, NO signatures, NO watermarks** anywhere in the image! Express numbers/ratios purely through physical object count, proportion, or geometry!
@@ -1599,6 +1862,87 @@ SEMANTIC_ARCHETYPES: list[dict] = [
             "25-degree morning shadows toward ONE poised matte Kyoto-crimson geometric monolith (#CE3B2B)"
         ),
     },
+    {
+        "keys": ("本质", "底层", "骨架", "透视", "内核", "心智", "模型", "机制", "essence", "kernel", "mental model", "first principles", "xray"),
+        "style": "wireframe-axonometric",
+        "palette": "graphite-amber",
+        "metaphor": (
+            "On matte architectural graphite drafting board (#181B20), a razor-crisp 0.5pt titanium-silver transparent axonometric "
+            "wireframe outer structure stripping away surface complexity to reveal ONE solid luminous molten-orange sphere (#F97316) at its core"
+        ),
+    },
+    {
+        "keys": ("拐点", "周期", "奇点", "浪潮", "时代", "引爆", "黎明", "觉醒", "inflection", "singularity", "cycle", "dawn", "eclipse", "era"),
+        "style": "eclipse-celestial",
+        "palette": "eclipse-obsidian",
+        "metaphor": (
+            "On velvety deep cosmos obsidian (#0C0E12), a serene total-eclipse umbra disc rimmed by a whisper-soft corona halo and "
+            "0.4pt orbital arc, igniting at ONE diamond-ring contact point with radiant Solar-Amber light (#F59E0B)"
+        ),
+    },
+    {
+        "keys": ("突破", "攀登", "壁垒", "高度", "深耕", "门槛", "天花板", "登顶", "elevation", "summit", "moat", "depth", "climb", "peak"),
+        "style": "topographical-contour",
+        "palette": "alpine-glacier",
+        "metaphor": (
+            "On crisp Swiss glacier-white survey paper (#EDF2F4), seven clean stepped 2.5D topographic elevation contour rings rising "
+            "with soft shadows toward ONE vivid Summit Signal-Red peak pin (#FF4D2E)"
+        ),
+    },
+    {
+        "keys": ("翻篇", "揭开", "转折", "重启", "新篇", "打开", "蜕变", "破局", "unveil", "turn the page", "fold", "chapter", "breakthrough"),
+        "style": "origami-crease",
+        "palette": "alabaster-coral",
+        "metaphor": (
+            "On heavyweight pure alabaster cotton card (#F6F4F0), a single razor-sharp diagonal architectural fold scored and lifted "
+            "directly out of the paper surface, casting a cool crease shadow while unveiling a glowing coral-vermilion (#F04E37) inner lining"
+        ),
+    },
+    {
+        "keys": ("迷雾", "模糊", "看清", "直觉", "过滤", "杂音", "通透", "clarity", "blur", "filter", "fog", "intuition", "perception"),
+        "style": "frosted-dichroic",
+        "palette": "pearl-persimmon",
+        "metaphor": (
+            "On pearl-white gallery paper (#F2EFE9), an upright sandblasted frosted-glass slab behind whose left side a diffuse blur "
+            "softly scatters, while emerging cleanly into sharp focus on the right is ONE crisp matte persimmon-coral disc (#EE5A36)"
+        ),
+    },
+    {
+        "keys": ("经典", "历史", "读书", "定律", "契约", "原则", "常识", "铁律", "history", "classic", "law", "contract", "principle", "book"),
+        "style": "letterpress-intaglio",
+        "palette": "oxford-cream",
+        "metaphor": (
+            "On warm Oxford rare-book laid cotton rag paper (#F5EFE2), a monumental minimalist archway shaded exclusively by exquisite "
+            "parallel copperplate intaglio engraving lines, anchored beside ONE matte sealing-wax crimson sphere (#B8292F)"
+        ),
+    },
+    {
+        "keys": ("基石", "沉淀", "底盘", "基本功", "工匠", "建筑", "稳固", "foundation", "bedrock", "craft", "monolith", "stone"),
+        "style": "terrazzo-stone",
+        "palette": "milan-travertine",
+        "metaphor": (
+            "On honed Roman travertine limestone (#E8E1D5), a Carlo Scarpa stepped architectural stone recession bridged by a razor-thin "
+            "satin brass inlay bar leading to ONE solid Rosso Verona terracotta-marble sphere (#C4502D)"
+        ),
+    },
+    {
+        "keys": ("传承", "文化", "千年", "文明", "非遗", "美学", "气韵", "heritage", "tradition", "dynasty", "mineral", "culture"),
+        "style": "dunhuang-mineral",
+        "palette": "dunhuang-ochre",
+        "metaphor": (
+            "On aged Dunhuang mineral-gesso cotton paper (#EAE0CE), two serene malachite-green (#3B7A6B) mineral-pigment cliff arcs "
+            "framing ONE weightless ascending cinnabar-vermilion (#D4532F) and antique gold-leaf crescent ribbon"
+        ),
+    },
+    {
+        "keys": ("远方", "孤勇", "守望", "灯塔", "夜行", "归途", "静水", "horizon", "lighthouse", "twilight", "harbor", "voyage"),
+        "style": "woodblock-ukiyo",
+        "palette": "hasui-twilight",
+        "metaphor": (
+            "On Kawase Hasui twilight-indigo mulberry washi paper (#17263A), three gentle bokashi woodblock wave gradations leading "
+            "toward a solitary carved dark promontory holding ONE warm glowing lantern-vermilion spark (#EE6A3E) reflected on calm water"
+        ),
+    },
 ]
 
 
@@ -1653,7 +1997,105 @@ def synthesize_echo_metaphor(hook_title: str, sub_hook: str | None, highlight: s
             f"ONE razor-clean, singular `{spark}` precision actuator/beam with crisp studio shadow"
         )
 
+    # 7. Underlying Essence vs. Surface Complexity (`底层逻辑`, `本质`, `内核`, `first principles`)
+    if any(k in combined for k in ("本质", "底层", "内核", "骨架", "心智", "first principles", "essence", "kernel")):
+        return (
+            f"On seamless `{bg}` surface, an architectural X-ray axonometric metaphor echoing 'seeing through surface structure to the core': "
+            f"a razor-crisp `0.5pt` transparent wireframe outer polyhedron/cube enclosing ONE solid, radiant matte `{spark}` sphere suspended at its exact center (zero text)"
+        )
+    # 8. Inflection Point / New Era / Dawn (`拐点`, `周期`, `奇点`, `破局`, `翻篇`)
+    if any(k in combined for k in ("拐点", "奇点", "周期", "时代", "翻篇", "破局", "inflection", "eclipse", "dawn")):
+        return (
+            f"On seamless `{bg}` surface, a serene minimalist eclipse/unveiling study echoing 'the exact moment a threshold opens': "
+            f"an occluding matte silhouette intersected by a `0.4pt` orbital tangent arc, blazing at ONE single contact point with a crisp `{spark}` flare (zero text)"
+        )
+    # 9. Blur / Noise -> Sharp Focus (`迷雾`, `看清`, `过滤`, `通透`, `clarity`)
+    if any(k in combined for k in ("迷雾", "模糊", "看清", "通透", "过滤", "blur", "clarity", "filter")):
+        return (
+            f"On seamless `{bg}` surface, an upright translucent sandblasted frosted-glass slab: behind its left half a soft chaotic blur "
+            f"diffuses, while emerging cleanly from its right edge into razor-sharp focus is ONE solid matte `{spark}` disc casting a crisp shadow (zero text)"
+        )
+
     return STYLE_PRESETS[style_key]["default_metaphor"]
+
+
+def distill_with_codex_editor(
+    codex_exe: Path | None,
+    raw_text: str,
+    *,
+    style_key: str,
+    pal: dict,
+    locked_style: bool,
+    timeout: int = 45,
+) -> dict | None:
+    """v8.0 AI Chief Editorial Director: semantically distills raw articles/posts into a punchy 2-line hook + bespoke physical-tension metaphor."""
+    if not codex_exe or not raw_text or len(raw_text.strip()) < 16:
+        return None
+
+    snippet = raw_text.strip()[:4200]
+    style_info = STYLE_PRESETS[style_key]
+    valid_styles_csv = ", ".join(sorted(STYLE_PRESETS.keys()))
+
+    director_prompt = f"""You are the Chief Cover Editor & Art Director of *The New Yorker* × *Monocle*.
+Read the user's raw X post / Markdown article below and output ONLY a single raw JSON object (no markdown fences, no commentary) planning a minimalist horizontal cover banner.
+
+### Target Artistic Medium & Couture Palette
+- Chosen/Candidate Style: `{style_key}` — {style_info['art_style']}
+- Ground Hex: `{pal['bg']}` | Focal Jewel Spark Hex: `{pal['spark']}`
+- Allow changing `"style"` only if `locked_style` is false (`locked_style={str(locked_style).lower()}`); valid styles: [{valid_styles_csv}].
+
+### Editorial Copy & Graphic Rules (CRITICAL)
+1. `"hook_title"`: Distill the core thesis/contrast/story into a **razor-sharp 2-line hook separated by `\\n`**:
+   - Match the language of the post (Chinese for Chinese posts, English for English posts).
+   - For Chinese: **6–10 characters per line** (2 balanced lines, ~13–19 chars total). Preserve authentic concrete numbers/units from the post (`650 → 50`, `2000 人`, `10 万`, `3 分钟`, `6 步`). NEVER use sleazy clickbait (`哥删了吧`, `万字干货`, `少走弯路`, `！！！`).
+   - NEVER split a number from its unit (`3 分钟`, `2000 人`, `10 万` must stay together on the same line!).
+2. `"highlight"`: Exact substring inside `"hook_title"` (1 key number+unit like `"2000 人"`, `"10 万"`, `"80%"`, or 2–4 char core contrast word) to print in `{pal['spark']}`.
+3. `"sub_hook"`: One calm, grounded, complete 12–20 character Chinese sentence (or 5–10 word English phrase) summarizing the real takeaway. NEVER truncate mid-clause!
+4. `"metaphor"`: Write a 45–75 word English visual brief for the **100% WORDLESS minimalist artwork** matching `{style_key}`:
+   - Extract **1–2 concrete, iconic minimalist object silhouettes** directly from the post's real subject + **1 active physical relationship/contrast** (*refracting, halting millimeter-short of a boundary line, retiring old key vs unlocked dial, fader projecting a spotlight across semicircular stage arcs, X-ray wireframe revealing a solid core, scored paper fold unveiling inner color, crystal lens focusing onto a lacquer vein*).
+   - Assign `{pal['spark']}` EXCLUSIVELY to the single focal element echoing `"highlight"`.
+   - STRICTLY FORBID any text, letters, digits, miniature rows of tiny chairs/crowds, or traditional pavilions/pagodas (unless the post is literally about ancient architecture).
+
+### Output JSON Schema (output ONLY valid JSON)
+{{"style": "{style_key}", "hook_title": "第一行短句，\\n第二行短句", "highlight": "核心词", "sub_hook": "平实完整的一句副标题", "metaphor": "On seamless {pal['bg']} ground, ..."}}
+
+### User Post / Article
+{snippet}
+"""
+    import tempfile
+
+    out_tmp = Path(tempfile.gettempdir()) / f"x_minimal_plan_{os.getpid()}.json"
+    try:
+        if out_tmp.exists():
+            out_tmp.unlink(missing_ok=True)
+        cmd = [
+            str(codex_exe),
+            "exec",
+            "-c",
+            'model_reasoning_effort="low"',
+            "--skip-git-repo-check",
+            "-s",
+            "read-only",
+            "-o",
+            str(out_tmp),
+            "-",
+        ]
+        proc = subprocess.run(cmd, input=director_prompt, capture_output=True, text=True, encoding="utf-8", timeout=timeout, check=False)
+        if proc.returncode != 0 or not out_tmp.exists():
+            return None
+        raw_out = out_tmp.read_text(encoding="utf-8", errors="replace").strip()
+        m_json = re.search(r"\{.*\}", raw_out, flags=re.DOTALL)
+        if not m_json:
+            return None
+        data = json.loads(m_json.group(0))
+        if not isinstance(data, dict) or not data.get("hook_title") or not data.get("metaphor"):
+            return None
+        return data
+    except Exception:
+        return None
+    finally:
+        if out_tmp.exists():
+            out_tmp.unlink(missing_ok=True)
 def _score_hook_sentence(s: str) -> int:
     score = 0
     if re.search(r"\d+(?:\.\d+)?%?", s):
@@ -1805,9 +2247,18 @@ def build_variant_plans(
         ("architectural-light", "nordic-petrol"),
         ("oriental-zen-ink", "xuan-rice-paper"),
         ("kintsugi-ceramic", "kintsugi-clay"),
-        ("surreal-poetic", "magritte-sky"),
-        ("cyanotype-blueprint", "cyanotype-prussian"),
         ("refractive-caustics", "song-celadon"),
+        ("surreal-poetic", "magritte-sky"),
+        ("woodblock-ukiyo", "hasui-twilight"),
+        ("dunhuang-mineral", "dunhuang-ochre"),
+        ("wireframe-axonometric", "graphite-amber"),
+        ("eclipse-celestial", "eclipse-obsidian"),
+        ("origami-crease", "alabaster-coral"),
+        ("topographical-contour", "alpine-glacier"),
+        ("terrazzo-stone", "milan-travertine"),
+        ("frosted-dichroic", "pearl-persimmon"),
+        ("letterpress-intaglio", "oxford-cream"),
+        ("cyanotype-blueprint", "cyanotype-prussian"),
         ("japanese-editorial", "kyoto-linen"),
         ("industrial-precision", "braun-industrial"),
         ("swiss-grid", "klein-parchment"),
@@ -2222,6 +2673,7 @@ def main() -> int:
         help="Clear the locked default style and return to dynamic 15-style auto routing",
     )
     parser.add_argument("--ignore-lock", action="store_true", help="Temporarily bypass your locked default style for this single run")
+    parser.add_argument("--no-llm-plan", action="store_true", help="Use instant local heuristic text/metaphor distillation instead of Codex AI Editor")
     parser.add_argument("--style-ref", type=Path, help="Optional reference image to extract visual feel from")
     parser.add_argument("--eyebrow", help="Optional series/column micro-label; omitted by default for pure minimalism unless explicitly set")
     parser.add_argument("--hook-title", "--caption", dest="hook_title", help="Minimalist Hook Headline (Chinese, English, or Bilingual)")
@@ -2305,7 +2757,7 @@ def main() -> int:
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
             "license": "AGPL-3.0-only",
-            "architecture": "Two-Stage Hybrid Studio v7.2 Brand Identity Edition (15 Minimalist Traditions × 18 Couture Palettes × Persistent Brand Lock)",
+            "architecture": "Two-Stage Hybrid Studio v8.0 Flagship Edition (24 Minimalist Traditions × 27 Couture Palettes × AI Editorial Director × Brand Style Lock)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,
             "profile_path": str(PROFILE_PATH),
@@ -2314,18 +2766,19 @@ def main() -> int:
             "palette_count": len(PALETTES),
             "layouts": LAYOUT_MODES,
             "capabilities": [
-                "persistent-brand-style-lock (--lock-style / --show-default / --unlock-style)",
-                "15-minimalist-art-traditions (full 15-style auto routing)",
-                "18-couture-palettes",
+                "24-minimalist-art-traditions (full 24-style auto routing)",
+                "27-couture-palettes (648 preset combinations)",
+                "ai-chief-editorial-director (semantic hook & bespoke metaphor distiller)",
+                "atomic-cjk-numeral-unit-line-breaker (zero split numbers/units)",
+                "bidirectional-golden-sculptural-scale",
+                "persistent-brand-style-and-pool-lock (--lock-style / --lock-pool)",
                 "3-editorial-layout-modes",
                 "content-aware-vertical-crop",
                 "master-exhibition-lookbook (--contact-sheet)",
-                "optical-auto-fit-headline",
                 "pixel-exact-getbbox-baseline",
                 "english-bilingual-opentype-kerning",
                 "markdown-article-parser (--md-file)",
                 "anti-sleaze-copy-gate",
-                "optional-colophon-byline (--byline)",
                 "parallel-studio-variants (--variants 1..3)",
             ],
             "fonts": {
@@ -2446,18 +2899,64 @@ def main() -> int:
             }
         )
 
-    try:
-        hook_title = sanitize_and_validate_hook(args.hook_title or auto_plan["hook_title"], allow_raw_copy=args.allow_raw_copy) or ""
-        sub_hook = sanitize_and_validate_hook(
-            args.sub_hook if args.sub_hook is not None else auto_plan["sub_hook"],
-            allow_raw_copy=args.allow_raw_copy,
+    # v8.0 AI Chief Editorial Director: when raw --tweet / --md-file is given without manual --hook-title or --metaphor, distill deeply!
+    llm_plan: dict | None = None
+    needs_editorial_distill = bool(tweet_text) and (not args.hook_title or not args.metaphor)
+    if needs_editorial_distill and not args.no_llm_plan and not args.dry_run and not args.composite_only:
+        is_style_pinned = (args.style != "auto") or use_lock
+        llm_plan = distill_with_codex_editor(
+            codex_exe,
+            tweet_text or "",
+            style_key=style_key,
+            pal=primary_pal,
+            locked_style=is_style_pinned,
         )
-    except ValueError as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 2
+        if llm_plan and not is_style_pinned:
+            cand_st = llm_plan.get("style")
+            if cand_st in STYLE_PRESETS and cand_st != style_key:
+                style_key = cand_st
+                preset = STYLE_PRESETS[style_key]
+                if args.typo_style == "auto":
+                    typo_style = preset["typo"]
+                if args.palette == "auto" and not effective_custom_palette:
+                    primary_pal_key = PALETTE_ALIASES.get(preset["palette"], preset["palette"])
+                    primary_pal = PALETTES[primary_pal_key]
 
-    highlight = args.highlight if args.highlight is not None else auto_plan["highlight"]
-    metaphor = args.metaphor or synthesize_echo_metaphor(hook_title, sub_hook, highlight, tweet_text or "", style_key, primary_pal)
+    try:
+        cand_hook = args.hook_title or (llm_plan.get("hook_title") if llm_plan else None) or auto_plan["hook_title"]
+        cand_sub = (
+            args.sub_hook
+            if args.sub_hook is not None
+            else ((llm_plan.get("sub_hook") if llm_plan else None) or auto_plan["sub_hook"])
+        )
+        hook_title = sanitize_and_validate_hook(cand_hook, allow_raw_copy=args.allow_raw_copy) or ""
+        sub_hook = sanitize_and_validate_hook(cand_sub, allow_raw_copy=args.allow_raw_copy)
+    except ValueError as exc:
+        # If LLM candidate accidentally tripped validation, gracefully fall back to sanitized auto_plan
+        try:
+            hook_title = sanitize_and_validate_hook(args.hook_title or auto_plan["hook_title"], allow_raw_copy=args.allow_raw_copy) or ""
+            sub_hook = sanitize_and_validate_hook(
+                args.sub_hook if args.sub_hook is not None else auto_plan["sub_hook"],
+                allow_raw_copy=args.allow_raw_copy,
+            )
+            llm_plan = None
+        except ValueError as exc2:
+            print(f"ERROR: {exc2}", file=sys.stderr)
+            return 2
+
+    if args.highlight is not None:
+        highlight = args.highlight
+    elif llm_plan and llm_plan.get("highlight") and str(llm_plan["highlight"]) in hook_title:
+        highlight = str(llm_plan["highlight"])
+    else:
+        nums_h = re.findall(r"\d+(?:\.\d+)?%?[xX]?\s*(?:万|亿|人|倍|步|年|天|小时|分钟)?", hook_title)
+        highlight = nums_h[-1].strip() if nums_h else auto_plan["highlight"]
+
+    metaphor = (
+        args.metaphor
+        or (str(llm_plan["metaphor"]).strip() if (llm_plan and llm_plan.get("metaphor")) else None)
+        or synthesize_echo_metaphor(hook_title, sub_hook, highlight, tweet_text or "", style_key, primary_pal)
+    )
 
     out_dir = args.out_dir.expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)

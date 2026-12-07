@@ -1,50 +1,56 @@
 ---
 name: x-minimal-visual
 description: >-
-  Flagship v7.2 Two-Stage Hybrid Studio engine for X (Twitter) horizontal
-  minimalist hook title images (双擎合一 v7.2·个人品牌风格持久化锁定 × 15大东西方极简艺术流派 ×
-  18套高定色盘 × 3种杂志版式 × 4x真字库零变形排印) across X Articles (5:2) and X Posts (16:9).
-  Supports persistent Brand Style Lock (--lock-style) so once a user picks a
-  signature style, all future covers stay 100% visually unified while each
-  wordless Stage 1 artwork dynamically echoes the new headline; Stage 2
-  composites enlarged 4x-Retina foundry typography (0.000% deformation, CJK +
-  English OpenType kerning, .md draft parsing, and Master Lookbook contact
-  sheets) with 0.00% Desktop/Mobile safe-zone error.
+  Flagship v8.0 Two-Stage Hybrid Studio engine for X (Twitter) horizontal
+  minimalist hook title images (双擎合一 v8.0·24大东西方极简艺术流派 × 27套高定色盘 ×
+  AI主编级语义抽标题与物理隐喻引擎 × 个人品牌风格锁定 × 4x真字库零变形排印) across X Articles
+  (5:2) and X Posts (16:9). Supports persistent Brand Style / Pool Lock
+  (--lock-style / --lock-pool), AI semantic hook & bespoke metaphor distillation,
+  and atomic CJK numeral-unit line-breaking with 0.00% Desktop/Mobile safe-zone error.
 license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "7.3.0"
+  version: "8.0.0"
 ---
 
-# X Minimal Visual v7.3 · 极简钩子标题图双擎制版室
+# X Minimal Visual v8.0 · 极简钩子标题图双擎制版室
 
 Replicates the real two-stage cover production pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, and Song-Dynasty Oriental minimalism (`计白当黑`) so every X Article (`5:2`) or X Post (`16:9`) header combines **scroll-stopping hook clarity, poetic visual wit, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
 ---
 
-## 1. Fifteen Minimalist Art Traditions (`--style auto | <preset> | --custom-style "..."`)
+## 1. Twenty-Four Minimalist Art Traditions × Twenty-Seven Couture Palettes (`648` Preset Combinations)
 
-### A. Oriental Zen & Tactile Craft
+### A. Oriental Zen, Mineral Fresco, Woodblock & Tactile Craft
 1. **`oriental-zen-ink` (`xuan-rice-paper`)**: Handmade Xuan rice paper negative space, one dry-brush sumi ink `feibai` arc, and one tiny vermilion cinnabar drop.
 2. **`kintsugi-ceramic` (`kintsugi-clay`)**: Unglazed matte dark stoneware vessel mended along one poetic crack with glowing 24K Kintsugi gold lacquer.
 3. **`japanese-editorial` (`kyoto-linen`)**: Nippon Design Center / Kenya Hara blind-debossed paper relief, spun linen thread, and Kyoto-crimson origami seal.
-4. **`refractive-caustics` (`song-celadon`)**: Song-Dynasty Ru-kiln celadon paper with an optical crystal pebble focusing morning light into one glowing fire-point.
+4. **`refractive-caustics` (`song-celadon`)**: Song-Dynasty Ru-kiln celadon paper with an optical crystal lens focusing morning light into one glowing fire-point.
+5. **`woodblock-ukiyo` (`hasui-twilight`)**: Kawase Hasui Shin-Hanga woodblock print with pear-wood grain, *bokashi* twilight indigo waves, and one lantern-vermilion spark.
+6. **`dunhuang-mineral` (`dunhuang-ochre`)**: Modern minimalist Dunhuang rock-mineral painting (crushed malachite, aged gesso, cinnabar & antique gold leaf).
 
-### B. Poetic Surrealism, Botanical & Printmaker Wit
-5. **`surreal-poetic` (`magritte-sky`)**: René Magritte / *New Yorker* deadpan poetic physics (e.g., one tiny crimson balloon suspending a heavy basalt boulder).
-6. **`botanical-herbarium` (`kinfolk-oat`)**: *Kinfolk* pressed botanical stem pinned with a tiny brass pin under diagonal morning windowpane shadows.
-7. **`risograph-silkscreen` (`botanical-sage`)**: Ikko Tanaka / *Monocle* dry-paper translucent silkscreen overprint walls and sunlit archway.
-8. **`cyanotype-blueprint` (`cyanotype-prussian`)**: 19th-century Prussian-blue sun-printed astrolabe drafting hairlines with a satin brass-amber needle.
-9. **`bauhaus-collage` (`klein-parchment`)**: Hand-cut deckle-edge thick cotton paper collage with tactile cast shadows.
-10. **`sculptural-silk` (`hermes-ochre`)**: Issey Miyake taut flowing silk veil cradling a matte terracotta sphere.
+### B. Poetic Surrealism, Botanical, Engraving & Paper Sculpture
+7. **`surreal-poetic` (`magritte-sky`)**: René Magritte / *New Yorker* deadpan poetic physics (e.g., one tiny crimson balloon suspending a heavy basalt boulder).
+8. **`botanical-herbarium` (`kinfolk-oat`)**: *Kinfolk* pressed botanical stem pinned with a tiny specimen pin under diagonal morning windowpane shadows.
+9. **`risograph-silkscreen` (`botanical-sage`)**: Ikko Tanaka / *Monocle* dry-paper translucent silkscreen overprint walls and sunlit archway.
+10. **`cyanotype-blueprint` (`cyanotype-prussian`)**: 19th-century Prussian-blue sun-printed astrolabe drafting hairlines with a satin brass-amber needle.
+11. **`bauhaus-collage` (`lavender-slate` / `klein-parchment`)**: Hand-cut deckle-edge thick cotton paper collage with tactile 1mm cast shadows.
+12. **`sculptural-silk` (`hermes-ochre`)**: Issey Miyake taut flowing silk veil cradling a matte terracotta sphere.
+13. **`origami-crease` (`alabaster-coral`)**: Single-sheet scored 400gsm alabaster card folded open to unveil a glowing coral-vermilion inner sanctuary.
+14. **`letterpress-intaglio` (`oxford-cream`)**: 18th-century Oxford copperplate parallel line-engraving on laid rag paper with one sealing-wax crimson accent.
 
-### C. Architecture, Industrial Precision & Dark Optics
-11. **`architectural-light` (`emerald-obsidian` / `nordic-petrol`)**: Tadao Ando monolithic shadow pierced by a warm sunlit Tyndall light beam.
-12. **`swiss-grid` (`klein-parchment` / `lavender-slate`)**: Josef Müller-Brockmann translucent frosted-vellum slabs, Klein blue planes, and `0.5pt` calibration scales.
-13. **`industrial-precision` (`braun-industrial`)**: Dieter Rams radially-brushed anodized aluminum rotary dial with Signal Orange detent.
-14. **`parisian-luxury` (`bordeaux-gold`)**: Deep reserve Bordeaux matte board, rose-quartz translucent discs/scales, and Champagne-Gold sphere.
-15. **`tech-futurist` (`linear-space` / `zurich-cobalt`)**: Smoked twilight-indigo optical glass prism refracting chaotic threads into one pure ice-cyan beam.
+### C. Architecture, Stone Inlay, Cartography, Industrial & Celestial Optics
+15. **`architectural-light` (`nordic-petrol` / `emerald-obsidian` / `gallery-mono`)**: Tadao Ando monolithic shadow pierced by a warm sunlit Tyndall light beam.
+16. **`terrazzo-stone` (`milan-travertine`)**: Carlo Scarpa honed Roman travertine stepped stone recession with satin brass inlay and Rosso Verona red marble.
+17. **`topographical-contour` (`alpine-glacier`)**: Swisstopo stepped 2.5D cartographic elevation contour rings rising to one Summit Signal-Red peak pin.
+18. **`swiss-grid` (`klein-parchment`)**: Josef Müller-Brockmann translucent frosted-vellum slabs, Klein blue planes, and `0.5pt` calibration scales.
+19. **`industrial-precision` (`braun-industrial`)**: Dieter Rams radially-brushed anodized aluminum rotary dial with Signal Orange detent.
+20. **`wireframe-axonometric` (`graphite-amber`)**: `0.5pt` titanium-silver X-ray axonometric wireframe outer structure revealing one solid molten-orange core.
+21. **`frosted-dichroic` (`pearl-persimmon`)**: Sabine Marcelis sandblasted frosted-glass slab diffusing blur on one side while revealing sharp persimmon focus on the other.
+22. **`eclipse-celestial` (`eclipse-obsidian`)**: James Turrell total solar eclipse umbra disc with soft corona halo and one radiant Solar-Amber diamond-ring flare.
+23. **`parisian-luxury` (`bordeaux-gold`)**: Deep reserve Bordeaux matte board, rose-quartz translucent discs/scales, and Champagne-Gold sphere.
+24. **`tech-futurist` (`linear-space` / `zurich-cobalt`)**: Smoked twilight-indigo optical glass prism refracting chaotic threads into one pure ice-cyan beam.
 
 ---
 
