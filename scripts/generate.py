@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
 # Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
-"""X Minimal Visual v7.0 — Master Exhibition Edition (15 Minimalist Art Traditions × 18 Couture Palettes × 3 Layouts).
+"""X Minimal Visual v7.2 — Master Exhibition & Brand Identity Edition (15 Traditions × 18 Couture Palettes × Brand Style Lock).
 
-v7.0 Flagship Architecture:
-  - 15 International & Oriental Minimalist Traditions:
+v7.2 Flagship Architecture:
+  - Persistent Brand Style Lock (`--lock-style` / `--show-default` / `--unlock-style`): pick ONE signature style once,
+    and every future cover automatically inherits your locked visual DNA while dynamically echoing each new headline.
+  - 15 International & Oriental Minimalist Traditions (all 15 wired into smart semantic auto-routing):
       japanese-editorial, swiss-grid, industrial-precision, risograph-silkscreen, tech-futurist, architectural-light,
       parisian-luxury, oriental-zen-ink, kintsugi-ceramic, surreal-poetic, botanical-herbarium, cyanotype-blueprint,
       sculptural-silk, bauhaus-collage, refractive-caustics (+ unlimited `--custom-style` & `--style-ref`).
   - 18 Couture Color Palettes (+ unlimited `--custom-palette "#bg,#ink,#co_star,#spark"`).
   - 3 Editorial Layout Modes (`--layout`): `classic-left`, `editorial-split`, and `cinematic-right`.
+  - Content-Aware Vertical Master Cropping + Optical Horizontal Midline Alignment (zero clipped tops/bottoms).
   - Built-in Exhibition Master Lookbook Generator (`--contact-sheet <dir>` -> museum-grade 3-column Retina poster).
   - 0.000% Font Deformation (`4x` Retina Foundry OpenType/VF) & 0.00% Desktop + Mobile (`358x143px`) Safe-Zone Pass.
 """
@@ -18,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 import glob
 import json
 import math
@@ -35,7 +39,40 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "7.0.1"
+VERSION = "7.2.0"
+PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
+
+
+def load_locked_profile() -> dict | None:
+    """Load the user's persistent locked brand visual profile if configured."""
+    if not PROFILE_PATH.exists():
+        return None
+    try:
+        data = json.loads(PROFILE_PATH.read_text(encoding="utf-8-sig"))
+        if not isinstance(data, dict):
+            return None
+        st = data.get("style")
+        if st and st != "auto" and st not in STYLE_PRESETS:
+            return None
+        return data
+    except Exception:
+        return None
+
+
+def save_locked_profile(profile: dict) -> Path:
+    """Persist the user's chosen brand style/palette/layout/typography outside the git repo."""
+    PROFILE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    clean = {k: v for k, v in profile.items() if v is not None}
+    clean["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    PROFILE_PATH.write_text(json.dumps(clean, ensure_ascii=False, indent=2), encoding="utf-8")
+    return PROFILE_PATH
+
+
+def clear_locked_profile() -> bool:
+    if PROFILE_PATH.exists():
+        PROFILE_PATH.unlink()
+        return True
+    return False
 
 # ---------------------------------------------------------------------------
 # 12 Master Couture Palettes
@@ -805,7 +842,14 @@ def smart_split_headline(title: str) -> list[str]:
 # ---------------------------------------------------------------------------
 # Stage 1.5: Crop, Chromatic Left-Ground Harmonizer & Safe-Zone Auto-Tuck
 # ---------------------------------------------------------------------------
-def center_crop_pil(img: Image.Image, target_w: int, target_h: int, crop_y: float = 0.5) -> Image.Image:
+def center_crop_pil(
+    img: Image.Image,
+    target_w: int,
+    target_h: int,
+    crop_y: float = 0.5,
+    layout: str = "classic-left",
+) -> Image.Image:
+    """Content-aware horizontal crop: tracks the vertical center of the Stage 1 artwork so tops/bottoms are never guillotine-clipped."""
     w, h = img.size
     target_ratio = target_w / target_h
     current_ratio = w / h
@@ -816,7 +860,23 @@ def center_crop_pil(img: Image.Image, target_w: int, target_h: int, crop_y: floa
     else:
         new_h = int(round(w / target_ratio))
         max_top = max(0, h - new_h)
-        top = int(round(max_top * max(0.0, min(1.0, crop_y))))
+        if abs(crop_y - 0.5) < 1e-4 and max_top > 0:
+            gray = img.convert("L").filter(ImageFilter.GaussianBlur(radius=0.8))
+            grad = ImageChops.difference(gray.filter(ImageFilter.MaxFilter(5)), gray.filter(ImageFilter.MinFilter(5)))
+            edges = np.asarray(grad, dtype=np.uint8) > 36
+            if layout == "cinematic-right":
+                sub_edges = edges[:, int(w * 0.25) : int(w * 0.50)]
+            else:
+                sub_edges = edges[:, int(w * 0.48) : int(w * 0.94)]
+            ys, _ = np.where(sub_edges)
+            if len(ys) >= 25:
+                ay0, ay1 = float(np.percentile(ys, 0.5)), float(np.percentile(ys, 99.5))
+                art_cy = (ay0 + ay1) * 0.5
+                top = max(0, min(max_top, int(round(art_cy - new_h * 0.5))))
+            else:
+                top = int(round(max_top * 0.5))
+        else:
+            top = int(round(max_top * max(0.0, min(1.0, crop_y))))
         cropped = img.crop((0, top, w, top + new_h))
     if cropped.size != (target_w, target_h):
         cropped = cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
@@ -1071,8 +1131,9 @@ def composite_foundry_typography_onto_art(
     if sub_hook:
         block_h += sub_gap + sub_pt * S
 
-    # Anchor typography block inside y = 16.5%..64.8% so bottom-left X badge (y >= 68%) stays 100.00% clear!
-    cur_y = max(H * 0.165, min(H * 0.648 - block_h, H * 0.425 - block_h * 0.5))
+    # Anchor typography block on optical horizontal midline (`y=46.8%` when pure, `y=42.8%` with eyebrow) while keeping y>=68% X badge 100% clear!
+    optical_mid = H * (0.428 if eyebrow else 0.468)
+    cur_y = max(H * 0.165, min(H * 0.650 - block_h, optical_mid - block_h * 0.5))
 
     ink_rgba = hex_to_rgba(ink_hex, 252)
     sub_rgba = hex_to_rgba(sub_hex, 236)
@@ -1291,8 +1352,9 @@ You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Chr
 
 ### 3. Absolute Hard Constraints
 1. **STRICTLY ZERO TEXT OR DIGITS ANYWHERE**: Render **NO Chinese characters, NO English letters, NO Arabic numerals (`0-9`, `%`), NO labels, NO signatures, NO watermarks** anywhere in the image! Express numbers/ratios purely through physical object count, proportion, or geometry!
-2. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame).
-3. Save the `1536x1024` PNG straight to `{master_out_path}`.
+2. **ICONIC SILHOUETTE RULE (NO SCALE-MODEL CLUTTER OR WRONG ARCHITECTURE)**: Use **1–2 bold, poetic minimalist object silhouettes + 1 clean directional light beam or gesture**; NEVER draw miniature architectural scale-model rows of dozens of tiny chairs/people, and NEVER draw traditional Chinese pavilions/pagodas/gazebos unless the headline is explicitly about ancient architecture!
+3. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame), with generous breathing room above `y = 31%` and below `y = 67%` so nothing touches the crop edge.
+4. Save the `1536x1024` PNG straight to `{master_out_path}`.
 """
 
 
@@ -1332,94 +1394,152 @@ def parse_markdown_article(md_text: str) -> dict:
 
 SEMANTIC_ARCHETYPES: list[dict] = [
     {
-        "keys": ("工资", "月薪", "扣了", "创业", "十年", "二十年", "团队", "公司", "年会", "career", "years", "founder", "salary"),
-        "style": "japanese-editorial",
-        "palette": "kyoto-linen",
-        "eyebrow": "01  /  CHRONICLE",
+        "keys": ("分寸", "水墨", "信任", "沧浪", "处世", "江湖", "东方", "道", "禅", "国风", "书法", "zen", "wisdom", "trust", "restraint"),
+        "style": "oriental-zen-ink",
+        "palette": "xuan-rice-paper",
         "metaphor": (
-            "On warm raw-silk linen paper (#F4EFE6), a poetic Kenya Hara minimalist paper-relief composition: a tall pale blind-debossed "
-            "limestone ledger strip with delicate perforated tear holes casting a soft 25-degree morning shadow, connected by one fine taut "
-            "linen thread to ONE crisp matte Kyoto-crimson folded origami seal block (#CE3B2B)"
+            "On handmade warm Xuan rice paper (#F6F2E9), ONE masterful Song-Dynasty Zen dry-brush pine-soot black ink stroke "
+            "with authentic feibai bristle texture that swells and halts with poised restraint just short of a 0.5pt vertical "
+            "hairline boundary, anchored beside ONE tiny crisp unlettered vermilion cinnabar square drop (#C9372C)"
         ),
     },
     {
-        "keys": ("ai", "agent", "prompt", "提示词", "代码", "模型", "api", "llm", "coding", "model", "compute"),
+        "keys": ("踩坑", "复盘", "生漆", "纪录", "打磨", "死磕", "修复", "低谷", "失败", "裂缝", "护城河", "韧性", "kintsugi", "resilience", "scar", "craftsmanship"),
+        "style": "kintsugi-ceramic",
+        "palette": "kintsugi-clay",
+        "metaphor": (
+            "On deep wabi-sabi charcoal-clay matte board (#1B1816), an overhead museum macro still-life of a serene minimalist "
+            "unglazed dark stoneware vessel mended along ONE graceful fracture seam with luminous satin 24K Kintsugi gold lacquer (#DBA642)"
+        ),
+    },
+    {
+        "keys": ("认知", "身份", "思维", "旧钥匙", "转型", "偏见", "反常识", "悖论", "幻觉", "真相", "identity", "mindset", "paradox", "illusion", "shift"),
+        "style": "surreal-poetic",
+        "palette": "magritte-sky",
+        "metaphor": (
+            "On misty René Magritte slate-blue cotton paper (#DCE4EC), a deadpan poetic surrealist print: a retired muted-iron key "
+            "lying flat in soft shadow beside a sleek monolithic dark archway opening effortlessly onto warm sunlit ivory light "
+            "with ONE small glowing surreal-crimson sphere (#DC3E35) hovering in the threshold"
+        ),
+    },
+    {
+        "keys": ("边界", "规则", "条款", "红线", "协议", "官方", "cli", "路线图", "架构图", "指南", "boundary", "policy", "protocol", "blueprint", "compass"),
+        "style": "cyanotype-blueprint",
+        "palette": "cyanotype-prussian",
+        "metaphor": (
+            "On 19th-century Prussian-blue cyanotype cotton paper (#0E2A47), a crisp sun-printed architectural astrolabe diagram: "
+            "a protected chalk-white inner core circle cleanly separated by ONE luminous warm brass-amber boundary bar (#E89B3C) "
+            "from three modular outer orbital arcs"
+        ),
+    },
+    {
+        "keys": ("镜头", "光影", "微距", "调色", "质感", "摄影", "电影", "视觉", "审美", "古琴", "声学", "lens", "optics", "cinema", "macro", "focus"),
+        "style": "refractive-caustics",
+        "palette": "song-celadon",
+        "metaphor": (
+            "On serene Song-Dynasty sky-celadon matte paper (#DFE7E3), a crystal-clear minimalist optical glass lens disc "
+            "refracting raking morning light across delicate silver hairlines into luminous caustic ripples converging onto "
+            "ONE crisp warm amber-vermilion focal fire-point (#C84B31)"
+        ),
+    },
+    {
+        "keys": ("慢", "自然", "生长", "长期主义", "阅读", "笔记", "日常", "植物", "呼吸", "耐心", "organic", "growth", "garden", "reading", "journal"),
+        "style": "botanical-herbarium",
+        "palette": "kinfolk-oat",
+        "metaphor": (
+            "On warm Kinfolk raw-oat cotton rag paper (#F3EEE5), a delicate pressed olive-green botanical stem specimen "
+            "pinned cleanly by ONE tiny terracotta-vermilion specimen pin (#D45B3E) under soft diagonal morning windowpane shadows"
+        ),
+    },
+    {
+        "keys": ("工资", "月薪", "扣了", "创业", "十年", "二十年", "团队", "公司", "年会", "career", "years", "founder", "salary"),
+        "style": "architectural-light",
+        "palette": "hermes-ochre",
+        "metaphor": (
+            "On warm travertine-sand cotton paper (#F1E9DC), a serene Tadao Ando × Monocle minimalist stage-light composition: "
+            "a crisp minimalist matte-charcoal silhouette of a backstage walkie-talkie and linear fader console in the near foreground, "
+            "projecting ONE sweeping burnt-amber terracotta spotlight beam (#DF562C) across five clean concentric semicircular stage arcs"
+        ),
+    },
+    {
+        "keys": ("开源", "画风", "封面", "青曦", "光束", "丁达尔", "空间", "建筑", "open-source", "light", "shadow", "threshold"),
+        "style": "architectural-light",
+        "palette": "nordic-petrol",
+        "metaphor": (
+            "On deep Monocle petrol-slate dry cotton paper (#11242D), a serene minimalist architectural doorway pierced by a sweeping "
+            "diagonal shaft of warm sunlit ivory Tyndall light (#F6ECD9) illuminating ONE poised matte terracotta sphere (#EB5D3E)"
+        ),
+    },
+    {
+        "keys": ("串联", "步骤", "短片", "按钮", "工具", "插件", "skill", "自动化", "效率", "流程", "闭环", "workflow", "pipeline", "button"),
+        "style": "industrial-precision",
+        "palette": "braun-industrial",
+        "metaphor": (
+            "On warm Dieter Rams Braun matte light-grey industrial card (#ECEAE4), sleek recessed anodized aluminum modules "
+            "aligned along a 0.5pt precision track converging into ONE iconic Signal Orange (#FF5500) circular aperture ring"
+        ),
+    },
+    {
+        "keys": ("ai", "agent", "prompt", "提示词", "代码", "模型", "api", "llm", "coding", "model", "compute", "leverage"),
         "style": "tech-futurist",
         "palette": "linear-space",
-        "eyebrow": "01  /  INTELLIGENCE",
         "metaphor": (
             "On deep space matte mineral obsidian (#0B0D13), two poised smoked translucent indigo frosted-glass optical planes refracting "
             "a delicate fan of faint silver input filaments on the left into ONE razor-pure horizontal electric ice-cyan light beam (#22D3EE)"
         ),
     },
     {
-        "keys": ("按钮", "工具", "插件", "skill", "自动化", "效率", "流程", "闭环", "workflow", "button", "craft", "design", "ux"),
-        "style": "industrial-precision",
-        "palette": "braun-industrial",
-        "eyebrow": "01  /  CRAFT",
-        "metaphor": (
-            "On warm Dieter Rams Braun matte light-grey industrial card (#ECEAE4), a poetic radially-brushed anodized aluminum rotary dial "
-            "recessed inside a matte charcoal ring with whisper-fine engraved degree ticks, balanced off-center by ONE crisp Signal Orange (#FF5500) detent pin"
-        ),
-    },
-    {
-        "keys": ("留白", "安静", "深夜", "情绪", "慢", "生活", "审美", "独处", "silence", "space", "solitude", "calm", "quiet"),
-        "style": "risograph-silkscreen",
-        "palette": "botanical-sage",
-        "eyebrow": "01  /  SPACE",
-        "metaphor": (
-            "On soft Nordic botanical sage-mist cotton paper (#E7EFE9), an Ikko Tanaka / New Yorker minimalist silkscreen & gouache architectural "
-            "print: overlapping matte forest-pine and eucalyptus walls framing a sunlit ivory archway holding ONE warm terracotta sun-disc (#D9603B)"
-        ),
-    },
-    {
-        "keys": ("收藏", "噪音", "信号", "进步", "输入", "等于", "信息", "noise", "signal", "focus", "attention"),
-        "style": "architectural-light",
-        "palette": "emerald-obsidian",
-        "eyebrow": "01  /  SIGNAL",
-        "metaphor": (
-            "On deep velvet mineral emerald-obsidian (#0D1513), a poetic minimalist optical light sculpture: delicate misty celadon light threads "
-            "entering a sleek brushed champagne-ivory vertical architectural slit, casting a warm Tyndall beam onto ONE matte persimmon sphere (#F25838)"
-        ),
-    },
-    {
-        "keys": ("贵", "便宜", "流量", "定价", "品牌", "溢价", "价值", "price", "value", "luxury", "cheap", "expensive"),
+        "keys": ("商单", "外包", "下沉", "变现", "贵", "便宜", "流量", "定价", "品牌", "溢价", "价值", "monetize", "price", "value", "luxury"),
         "style": "parisian-luxury",
         "palette": "bordeaux-gold",
-        "eyebrow": "01  /  VALUE",
         "metaphor": (
-            "On velvety deep reserve Bordeaux-wine matte board (#260F15), overlapping translucent rose-quartz and smoked burgundy circular eclipse "
-            "discs framed by whisper-fine 0.5pt orbital hairlines, kissing ONE luminous burnished Champagne-Gold (#E5B865) crescent and tangent sphere"
+            "On velvety deep reserve Bordeaux-wine matte board (#260F15), a scattered cluster of weightless pale rose-vellum slivers above "
+            "counterbalanced across a 0.5pt fulcrum line by ONE dense, radiant solid satin Champagne-Gold sphere (#E5B865)"
         ),
     },
     {
-        "keys": ("复利", "时间", "长期", "积累", "compound", "time", "long-term", "patience", "decade"),
-        "style": "japanese-editorial",
+        "keys": ("留白", "安静", "深夜", "情绪", "生活", "独处", "silence", "space", "solitude", "calm", "quiet"),
+        "style": "risograph-silkscreen",
+        "palette": "botanical-sage",
+        "metaphor": (
+            "On soft Nordic botanical sage-mist cotton paper (#E7EFE9), overlapping matte forest-pine and eucalyptus silkscreen walls "
+            "framing a sunlit ivory archway holding ONE warm terracotta sun-disc (#D9603B)"
+        ),
+    },
+    {
+        "keys": ("柔性", "体验", "丝滑", "交互", "温度", "流体", "flow", "fluid", "grace", "experience"),
+        "style": "sculptural-silk",
         "palette": "hermes-ochre",
-        "eyebrow": "01  /  COMPOUND",
         "metaphor": (
-            "On warm travertine-sand cotton paper (#F1E9DC), five wafer-thin stepped matte travertine stone strata ascending gently with crisp 25-degree "
-            "raking shadows, crowned at the highest step by ONE small luminous burnt-amber terracotta sphere (#DF562C)"
+            "On warm travertine parchment (#F1E9DC), a weightless sculptural ivory silk ribbon curving in serene aerodynamic tension "
+            "to cradle ONE poised matte burnt-terracotta sphere (#DF562C)"
         ),
     },
     {
-        "keys": ("决策", "判断", "认知", "清晰", "decision", "clarity", "judgment", "truth", "strategy"),
-        "style": "swiss-grid",
-        "palette": "zurich-cobalt",
-        "eyebrow": "01  /  CLARITY",
+        "keys": ("重构", "拼贴", "模块化", "组合", "创意", "海报", "collage", "modular", "remix", "creative"),
+        "style": "bauhaus-collage",
+        "palette": "klein-parchment",
         "metaphor": (
-            "On rich Zürich Kunsthalle royal ultramarine paper (#132E63), concentric whisper-fine cashmere-cream orbital rings and translucent "
-            "periwinkle calibration planes converging cleanly onto ONE warm Bauhaus marigold-gold (#F4A62A) off-center focal sphere"
+            "On thick cotton rag paper (#F5F1E8), three tactile hand-cut deckle-edge matte cotton paper shapes in raw oatmeal and "
+            "velvety Klein blue casting real paper-thickness shadows, anchored by ONE coral-red paper circle (#E5482E)"
         ),
     },
     {
-        "keys": ("砍掉", "减法", "架构", "系统", "复杂", "极简", "less", "simplicity", "system", "architecture", "reduce"),
+        "keys": ("砍掉", "减法", "架构", "系统", "复杂", "极简", "决策", "判断", "less", "simplicity", "system", "decision", "clarity"),
         "style": "swiss-grid",
         "palette": "klein-parchment",
-        "eyebrow": "01  /  REDUCTION",
         "metaphor": (
             "On warm museum cotton parchment (#F5F1E8), four wafer-thin staggered translucent frosted-alabaster and velvety matte Yves Klein "
             "Ultramarine (#1D4ED8) upright architectural slabs casting soft 25-degree shadows, pierced cleanly by ONE coral-vermilion (#E5482E) prism"
+        ),
+    },
+    {
+        "keys": ("收藏", "噪音", "信号", "进步", "输入", "等于", "信息", "复利", "时间", "noise", "signal", "focus", "compound"),
+        "style": "japanese-editorial",
+        "palette": "kyoto-linen",
+        "metaphor": (
+            "On warm raw-silk linen paper (#F4EFE6), five wafer-thin stepped blind-debossed limestone paper strata ascending with crisp "
+            "25-degree morning shadows toward ONE poised matte Kyoto-crimson geometric monolith (#CE3B2B)"
         ),
     },
 ]
@@ -1445,12 +1565,14 @@ def synthesize_echo_metaphor(hook_title: str, sub_hook: str | None, highlight: s
             f"a tall stack of whisper-thin translucent pale paper bookmark slips on the left dispersing like mist through a narrow architectural slit, "
             f"leaving ONE striking, intentionally UNCLOSED hollow `{spark}` circular ring (with a visible open gap at the top so the loop is incomplete) casting a calm long shadow"
         )
-    # 3. Stark Deduction / Tiny Remainder -> Future Turnaround (`只发 50，扣了 1900`, `工资`)
-    if any(k in combined for k in ("只发", "扣了", "工资", "月薪", "年会", "二十年")):
+    # 3. Twenty-Year Career Turnaround / Gala Control Console (`只发 50，扣了 1900`, `年会`, `主控台`)
+    if any(k in combined for k in ("只发", "扣了", "工资", "月薪", "年会", "二十年", "主控台")):
         return (
-            f"On seamless `{bg}` handmade linen paper, a Kenya Hara minimalist paper-relief storytelling object echoing '97% deducted, tiny sliver saved, 20-year turnaround': "
-            f"a tall pale blind-debossed vertical paper tally strip whose upper 95% is perforated and peeling away into pale shadow, leaving one tiny intact base sliver "
-            f"connected by a taut golden-taupe thread to ONE dignified, jewel-like matte `{spark}` folded ceremonial origami envelope/seal"
+            f"On seamless `{bg}` matte ground, a serene minimalist architectural-light narrative of a 20-year turnaround "
+            f"(strictly modern grand hall stage, NO pavilion/gazebo, NO miniature rows of tiny chairs, NO text/numbers): "
+            f"in the near foreground stands a crisp minimalist dark silhouette of a backstage walkie-talkie beside a single linear "
+            f"control-console fader pushed to full, projecting ONE sweeping warm `{spark}` conical stage spotlight beam across "
+            f"five whisper-fine concentric semicircular auditorium arcs"
         )
     # 4. Cheap vs. Most Expensive / Hidden Weight Paradox (`便宜的流量，往往最贵`, `免费的最贵`)
     if any(k in combined for k in ("便宜", "最贵", "免费", "流量", "溢价", "cheap", "expensive", "price")):
@@ -1489,6 +1611,42 @@ def _score_hook_sentence(s: str) -> int:
     return score
 
 
+def _distill_clean_clause(text: str | None, max_units: float = 21.0) -> str | None:
+    """Trim long copy along natural punctuation/clause boundaries without chopping words or numbers mid-token."""
+    if not text:
+        return None
+    s = re.sub(r"\s+", " ", text).strip(" ，,。；;：:｜|-—")
+    if not s:
+        return None
+    if _visual_units(s) <= max_units:
+        return s
+    parts = [p.strip() for p in re.split(r"[，,；;：:｜|—–]+", s) if p.strip()]
+    if parts and _visual_units(parts[0]) <= max_units:
+        acc = parts[0]
+        sep = "，" if _has_any_cjk(s) else ", "
+        for nxt in parts[1:]:
+            cand = f"{acc}{sep}{nxt}"
+            if _visual_units(cand) <= max_units:
+                acc = cand
+            else:
+                break
+        return acc
+    # Graceful token-safe boundary fallback without cutting inside digits or ASCII words
+    out_chars: list[str] = []
+    cur_u = 0.0
+    i = 0
+    while i < len(s):
+        m_tok = re.match(r"[A-Za-z0-9.\-+%]+", s[i:])
+        tok = m_tok.group(0) if m_tok else s[i]
+        tu = _visual_units(tok)
+        if cur_u + tu > max_units and out_chars:
+            break
+        out_chars.append(tok)
+        cur_u += tu
+        i += len(tok)
+    return "".join(out_chars).rstrip(" ，,的了与和及")
+
+
 def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False) -> dict:
     h1_candidate = None
     if is_markdown or raw_text.lstrip().startswith(("---", "# ")):
@@ -1510,27 +1668,46 @@ def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False) -> dict:
         matched_arch = SEMANTIC_ARCHETYPES[-1]
 
     sentences = [s.strip() for s in re.split(r"[。！？!?;\n]+", body_source) if s.strip()]
-    best_sent = max(sentences, key=_score_hook_sentence) if sentences else clean[:24]
+    best_sent = max(sentences, key=_score_hook_sentence) if sentences else clean[:32]
 
-    if h1_candidate and _visual_units(h1_candidate) <= 13.5:
-        hook_title = h1_candidate
-        sub_candidates = [s for s in sentences if s != h1_candidate]
-        sub_hook = sub_candidates[0][:18] if sub_candidates else None
-    else:
+    hook_title = ""
+    sub_hook: str | None = None
+
+    if h1_candidate:
+        # Split colon/dash structured H1 titles into (main hook, subtitle) before measuring!
+        h1_split = [p.strip() for p in re.split(r"[：:——｜|]", h1_candidate, maxsplit=1) if p.strip()]
+        h1_main = h1_split[0]
+        h1_sub = h1_split[1] if len(h1_split) >= 2 else None
+
+        if _visual_units(h1_main) <= 20.5:
+            h1_clauses = [c.strip() for c in re.split(r"[，,；;]", h1_main) if c.strip()]
+            if len(h1_clauses) >= 2 and max(_visual_units(h1_clauses[0]), _visual_units(h1_clauses[1])) <= 11.5:
+                sep = "，" if _has_any_cjk(h1_main) else ","
+                hook_title = f"{h1_clauses[0]}{sep}\n{h1_clauses[1]}"
+            else:
+                hook_title = h1_main
+            if h1_sub:
+                sub_hook = _distill_clean_clause(h1_sub, max_units=22.0)
+            else:
+                sub_candidates = [s for s in sentences if s != h1_candidate and h1_main not in s]
+                sub_hook = _distill_clean_clause(sub_candidates[0], max_units=22.0) if sub_candidates else None
+
+    if not hook_title:
         clauses = [c.strip() for c in re.split(r"[，,；;：:]", best_sent) if c.strip()]
-        if len(clauses) >= 2 and (_visual_units(clauses[0]) + _visual_units(clauses[1])) <= 14.5:
+        if len(clauses) >= 2 and (_visual_units(clauses[0]) + _visual_units(clauses[1])) <= 19.5:
             sep = "，" if _has_any_cjk(best_sent) else ","
             hook_title = f"{clauses[0]}{sep}\n{clauses[1]}"
-            sub_hook = clauses[2][:18] if len(clauses) >= 3 else (sentences[1][:18] if len(sentences) >= 2 and sentences[0] == best_sent else None)
+            raw_sub = clauses[2] if len(clauses) >= 3 else (sentences[1] if len(sentences) >= 2 and sentences[0] == best_sent else None)
+            sub_hook = _distill_clean_clause(raw_sub, max_units=22.0)
         else:
-            hook_title = clauses[0][:18] if clauses else best_sent[:18]
-            sub_hook = clauses[1][:18] if len(clauses) >= 2 else None
+            hook_title = _distill_clean_clause(clauses[0] if clauses else best_sent, max_units=18.5) or best_sent[:16]
+            sub_hook = _distill_clean_clause(clauses[1], max_units=22.0) if len(clauses) >= 2 else None
 
-    nums = re.findall(r"\d+(?:\.\d+)?%?[xX]?", hook_title)
+    nums = re.findall(r"\d+(?:\.\d+)?%?[xX]?\s*(?:万|亿|人|倍|步|年|天|小时|分钟)?", hook_title)
     if nums:
-        highlight = nums[0]
+        highlight = nums[-1].strip() if len(nums) >= 2 else nums[0].strip()
     elif _has_any_cjk(hook_title) and len(hook_title) >= 4:
-        clean_tail = re.sub(r"[，,。：:\s]+$", "", hook_title)
+        clean_tail = re.sub(r"[，,。：:\s「」『』“”]+$", "", hook_title)
         highlight = clean_tail[-2:]
     else:
         words = re.findall(r"[A-Za-z0-9%]+", hook_title)
@@ -1560,18 +1737,22 @@ def build_variant_plans(
     raw_text: str = "",
     explicit_metaphor: str | None = None,
 ) -> list[dict]:
-    """Return `count` (1..3) distinct studio directions whose right-side artwork STILL echoes the headline."""
+    """Return `count` (1..3) distinct studio directions across Oriental, Surreal, Architectural & Swiss traditions."""
     base = [{"style": primary_style, "pal_key": primary_pal_key, "typo": primary_typo, "metaphor": primary_metaphor}]
     if count <= 1:
         return base
 
     contrast_pool = [
-        ("architectural-light", "emerald-obsidian"),
+        ("architectural-light", "nordic-petrol"),
+        ("oriental-zen-ink", "xuan-rice-paper"),
+        ("kintsugi-ceramic", "kintsugi-clay"),
+        ("surreal-poetic", "magritte-sky"),
+        ("cyanotype-blueprint", "cyanotype-prussian"),
+        ("refractive-caustics", "song-celadon"),
         ("japanese-editorial", "kyoto-linen"),
+        ("industrial-precision", "braun-industrial"),
         ("swiss-grid", "klein-parchment"),
         ("parisian-luxury", "bordeaux-gold"),
-        ("industrial-precision", "braun-industrial"),
-        ("risograph-silkscreen", "botanical-sage"),
     ]
     used_styles = {primary_style}
     for st, pk in contrast_pool:
@@ -1906,7 +2087,7 @@ def _execute_one_variant(
     results = []
     for rk in targets:
         sp = RATIO_SPECS[rk]
-        cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y)
+        cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout=layout)
         cropped_art = harmonize_left_ground_lighting(cropped_art, layout=layout)
         cropped_art = auto_tuck_artwork_into_safe_zone(cropped_art, layout=layout)
         out_file = out_dir / f"{base_name}_{sp['suffix']}.png"
@@ -1946,7 +2127,7 @@ def main() -> int:
     parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (15 traditions)")
     parser.add_argument("--custom-style", help="Freeform natural-language art style override")
     parser.add_argument("--typo-style", choices=["auto", *TYPO_STYLES], default="auto", help="Minimalist foundry font style override")
-    parser.add_argument("--layout", choices=LAYOUT_MODES, default="classic-left", help="Editorial layout: classic-left, editorial-split, or cinematic-right")
+    parser.add_argument("--layout", choices=LAYOUT_MODES, default=None, help="Editorial layout: classic-left (default), editorial-split, or cinematic-right")
     parser.add_argument(
         "--palette",
         "--theme",
@@ -1956,6 +2137,28 @@ def main() -> int:
         help="Couture color palette preset (18 palettes)",
     )
     parser.add_argument("--custom-palette", help="Custom hex palette '#bg,#ink,#co_star,#spark'")
+    parser.add_argument(
+        "--lock-style",
+        "--save-default",
+        dest="lock_style",
+        action="store_true",
+        help="Lock & save the chosen style/palette/layout/typography as your persistent default brand visual identity",
+    )
+    parser.add_argument(
+        "--show-default",
+        "--show-lock",
+        dest="show_default",
+        action="store_true",
+        help="Print your currently locked default brand visual profile",
+    )
+    parser.add_argument(
+        "--unlock-style",
+        "--clear-default",
+        dest="unlock_style",
+        action="store_true",
+        help="Clear the locked default style and return to dynamic 15-style auto routing",
+    )
+    parser.add_argument("--ignore-lock", action="store_true", help="Temporarily bypass your locked default style for this single run")
     parser.add_argument("--style-ref", type=Path, help="Optional reference image to extract visual feel from")
     parser.add_argument("--eyebrow", help="Optional series/column micro-label; omitted by default for pure minimalism unless explicitly set")
     parser.add_argument("--hook-title", "--caption", dest="hook_title", help="Minimalist Hook Headline (Chinese, English, or Bilingual)")
@@ -1978,6 +2181,39 @@ def main() -> int:
     args = parser.parse_args()
 
     codex_exe = find_codex_exe()
+    locked_prof = load_locked_profile()
+
+    if args.unlock_style:
+        removed = clear_locked_profile()
+        print(json.dumps({"unlocked": True, "had_profile": removed, "profile_path": str(PROFILE_PATH)}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.show_default:
+        print(json.dumps({"locked": bool(locked_prof), "profile_path": str(PROFILE_PATH), "profile": locked_prof}, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.lock_style and not (args.hook_title or args.tweet or args.tweet_file or args.md_file):
+        if args.style == "auto" and not args.custom_style:
+            parser.error("When running --lock-style standalone, specify --style <preset> (or --custom-style '...') to lock.")
+        st_to_lock = "architectural-light" if args.style == "auto" else args.style
+        pr_lock = STYLE_PRESETS[st_to_lock]
+        pal_to_lock = pr_lock["palette"] if args.palette == "auto" else PALETTE_ALIASES.get(args.palette, args.palette)
+        typo_to_lock = pr_lock["typo"] if args.typo_style == "auto" else args.typo_style
+        saved_p = save_locked_profile(
+            {
+                "style": st_to_lock,
+                "palette": None if args.custom_palette else pal_to_lock,
+                "custom_palette": args.custom_palette,
+                "custom_style": args.custom_style,
+                "typo_style": typo_to_lock,
+                "layout": args.layout or "classic-left",
+                "byline": args.byline,
+                "eyebrow": None if (not args.eyebrow or args.eyebrow.strip().lower() == "none") else args.eyebrow.strip(),
+            }
+        )
+        print(json.dumps({"locked": True, "profile_path": str(saved_p), "profile": load_locked_profile()}, ensure_ascii=False, indent=2))
+        return 0
+
     if args.self_check:
         serif_f = _find_font_file(["NotoSerifSC-VF.ttf", "SourceHanSerifCN-Regular.otf", "Songti.ttc", "NotoSerifCJK-Regular.ttc", "simsun.ttc"])
         sans_f = _find_font_file(["SourceHanSansCN-Normal.ttf", "NotoSansSC-VF.ttf", "PingFang.ttc", "NotoSansCJK-Regular.ttc", "msyh.ttc"])
@@ -1987,16 +2223,20 @@ def main() -> int:
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
             "license": "CC-BY-NC-SA-4.0",
-            "architecture": "Two-Stage Hybrid Studio v7.0 Master Edition (15 Minimalist Traditions × 18 Couture Palettes × 3 Layouts)",
+            "architecture": "Two-Stage Hybrid Studio v7.2 Brand Identity Edition (15 Minimalist Traditions × 18 Couture Palettes × Persistent Brand Lock)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,
+            "profile_path": str(PROFILE_PATH),
+            "locked_profile": locked_prof,
             "style_count": len(STYLE_PRESETS),
             "palette_count": len(PALETTES),
             "layouts": LAYOUT_MODES,
             "capabilities": [
-                "15-minimalist-art-traditions",
+                "persistent-brand-style-lock (--lock-style / --show-default / --unlock-style)",
+                "15-minimalist-art-traditions (full 15-style auto routing)",
                 "18-couture-palettes",
                 "3-editorial-layout-modes",
+                "content-aware-vertical-crop",
                 "master-exhibition-lookbook (--contact-sheet)",
                 "optical-auto-fit-headline",
                 "pixel-exact-getbbox-baseline",
@@ -2053,18 +2293,61 @@ def main() -> int:
     if not args.hook_title and not tweet_text:
         parser.error("Provide --tweet / --tweet-file / --md-file or --hook-title.")
 
+    use_lock = bool(locked_prof) and not args.ignore_lock and args.variants == 1
     auto_plan = auto_plan_from_tweet(tweet_text or args.hook_title or "", is_markdown=is_md)
-    style_key = auto_plan["style"] if args.style == "auto" else args.style
-    preset = STYLE_PRESETS[style_key]
-    typo_style = preset["typo"] if args.typo_style == "auto" else args.typo_style
 
-    if args.custom_palette:
-        primary_pal = parse_custom_palette(args.custom_palette)
+    if args.style != "auto":
+        style_key = args.style
+    elif use_lock and locked_prof.get("style"):
+        style_key = locked_prof["style"]
+    else:
+        style_key = auto_plan["style"]
+
+    preset = STYLE_PRESETS[style_key]
+
+    if args.typo_style != "auto":
+        typo_style = args.typo_style
+    elif use_lock and locked_prof.get("typo_style"):
+        typo_style = locked_prof["typo_style"]
+    else:
+        typo_style = preset["typo"]
+
+    effective_layout = args.layout or (locked_prof.get("layout") if use_lock else None) or "classic-left"
+    effective_custom_style = args.custom_style or (locked_prof.get("custom_style") if (use_lock and args.style == "auto") else None)
+    effective_custom_palette = args.custom_palette or (
+        locked_prof.get("custom_palette") if (use_lock and args.palette == "auto" and args.style == "auto") else None
+    )
+    effective_byline = args.byline if args.byline is not None else (locked_prof.get("byline") if use_lock else None)
+
+    if effective_custom_palette:
+        primary_pal = parse_custom_palette(effective_custom_palette)
         primary_pal_key = "custom"
     else:
-        raw_p = (auto_plan["palette"] if args.style == "auto" else preset["palette"]) if args.palette == "auto" else args.palette
+        if args.palette != "auto":
+            raw_p = args.palette
+        elif use_lock and args.style == "auto" and locked_prof.get("palette"):
+            raw_p = locked_prof["palette"]
+        else:
+            raw_p = auto_plan["palette"] if (args.style == "auto" and not use_lock) else preset["palette"]
         primary_pal_key = PALETTE_ALIASES.get(raw_p, raw_p)
         primary_pal = PALETTES[primary_pal_key]
+
+    raw_eb = args.eyebrow if args.eyebrow is not None else (locked_prof.get("eyebrow") if use_lock else None)
+    eyebrow = None if (not raw_eb or raw_eb.strip().lower() == "none") else raw_eb.strip()
+
+    if args.lock_style:
+        save_locked_profile(
+            {
+                "style": style_key,
+                "palette": None if effective_custom_palette else primary_pal_key,
+                "custom_palette": effective_custom_palette,
+                "custom_style": effective_custom_style,
+                "typo_style": typo_style,
+                "layout": effective_layout,
+                "byline": effective_byline,
+                "eyebrow": eyebrow,
+            }
+        )
 
     try:
         hook_title = sanitize_and_validate_hook(args.hook_title or auto_plan["hook_title"], allow_raw_copy=args.allow_raw_copy) or ""
@@ -2077,7 +2360,6 @@ def main() -> int:
         return 2
 
     highlight = args.highlight if args.highlight is not None else auto_plan["highlight"]
-    eyebrow = None if (not args.eyebrow or args.eyebrow.strip().lower() == "none") else args.eyebrow.strip()
     metaphor = args.metaphor or synthesize_echo_metaphor(hook_title, sub_hook, highlight, tweet_text or "", style_key, primary_pal)
 
     out_dir = args.out_dir.expanduser().resolve()
@@ -2108,24 +2390,27 @@ def main() -> int:
                 hook_title=hook_title,
                 sub_hook=sub_hook,
                 highlight=highlight,
-                layout=args.layout,
-                custom_style=args.custom_style,
+                layout=effective_layout,
+                custom_style=effective_custom_style,
                 has_style_ref=bool(args.style_ref),
                 master_out_path=out_dir / f"{v_name}_art_master.png",
             )
-            print(f"=== VARIANT {idx}: {vp['style']} × {vp['pal_key']} ({args.layout}) ===")
+            print(f"=== VARIANT {idx}: {vp['style']} × {vp['pal_key']} ({effective_layout}) ===")
             print(p_txt)
         print("=== STAGE 2: 4X RETINA FOUNDRY TYPOGRAPHY PLAN ===")
         print(
             json.dumps(
                 {
+                    "used_locked_profile": use_lock,
+                    "style": style_key,
+                    "palette": primary_pal_key,
                     "hook_title": hook_title,
                     "split_lines": smart_split_headline(hook_title),
                     "highlight": highlight,
                     "sub_hook": sub_hook,
                     "eyebrow": eyebrow,
-                    "byline": args.byline,
-                    "layout": args.layout,
+                    "byline": effective_byline,
+                    "layout": effective_layout,
                     "variants": len(v_plans),
                 },
                 ensure_ascii=False,
@@ -2144,16 +2429,16 @@ def main() -> int:
                 pal=primary_pal if vp["pal_key"] == "custom" else PALETTES[vp["pal_key"]],
                 art_style=STYLE_PRESETS[vp["style"]]["art_style"],
                 metaphor=vp["metaphor"],
-                custom_style=args.custom_style,
+                custom_style=effective_custom_style,
                 style_ref=args.style_ref,
                 composite_only=args.composite_only,
                 typo_style=vp["typo"],
-                layout=args.layout,
+                layout=effective_layout,
                 eyebrow=eyebrow,
                 hook_title=hook_title,
                 highlight=highlight,
                 sub_hook=sub_hook,
-                byline=args.byline,
+                byline=effective_byline,
                 targets=targets,
                 crop_y=args.crop_y,
                 effort=args.effort,
@@ -2177,16 +2462,16 @@ def main() -> int:
                         pal=primary_pal if vp["pal_key"] == "custom" else PALETTES[vp["pal_key"]],
                         art_style=STYLE_PRESETS[vp["style"]]["art_style"],
                         metaphor=vp["metaphor"],
-                        custom_style=args.custom_style,
+                        custom_style=effective_custom_style,
                         style_ref=args.style_ref,
                         composite_only=None,
                         typo_style=vp["typo"],
-                        layout=args.layout,
+                        layout=effective_layout,
                         eyebrow=eyebrow,
                         hook_title=hook_title,
                         highlight=highlight,
                         sub_hook=sub_hook,
-                        byline=args.byline,
+                        byline=effective_byline,
                         targets=targets,
                         crop_y=args.crop_y,
                         effort=args.effort,

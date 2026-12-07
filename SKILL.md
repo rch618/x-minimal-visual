@@ -1,24 +1,23 @@
 ---
 name: x-minimal-visual
 description: >-
-  Flagship v7.0 Two-Stage Hybrid Studio engine for X (Twitter) horizontal
-  minimalist hook title images (双擎合一 v7.0·15大东西方极简艺术流派 × 18套高定色盘 ×
-  3种杂志版式 × 4x真字库零变形排印) across X Articles (5:2) and X Posts (16:9).
-  Stage 1 generates wordless museum-grade minimalist artwork (Song-Dynasty Zen
-  ink, Wabi-Sabi 24K Kintsugi, Magritte surrealism, Kinfolk herbarium, Prussian
-  cyanotype, optical caustics, Swiss frosted relief, New Yorker silkscreen,
-  Braun industrial, Tadao Ando light) that physically & chromatically echoes the
-  headline; Stage 2 composites enlarged 4x-Retina foundry typography (0.000%
-  deformation, CJK + English OpenType kerning, .md draft parsing, and Master
-  Lookbook contact sheets) with 0.00% Desktop/Mobile safe-zone error.
+  Flagship v7.2 Two-Stage Hybrid Studio engine for X (Twitter) horizontal
+  minimalist hook title images (双擎合一 v7.2·个人品牌风格持久化锁定 × 15大东西方极简艺术流派 ×
+  18套高定色盘 × 3种杂志版式 × 4x真字库零变形排印) across X Articles (5:2) and X Posts (16:9).
+  Supports persistent Brand Style Lock (--lock-style) so once a user picks a
+  signature style, all future covers stay 100% visually unified while each
+  wordless Stage 1 artwork dynamically echoes the new headline; Stage 2
+  composites enlarged 4x-Retina foundry typography (0.000% deformation, CJK +
+  English OpenType kerning, .md draft parsing, and Master Lookbook contact
+  sheets) with 0.00% Desktop/Mobile safe-zone error.
 license: CC-BY-NC-SA-4.0
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "7.0.1"
+  version: "7.2.0"
 ---
 
-# X Minimal Visual v7.0 · 极简钩子标题图双擎制版室
+# X Minimal Visual v7.2 · 极简钩子标题图双擎制版室
 
 Replicates the real two-stage cover production pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, and Song-Dynasty Oriental minimalism (`计白当黑`) so every X Article (`5:2`) or X Post (`16:9`) header combines **scroll-stopping hook clarity, poetic visual wit, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
@@ -56,6 +55,11 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
   - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
 - **Mandatory Semantic & Chromatic Echo**: Never place generic decorative geometry next to a headline! Always craft `--metaphor` (or let the built-in echo engine synthesize one) so object count, proportion, physical state, and the single Jewel Spark accent color directly embody the headline's core tension and `--highlight` token.
+- **Persistent Brand Style Lock (`--lock-style` / `--show-default` / `--unlock-style`)**:
+  - Top X creators maintain **one recognizable signature visual identity** across their timeline rather than switching styles randomly every post.
+  - Check `locked_profile` in `python scripts/generate.py --self-check` (or `--show-default`).
+  - **When `locked_profile` is already set**: Do NOT pass `--style` or `--palette` overrides unless the user explicitly asks to try a different style! The script automatically inherits their locked style, palette, font weight, and layout (`~/.x-minimal-visual/profile.json`) while you craft a fresh headline-resonant `--metaphor` for each new post.
+  - **When `locked_profile` is `null` (first-time setup)** and the user picks or praises a style (or asks to fix a consistent account style): immediately persist it via `--lock-style` (e.g. `python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol`) so every future post automatically stays in that locked brand style!
 - **No Unrequested Fake Eyebrows or Bylines**: `--eyebrow` and `--byline` are **OFF (`None`) by default**. NEVER invent fake English magazine serial headers (such as `01 / CHRONICLE`, `POST 07 / TRUST & MEASURE`, or `INSIGHT / 01`) or watermarks unless the user explicitly asks to display a specific column name or handle signature. Keep the typography zone 100% pure: **Hook Headline + optional 1-line Sub-hook only**.
 
 ---
@@ -85,7 +89,11 @@ python scripts/generate.py \
   --style kintsugi-ceramic --palette kintsugi-clay --hook-title "Less code,\n10x leverage." --highlight "10x" \
   --ratio both --safe-zone-check --out-dir ./output --name cover_bilingual
 
-# 5. Compile a 3-column Retina Exhibition Master Lookbook Poster
+# 5. Lock a chosen signature style as your persistent account-wide brand identity (stored in ~/.x-minimal-visual/profile.json)
+python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left
+python scripts/generate.py --show-default   # Inspect current lock (use --unlock-style to reset to auto)
+
+# 6. Compile a 3-column Retina Exhibition Master Lookbook Poster
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook
 ```
 

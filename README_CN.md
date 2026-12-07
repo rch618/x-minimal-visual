@@ -1,12 +1,12 @@
 # 极简钩子标题图双擎制版室 · X Minimal Visual
 
-> **双阶混合制版通用 Agent Skill（`v7.0` 旗舰大师版）** — 专为 X（Twitter）长文封面（`5:2` `1500×600`）与推文头图（`16:9` `1600×900`）打造，将**「文图强呼应」博物馆级无字极简艺术**与 **100.000% 绝对零变形的 `4×` Retina 真字库排印**合二为一。
+> **双阶混合制版通用 Agent Skill（`v7.2` 个人品牌视觉锁定版）** — 专为 X（Twitter）长文封面（`5:2` `1500×600`）与推文头图（`16:9` `1600×900`）打造，支持**选定一种风格后永久锁定账号专属视觉锤（`--lock-style`）**，将**「文图强呼应」博物馆级无字极简艺术**与 **100.000% 绝对零变形的 `4×` Retina 真字库排印**合二为一。
 
 <p align="left">
   <a href="./README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-[![Version: 7.0.0](https://img.shields.io/badge/Version-v7.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
+[![Version: 7.2.0](https://img.shields.io/badge/Version-v7.2.0-111215.svg)](https://github.com/rch618/x-minimal-visual)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-C9372C.svg)](./LICENSE)
 [![Styles & Palettes: 15 × 18](https://img.shields.io/badge/Matrix-15%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2018%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#15-大东西方极简艺术流派)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
@@ -63,9 +63,10 @@ npx skills add rch618/x-minimal-visual
 
 ---
 
-## 核心特性（`v7.0` 旗舰封板）
+## 核心特性（`v7.2` 个人视觉锤升级版）
 
-- **15 大东西方博物馆级极简艺术流派**：彻底跳出单一几何方块——涵盖**宋韵宣纸飞白水墨**、**侘寂黑陶 24K 金缮**、**汝窑天青水晶焦散**、**马格利特超现实诗意极简**、**Kinfolk 压花植物标本**、**19 世纪普鲁士蓝晒星盘**、**三宅一生雕塑丝绸**、**包豪斯手工撕边拼贴**、**原研哉手工纸浮雕**、**纽约客丝网叠印**、**安藤忠雄建筑狭缝天光**、**瑞士磨砂透叠**、**博朗拉丝金属旋钮**、**巴黎高定丝绒天平**与 **Linear 暗夜光学玻璃**。
+- **个人品牌画风持久化锁定（`--lock-style` / `--show-default` / `--unlock-style`）**：选定一种最契合你账号气质的极简流派、色盘、字重与版式后，一键写入本地 `~/.x-minimal-visual/profile.json` 永久记忆；此后每次发新帖无需重复指定参数，自动沿用同一套招牌视觉基因，同时针对每篇新标题动态生成专属呼应图形。
+- **15 大东西方博物馆级极简艺术流派（全量接入智能语义路由）**：彻底跳出单一几何方块——涵盖**宋韵宣纸飞白水墨**、**侘寂黑陶 24K 金缮**、**汝窑天青水晶焦散**、**马格利特超现实诗意极简**、**Kinfolk 压花植物标本**、**19 世纪普鲁士蓝晒星盘**、**三宅一生雕塑丝绸**、**包豪斯手工撕边拼贴**、**原研哉手工纸浮雕**、**纽约客丝网叠印**、**安藤忠雄建筑狭缝天光**、**瑞士磨砂透叠**、**博朗拉丝金属旋钮**、**巴黎高定丝绒天平**与 **Linear 暗夜光学玻璃**。
 - **18 套大师高定色盘 + 无限自定义 Hex**：严守 `70 : 20 : 6 : 4` 黄金色彩配比，支持 `--custom-palette "#底色,#字色,#辅色,#焦点色"`。
 - **强制「文图强呼应」隐喻引擎**：自动将标题里的具体比值（`80%`、`100 → 0`、`10 删 9`、`10x`）、核心转折与 `--highlight` 焦点色映射为右侧图形的物理结构。
 - **放大版光学自适应真字库排印（中 / 英 / 双语全兼容）**：
@@ -126,7 +127,12 @@ python scripts/generate.py \
   --md-file ./my_article.md --style cyanotype-blueprint --layout cinematic-right \
   --byline "@yourhandle" --ratio both --safe-zone-check --out-dir ./output --name article_cover
 
-# 4. 一键合成 3 列 Retina 博物馆级全览大师展板
+# 4. 选定心仪画风后一键锁定为账号默认风格（后续发帖自动保持统一个人视觉锤）
+python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left
+python scripts/generate.py --md-file ./next_post.md --out-dir ./output --name next_cover  # 自动沿用已锁定风格！
+python scripts/generate.py --unlock-style                                                 # 随时解锁恢复 15 流派自动匹配
+
+# 5. 一键合成 3 列 Retina 博物馆级全览大师展板
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook
 ```
 
