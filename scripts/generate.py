@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
-"""X Minimal Visual v10.0 — Flagship Viral X-Article Visual Suite (27 Traditions × 27 Palettes × 4x Vector Bookmark-Bait Diagrams × 5 Cover Layouts).
+"""X Minimal Visual v10.2 — Flagship Viral X-Article Visual Suite (33 Traditions × 27 Palettes × 4x Vector Bookmark-Bait Diagrams × 5 Cover Layouts × Full-Bleed Wordless Cinema).
 
-v10.0 Flagship Architecture (Grounded in Empirical Teardown of 30 Viral English X Articles up to 178K Bookmarks):
-  - 27 Minimalist & Viral Narrative Art Traditions × 27 Couture Palettes (`729` combinations):
-      Includes the 24 gallery minimalist traditions PLUS 3 high-bookmark English X-Article viral styles:
-      `editorial-sketch` (warm pen-and-watercolor conceptual metaphor sketch),
-      `noir-woodcut` (stark high-contrast B&W woodcut ink human-scale narrative), and
-      `monolith-scale` (cinematic dark monolith vs. tiny backlit human silhouette scale contrast).
+v10.2 Flagship Architecture (Grounded in Empirical Teardown of 30 Viral English X Articles up to 178K Bookmarks):
+  - 33 Minimalist & Full-Bleed Narrative Art Traditions × 27 Couture Palettes (`891` combinations):
+      Includes 24 gallery minimalist traditions PLUS 9 cross-topic-vetted full-bleed `5:2` wordless CinemaScope/handscroll styles:
+      `editorial-sketch`, `noir-woodcut`, `monolith-scale`, `hopper-cinema`, `song-landscape-scroll`,
+      `isometric-cutaway`, `clay-diorama`, `papercut-lightbox`, and `gouache-pastoral`.
   - 4x Retina Vector Bookmark-Bait Inline Diagram Engine (`--mode diagram` & `--article-pack --inline-mode hybrid|diagram|art`):
       Renders 100% zero-deformation CJK/Latin vector diagrams (`flow-loop`, `hub-spoke`, `split-compare`, `matrix-2x2`) in 1 second
       using the article's exact locked couture palette (warm paper or obsidian ground + crisp rules + 1 jewel-spark focal accent).
@@ -43,7 +42,7 @@ import diagram_engine as de
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "10.1.0"
+VERSION = "10.2.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
@@ -800,6 +799,84 @@ STYLE_PRESETS: dict[str, dict] = {
             "of warm amber-white light at its base, before which stands ONE tiny backlit human silhouette reflected on wet dark stone"
         ),
     },
+    "papercut-lightbox": {
+        "typo": "serif-light",
+        "palette": "kinfolk-oat",
+        "art_style": (
+            "Hari & Deepti × Lotte Reiniger backlit multi-layered paper-cut shadowbox diorama (`多层手工剪纸透光光影剧场`): "
+            "7–9 receding layers of precision knife-cut heavyweight cotton rag paper with crisp 1.5mm paper-edge thickness and cast shadows, "
+            "illuminated from deep within by a warm golden-amber to twilight-slate volumetric backlight glow (strictly zero realistic faces or corporate suits)."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 backlit multi-layered paper-cut lightbox diorama spanning edge-to-edge: dark indigo-grey foreground paper archways "
+            "and layered paper forest/city ridges receding inward toward ONE warm glowing amber-vermilion backlit paper doorway at the horizon"
+        ),
+    },
+    "hopper-cinema": {
+        "typo": "serif-light",
+        "palette": "nordic-petrol",
+        "art_style": (
+            "Edward Hopper × Wong Kar-wai × Roger Deakins `2.50:1` CinemaScope night architectural painting (`霍普式城市夜窗宽银幕`): "
+            "expansive cool midnight petrol-blue urban shadows contrasted against ONE glowing warm tungsten-amber studio window "
+            "framing a quiet solitary human silhouette, rich painterly light falloff and contemplative nocturnal solitude."
+        ),
+        "default_metaphor": (
+            "Wide 2.50:1 Edward Hopper nocturnal architectural scene: quiet deep petrol-blue dusk building facades receding across left and right, "
+            "pierced by ONE warm glowing amber-lit corner studio window where a lone focused silhouette sits calmly beside a small crimson desk lamp"
+        ),
+    },
+    "gouache-pastoral": {
+        "typo": "serif-light",
+        "palette": "magritte-sky",
+        "art_style": (
+            "Kazuo Oga × Hiroshi Yoshida × Eyvind Earle master hand-painted matte gouache architectural & natural panorama (`手绘重彩水粉天光远景`): "
+            "rich tactile opaque gouache brushwork on cold-press watercolor board, towering luminous cumulus clouds, raking golden sunlight across "
+            "vast meadows, coastal rail tracks, or quiet timber architecture (strictly distant small-scale silhouettes only — NEVER close-up cartoon/anime faces)."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 hand-painted matte gouache panorama spanning edge-to-edge: towering sunlit ivory-and-cerulean cumulus clouds over "
+            "sweeping wind-brushed golden hills and a quiet wooden footbridge, where two tiny distant silhouettes pause to gaze toward a bright horizon"
+        ),
+    },
+    "song-landscape-scroll": {
+        "typo": "serif-light",
+        "palette": "dunhuang-ochre",
+        "art_style": (
+            "Wang Ximeng (*A Thousand Li of Rivers and Mountains* `《千里江山图》`) × Ma Yuan Song-Dynasty imperial silk horizontal handscroll (`宋画青绿水墨山水长卷`): "
+            "fine aged silk weave, sweeping layered mineral azurite-blue and malachite-green mountain ridges emerging through drifting "
+            "river mist (`留白烟云`), delicate ink pines, and one tiny poetic human-scale focal spark."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 Song-Dynasty blue-green mineral landscape silk handscroll: layered malachite and azurite mountain peaks unfolding "
+            "through drifting golden-ivory river mist from left edge to right edge, with ONE tiny wooden skiff carrying a figure in a cinnabar-red cloak on calm water"
+        ),
+    },
+    "isometric-cutaway": {
+        "typo": "sans-normal",
+        "palette": "klein-parchment",
+        "art_style": (
+            "*The New Yorker* × Chris Ware × Wes Anderson 2.5D architectural cross-section cutaway (`纽约客建筑横截面微缩流水线`): "
+            "clean ink-and-gouache horizontal architectural section slice revealing 3–4 connected rooms/stages side-by-side from left to right "
+            "with crisp geometric clarity, warm paper grain, and rich wordless visual storytelling."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 architectural cross-section cutaway across four connected sunlit atelier rooms from left to right: "
+            "raw paper rolls entering Room 1, blue drafting presses in Room 2, precision optical calibration in Room 3, and ONE glowing coral-vermilion finished sculpture on a pedestal in Room 4"
+        ),
+    },
+    "clay-diorama": {
+        "typo": "sans-medium",
+        "palette": "hermes-ochre",
+        "art_style": (
+            "Wes Anderson × Aardman minimalist stop-motion handmade polymer-clay & wool-felt miniature stage (`极简留白手作陶土定格微缩`): "
+            "visible artisan thumbprint clay micro-texture, warm miniature softbox key light, creamy macro tilt-shift blurred background, "
+            "and strict minimalist restraint (focus on 1 clean stage/surface and 2–3 iconic handcrafted clay forms — NEVER clutter shelves with tiny knick-knacks or toys)."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 minimalist stop-motion polymer-clay diorama with creamy out-of-focus warm ochre wall behind: "
+            "a simple handcrafted balsa-and-clay table holding ONLY one warm glowing persimmon-orange clay lamp and one peaceful closed clay box"
+        ),
+    },
 }
 
 LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right", "workflow-split", "showcase-wall"]
@@ -818,6 +895,12 @@ NARRATIVE_FULLBLEED_STYLES = {
     "surreal-poetic",
     "topographical-contour",
     "eclipse-celestial",
+    "papercut-lightbox",
+    "hopper-cinema",
+    "gouache-pastoral",
+    "song-landscape-scroll",
+    "isometric-cutaway",
+    "clay-diorama",
 }
 
 TYPO_STYLES = ["serif-light", "serif-medium", "sans-light", "sans-normal", "sans-medium"]
@@ -2303,11 +2386,67 @@ SEMANTIC_ARCHETYPES: list[dict] = [
             "vertical threshold of warm amber-ivory light (#F59E0B), with ONE tiny backlit solitary human silhouette standing calmly before it"
         ),
     },
+    {
+        "keys": ("深夜", "末班车", "下班", "城市", "街角", "加班", "夜窗", "转型", "裁员", "night window", "late night", "city dusk", "hopper"),
+        "style": "hopper-cinema",
+        "palette": "nordic-petrol",
+        "metaphor": (
+            "Full-bleed 2.50:1 Edward Hopper nocturnal architectural scene: cool midnight petrol-blue city dusk facades receding on left and right, "
+            "contrasted against ONE glowing warm tungsten-amber studio window framing a lone quiet silhouette beside a small crimson lamp"
+        ),
+    },
+    {
+        "keys": ("牛熊", "寒冬", "千里江山", "山水", "江面", "孤舟", "长期", "定力", "青绿", "handscroll", "dynasty landscape", "winter river"),
+        "style": "song-landscape-scroll",
+        "palette": "dunhuang-ochre",
+        "metaphor": (
+            "Full-bleed 2.50:1 Song-Dynasty blue-green mineral silk landscape handscroll: sweeping azurite and malachite mountain ridges emerging "
+            "through drifting warm silk river mist, with ONE tiny wooden skiff carrying a lone figure in a cinnabar-red cloak"
+        ),
+    },
+    {
+        "keys": ("全链路", "流水线", "四个环节", "独立站", "横截面", "工坊", "自动化", "pipeline", "cutaway", "cross-section", "factory"),
+        "style": "isometric-cutaway",
+        "palette": "klein-parchment",
+        "metaphor": (
+            "Full-bleed 2.50:1 New Yorker architectural cross-section cutaway across four connected sunlit atelier rooms from left to right, "
+            "progressing cleanly from raw materials to drafting, optical calibration, and ONE finished coral-vermilion sculpture"
+        ),
+    },
+    {
+        "keys": ("睡眠", "失眠", "手机", "床头", "治愈", "手作", "温暖", "小确幸", "sleep", "clay", "diorama", "cozy", "digital detox"),
+        "style": "clay-diorama",
+        "palette": "hermes-ochre",
+        "metaphor": (
+            "Full-bleed 2.50:1 minimalist handmade stop-motion polymer-clay diorama with soft blurred warm ochre wall behind: "
+            "a simple thumbprint-textured clay table holding ONE glowing warm persimmon-orange clay nightlight beside a locked wooden drawer"
+        ),
+    },
+    {
+        "keys": ("拆掉", "剪纸", "迷雾", "窄门", "主线", "层层", "止损", "隔断", "papercut", "lightbox", "layers", "doorway"),
+        "style": "papercut-lightbox",
+        "palette": "kinfolk-oat",
+        "metaphor": (
+            "Full-bleed 2.50:1 backlit multi-layered paper-cut shadowbox diorama: 8 receding layers of precision knife-cut heavyweight cotton paper "
+            "archways and misty ridges opening onto ONE warm glowing amber-vermilion backlit doorway"
+        ),
+    },
+    {
+        "keys": ("远行", "徒步", "草甸", "云海", "海边", "晚霞", "好奇心", "少年", "远程", "gouache", "pastoral", "clouds", "meadow", "coastal"),
+        "style": "gouache-pastoral",
+        "palette": "magritte-sky",
+        "metaphor": (
+            "Full-bleed 2.50:1 Kazuo Oga hand-painted matte gouache panorama: towering sunlit cumulus clouds over sweeping golden hills "
+            "and a winding path where tiny distant silhouettes gaze toward a bright open horizon"
+        ),
+    },
 ]
 
 
 def synthesize_echo_metaphor(hook_title: str, sub_hook: str | None, highlight: str | None, full_text: str, style_key: str, pal: dict) -> str:
     """Construct a bespoke, headline-resonant minimalist visual metaphor whose physical proportion & action mirror the exact title."""
+    if style_key in NARRATIVE_FULLBLEED_STYLES:
+        return STYLE_PRESETS[style_key]["default_metaphor"]
     combined = f"{hook_title} {sub_hook or ''} {full_text}".lower()
     spark = pal["spark"]
     bg = pal["bg"]
@@ -2386,9 +2525,10 @@ def distill_with_codex_editor(
     style_key: str,
     pal: dict,
     locked_style: bool,
+    full_bleed: bool = False,
     timeout: int = 45,
 ) -> dict | None:
-    """v8.0 AI Chief Editorial Director: semantically distills raw articles/posts into a punchy 2-line hook + bespoke physical-tension metaphor."""
+    """v10.2 AI Chief Editorial Director: semantically distills raw articles/posts into a punchy 2-line hook + topic-bespoke metaphor."""
     if not codex_exe or not raw_text or len(raw_text.strip()) < 16:
         return None
 
@@ -2396,8 +2536,26 @@ def distill_with_codex_editor(
     style_info = STYLE_PRESETS[style_key]
     valid_styles_csv = ", ".join(sorted(STYLE_PRESETS.keys()))
 
+    if full_bleed:
+        metaphor_rule = (
+            f'4. `"metaphor"`: Write a 45–70 word English visual brief for a **100% WORDLESS, FULL-BLEED EDGE-TO-EDGE `2.50:1` widescreen scene (`x=0%..100%, y=0%..100%`, zero safe-zone border margins!)** strictly in `{style_key}` medium:\n'
+            f'   - Translate the SPECIFIC real-world subject, industry, setting, or paradox of the user\'s post directly into `{style_key}`\'s native visual language (e.g., if the post is about a coffee shop, subway layoff night, stock-market winter, father-son wilderness hike, e-commerce logistics funnel, agent signal filtering, or locking away a phone for sleep, depict THAT exact story/concept poetically in `{style_key}` — NEVER fall back to generic art-studio/printing-press props!).\n'
+            f'   - Fill the `2.50:1` widescreen frame edge-to-edge with strong spatial depth and uncluttered editorial restraint, reserving `{pal["spark"]}` exclusively for ONE single focal climax element.\n'
+            f'   - STRICTLY ZERO Chinese/English words, signs, numbers, watermarks, or corporate people in suits! Whenever humans appear, depict ONLY small-scale distant silhouettes or lone contemplative back-views — NEVER close-up cartoon/anime faces or group meetings! For `clay-diorama`, keep background softly blurred and limit to 2–3 clean sculpted clay objects.'
+        )
+        metaphor_example = "Full-bleed 2.50:1 widescreen scene spanning edge-to-edge: ..."
+    else:
+        metaphor_rule = (
+            f'4. `"metaphor"`: Write a 35–60 word English visual brief for the **100% WORDLESS, GALLERY-PURE minimalist artwork** matching `{style_key}`:\n'
+            f'   - Strictly obey **MAX 2 PURE SCULPTURAL ELEMENTS ("神似而非形似")** native to `{style_key}` (e.g. frosted glass + 1 sphere, 7 contour layers + 1 summit pin, 1 scored paper crease unveiling inner color, 1 wireframe enclosing 1 solid core, 1 mineral wave + 1 glowing ribbon).\n'
+            f'   - Express the post\'s core tension purely through **physical state contrast** (*blurred behind glass vs sharp in front, low valley rising step-by-step to 1 summit spark, hollow shell vs solid core, veiled vs unveiled*).\n'
+            f'   - Assign `{pal["spark"]}` EXCLUSIVELY to the single focal element echoing `"highlight"`.\n'
+            f'   - STRICTLY FORBID literal real-world gadgets/consoles/appliances/props glued onto abstract styles, any text/digits, miniature chair rows, or unrequested pavilions.'
+        )
+        metaphor_example = f"On seamless {pal['bg']} ground, ..."
+
     director_prompt = f"""You are the Chief Cover Editor & Art Director of *The New Yorker* × *Monocle*.
-Read the user's raw X post / Markdown article below and output ONLY a single raw JSON object (no markdown fences, no commentary) planning a minimalist horizontal cover banner.
+Read the user's raw X post / Markdown article below and output ONLY a single raw JSON object (no markdown fences, no commentary) planning a horizontal cover banner.
 
 ### Target Artistic Medium & Couture Palette
 - Chosen/Candidate Style: `{style_key}` — {style_info['art_style']}
@@ -2407,18 +2565,14 @@ Read the user's raw X post / Markdown article below and output ONLY a single raw
 ### Editorial Copy & Graphic Rules (CRITICAL)
 1. `"hook_title"`: Distill the core thesis/contrast/story into a **razor-sharp 2-line hook separated by `\\n`**:
    - Match the language of the post (Chinese for Chinese posts, English for English posts).
-   - For Chinese: **6–10 characters per line** (2 balanced lines, ~13–19 chars total). Preserve authentic concrete numbers/units from the post (`650 → 50`, `2000 人`, `10 万`, `3 分钟`, `6 步`). NEVER use sleazy clickbait (`哥删了吧`, `万字干货`, `少走弯路`, `！！！`).
+   - For Chinese: **6–10 characters per line** (2 balanced lines, ~13–19 chars total). Preserve authentic concrete numbers/units from the post (`650 → 50`, `2000 人`, `10 万`, `3 分钟`, `6 步`). NEVER use sleazy clickbait (`哥删了吧`, `万字干货`, `少走弯路`, `！！！`, `大白话`).
    - NEVER split a number from its unit (`3 分钟`, `2000 人`, `10 万` must stay together on the same line!).
 2. `"highlight"`: Exact substring inside `"hook_title"` (1 key number+unit like `"2000 人"`, `"10 万"`, `"80%"`, or 2–4 char core contrast word) to print in `{pal['spark']}`.
 3. `"sub_hook"`: One calm, grounded, complete 12–20 character Chinese sentence (or 5–10 word English phrase) summarizing the real takeaway. NEVER truncate mid-clause!
-4. `"metaphor"`: Write a 35–60 word English visual brief for the **100% WORDLESS, GALLERY-PURE minimalist artwork** matching `{style_key}`:
-   - Strictly obey **MAX 2 PURE SCULPTURAL ELEMENTS ("神似而非形似")** native to `{style_key}` (e.g. frosted glass + 1 sphere, 7 contour layers + 1 summit pin, 1 scored paper crease unveiling inner color, 1 wireframe enclosing 1 solid core, 1 mineral wave + 1 glowing ribbon).
-   - Express the post's core tension purely through **physical state contrast** (*blurred behind glass vs sharp in front, low valley rising step-by-step to 1 summit spark, hollow shell vs solid core, veiled vs unveiled*).
-   - Assign `{pal['spark']}` EXCLUSIVELY to the single focal element echoing `"highlight"`.
-   - STRICTLY FORBID literal real-world gadgets/consoles/appliances/props glued onto abstract styles, any text/digits, miniature chair rows, or unrequested pavilions.
+{metaphor_rule}
 
 ### Output JSON Schema (output ONLY valid JSON)
-{{"style": "{style_key}", "hook_title": "第一行短句，\\n第二行短句", "highlight": "核心词", "sub_hook": "平实完整的一句副标题", "metaphor": "On seamless {pal['bg']} ground, ..."}}
+{{"style": "{style_key}", "hook_title": "第一行短句，\\n第二行短句", "highlight": "核心词", "sub_hook": "平实完整的一句副标题", "metaphor": "{metaphor_example}"}}
 
 ### User Post / Article
 {snippet}
@@ -3829,7 +3983,7 @@ def main() -> int:
     parser.add_argument("--with-inline-captions", action="store_true", help="For --article-pack: print subtle 4x Retina section insight caption on each inline art image")
     parser.add_argument("--write-md", type=Path, help="For --article-pack: custom output path for the illustrated Markdown file")
     parser.add_argument("--replace-images", action="store_true", help="For --article-pack: strip existing standalone Markdown images before inserting unified inline visuals")
-    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (27 traditions)")
+    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (33 traditions)")
     parser.add_argument("--custom-style", help="Freeform natural-language art style override")
     parser.add_argument("--typo-style", choices=["auto", *TYPO_STYLES], default="auto", help="Minimalist foundry font style override")
     parser.add_argument("--layout", choices=LAYOUT_MODES, default=None, help="Cover layout: classic-left (default), editorial-split, cinematic-right, workflow-split, or showcase-wall")
@@ -3952,7 +4106,7 @@ def main() -> int:
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
             "license": "AGPL-3.0-only",
-            "architecture": "Full-Article Viral Editorial Visual Suite v10.0 (27 Traditions × 27 Couture Palettes × 5 Functional/Editorial Cover Layouts × Smart Hybrid 4x Vector Inline Diagrams)",
+            "architecture": "Full-Article Viral Editorial Visual Suite v10.2 (33 Traditions × 27 Couture Palettes × 5 Cover Layouts × Full-Bleed Wordless Cinema & 4x Vector Inline Diagrams)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,
             "profile_path": str(PROFILE_PATH),
@@ -3964,8 +4118,8 @@ def main() -> int:
             "diagram_types": DIAGRAM_TYPES,
             "narrative_fullbleed_styles": sorted(NARRATIVE_FULLBLEED_STYLES),
             "capabilities": [
-                "27-art-traditions (24 minimalist + 3 viral narrative traditions: editorial-sketch, noir-woodcut, monolith-scale)",
-                "27-couture-palettes (729 preset combinations)",
+                "33-art-traditions (24 minimalist + 9 full-bleed wordless cinema/narrative traditions)",
+                "27-couture-palettes (891 preset combinations)",
                 "5-cover-layout-modes (classic-left, editorial-split, cinematic-right, workflow-split, showcase-wall)",
                 "4x-retina-vector-bookmark-bait-diagrams (flow-loop, hub-spoke, split-compare, matrix-2x2)",
                 "smart-hybrid-section-routing (--inline-mode hybrid|diagram|art)",
@@ -4131,12 +4285,21 @@ def main() -> int:
     needs_editorial_distill = bool(tweet_text) and (not args.hook_title or not args.metaphor) and not args.article_pack
     if needs_editorial_distill and not args.no_llm_plan and not args.dry_run and not args.composite_only:
         is_style_pinned = (args.style != "auto") or use_lock
+        is_distill_fb = (
+            effective_mode == "inline"
+            or (
+                effective_mode == "wordless-cover"
+                and (args.no_safe_zone or style_key in NARRATIVE_FULLBLEED_STYLES)
+                and not args.enforce_safe_zone
+            )
+        )
         llm_plan = distill_with_codex_editor(
             codex_exe,
             tweet_text or "",
             style_key=style_key,
             pal=primary_pal,
             locked_style=is_style_pinned,
+            full_bleed=is_distill_fb,
         )
         if llm_plan and not is_style_pinned:
             cand_st = llm_plan.get("style")

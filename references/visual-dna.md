@@ -1,6 +1,6 @@
-# Visual DNA Specification v10.1.0 — Full-Article Viral Editorial Visual Suite (27 Traditions × 27 Palettes × 5 Cover Layouts × Full-Bleed Narrative & Vector Inline Visuals)
+# Visual DNA Specification v10.2.0 — Full-Article Viral Editorial Visual Suite (33 Traditions × 27 Palettes × 5 Cover Layouts × Full-Bleed CinemaScope & Vector Inline Visuals)
 
-`x-minimal-visual` v10.0.0 unites **27 Minimalist & Viral Narrative Art Traditions** (governed by the **Pure 2-Element Sculptural Abstraction Rule**) with **Enlarged 4× Retina Optical-Auto-Fit Foundry Typography** and a **100% Zero-Deformation Vector Bookmark-Bait Diagram Engine (`scripts/diagram_engine.py`)**:
+`x-minimal-visual` v10.2.0 unites **33 Curated Art Traditions (`24` Minimalist Sculptural + `9` Full-Bleed `5:2` Wordless CinemaScope/Craft Styles)** with **Enlarged 4× Retina Optical-Auto-Fit Foundry Typography** and a **100% Zero-Deformation Vector Bookmark-Bait Diagram Engine (`scripts/diagram_engine.py`)**:
 
 1. **Four Editorial Visual Modes (`--mode` / `--wordless` / `--article-pack`) & Five Cover Layouts (`--layout`)**:
    - **Mode A · Titled Hook Cover (`--mode cover`, default, 5 Layouts)**:

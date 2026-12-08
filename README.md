@@ -1,14 +1,14 @@
 # X Minimal Visual · 极简钩子标题图与长文全篇制版室
 
-> **Full-Article Viral Editorial Visual Suite (`v10.0`)** — Grounded in a teardown of **30 real 10K–178K-bookmark X Articles**: generate **Titled Hook Covers**, **100% Wordless Golden-Centered Covers (`--wordless`)**, **Anthropic-Style Workflow Schematic Covers (`--layout workflow-split`)**, **Amir-Style Tilted Gallery Wall Covers (`--layout showcase-wall`)**, and **Smart Hybrid `4×` Retina Vector Bookmark-Bait Inline Diagrams (`--article-pack` / `--mode diagram`)** across **27 Art Traditions × 27 Couture Palettes (`729` combinations)** — with **100.000% zero-deformation OpenType foundry typography**.
+> **Full-Article Viral Editorial Visual Suite (`v10.2`)** — Grounded in a teardown of **30 real 10K–178K-bookmark X Articles**: generate **Titled Hook Covers**, **100% Full-Bleed Unconstrained `5:2` Wordless CinemaScope/Handscroll Covers (`--wordless`)**, **Anthropic-Style Workflow Schematic Covers (`--layout workflow-split`)**, **Amir-Style Tilted Gallery Wall Covers (`--layout showcase-wall`)**, and **Smart Hybrid `4×` Retina Vector Bookmark-Bait Inline Diagrams (`--article-pack` / `--mode diagram`)** across **33 Art Traditions (24 Minimalist + 9 Full-Bleed Wordless Cinema/Craft) × 27 Couture Palettes (`891` combinations)** — with **100.000% zero-deformation OpenType foundry typography**.
 
 <p align="left">
   <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
 </p>
 
-[![Version: 10.1.0](https://img.shields.io/badge/Version-v10.1.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 10.2.0](https://img.shields.io/badge/Version-v10.2.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 27 × 27](https://img.shields.io/badge/Matrix-27%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v100)
+[![Styles & Palettes: 33 × 27](https://img.shields.io/badge/Matrix-33%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v102)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
 
 Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare; and illustrating a full X Long-Form Article usually leaves you with blurry diagram text or mismatched styles. **X Minimal Visual (`v10.0`)** solves the entire visual pipeline of an X Article by uniting *The New Yorker* / *Kinfolk* / Song-Dynasty minimalism (`计白当黑`) with the exact visual playbooks of 100K-bookmark X Article creators:
@@ -22,6 +22,8 @@ npx skills add rch618/x-minimal-visual
 ```
 
 ![24 Minimalist Art Traditions Master Lookbook](./assets/master_lookbook_v8.jpg)
+
+![9 Full-Bleed 5:2 Wordless CinemaScope & Handscroll Traditions](./assets/v10_2_9_fullbleed_wordless_lookbook.jpg)
 
 ![27 Couture Color Palettes Swatch Matrix](./assets/palettes_27_swatch_board.jpg)
 
@@ -73,7 +75,7 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 
 ---
 
-## Key Features (`v10.0`)
+## Key Features (`v10.2`)
 
 - **Smart Hybrid `4×` Retina Vector Bookmark-Bait Inline Diagrams (`v10.0` · `scripts/diagram_engine.py`, `--inline-mode hybrid|diagram|art`)**:
   - Automatically routes mechanism, workflow, architecture, and comparison sections to **100% zero-deformation CJK/Latin vector diagrams** (`flow-loop` with smart target-node feedback return loop, `hub-spoke`, `split-compare`, and `matrix-2x2`) rendered in ~1 second on your exact locked couture palette (tactile paper/obsidian ground + subtle architectural drafting grid + single jewel-spark accent).
@@ -82,8 +84,8 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
   - **`--layout workflow-split`** *(Anthropic 25.7K-bookmark style)*: Left `4×` Retina hook + Right architectural drafting grid, caliper dimension ticks, dashed Bézier schematic nodes (`--workflow-labels`), floating skeleton card, and jewel-spark verification diamond (`0.00%` bleed, 2s render).
   - **`--layout showcase-wall`** *(Amir 18.2K-bookmark style)*: Left `4×` Retina hook + Right `-9.5°` tilted 3×3 masonry showcase wall of real pure wordless artwork miniatures (`--gallery-dir`, `0.00%` bleed, 2s render).
   - Plus **`classic-left`**, **`editorial-split`**, **`cinematic-right`**, and **`--wordless`** pure covers (**100% full-bleed edge-to-edge with zero safe-zone restriction** automatically for all 10 narrative/scene styles or `--full-bleed`, and golden-centered for pure object icons; all `--mode inline` body illustrations also render full-bleed with zero safe-zone shrinking!).
-- **Three Viral Narrative Art Traditions Added (`27 Styles × 27 Palettes = 729 Combinations`)**:
-  - **`editorial-sketch`** (Greg Isenberg × *New Yorker* fountain-pen & watercolor concept sketch on warm sketchbook paper), **`noir-woodcut`** (Dan Koe × Frans Masereel stark B&W woodcut ink engraving), and **`monolith-scale`** (Guillermo Rauch monumental dark-mode portal vs. tiny backlit human silhouette) join the 24 museum minimalist traditions.
+- **Nine Cross-Topic-Vetted Full-Bleed `5:2` Wordless CinemaScope & Handscroll Traditions (`33 Styles × 27 Palettes = 891 Combinations`)**:
+  - **`editorial-sketch`**, **`noir-woodcut`**, **`monolith-scale`**, **`hopper-cinema`** (Edward Hopper night city window), **`song-landscape-scroll`** (`《千里江山图》` Song-Dynasty horizontal handscroll), **`gouache-pastoral`** (Kazuo Oga hand-painted gouache sky & horizon), **`papercut-lightbox`** (backlit 8-layer paper-cut shadowbox), **`isometric-cutaway`** (*New Yorker* 4-room cross-section workflow), and **`clay-diorama`** (minimalist handmade polymer-clay & felt miniature) join the 24 museum minimalist traditions — automatically rendering **100% edge-to-edge full-bleed without safe-zone margins** in `--wordless` and `--mode inline`!
 - **Pure 2-Element Sculptural Abstraction (`v8.0.1` · "神似而非形似")**: Hard-enforces museum-grade restraint in both Stage 1 art direction and AI editorial distillation — **at most 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival space, strictly banning literal prop-stuffing (gadgets, consoles, bowls, stacked UI bars, miniature furniture) so real article covers match the breathtaking cleanliness of the 24 style showcase templates.
 - **AI Chief Editorial Director & Atomic Line-Breaker (`v8.0`)**: Reads raw `.md` drafts or tweets semantically to distill symmetric, zero-sleaze 2-line hooks + bespoke physical-tension visual metaphors; built-in atomic CJK numeral-unit tokenizer prevents ever splitting numbers from units (`3 分钟`, `2000 人`, `10 万`).
 - **Persistent Brand Style & Curated Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**: Lock either **1 signature style** OR a **curated 2–3 style column trio** (`~/.x-minimal-visual/profile.json`). Every future post automatically routes within your locked visual identity (and `--variants 3` pitches your 3 locked favorites side-by-side) while crafting a fresh visual metaphor for each new headline.

@@ -1,4 +1,4 @@
-# Hook & 27-Style Pure Sculptural Metaphor Playbook v10.0.0（去油腻真钩子 × 27 大流派 2 元素纯雕塑与爆款叙事呼应谱系）
+# Hook & 33-Style Metaphor Playbook v10.2.0（去油腻真钩子 × 24 大极简雕塑 + 9 大满幅无字宽银幕呼应谱系）
 
 > **Golden Rule (`v8.0.1` · 神似而非形似)**: NEVER stuff literal narrative gadgets (mixing consoles, bowls, black UI bars, miniature furniture, extra icons) on top of a minimalist motif! Every cover uses **AT MOST 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival paper space, paired with ultra-crisp **6–9 CJK chars/line** hooks.
 
@@ -31,3 +31,9 @@
 | `editorial-sketch` | `klein-parchment` | 干货框架、AI Skill 指南、概念心智模型 | 暖白速写纸上钢笔淡彩手绘文件夹与折角卡片（支持极短 ASCII 标签） |
 | `noir-woodcut` | `gallery-mono` | 人生复盘、逆袭深思、清醒独白（Dan Koe 风） | 极黑底版上手工白线木刻林间通道背影 + 远端一粒绯红微光 |
 | `monolith-scale` | `linear-space` | 技术宣言、时代宏大拐点、前沿基建（Rauch 风） | 深邃暗夜中拔地而起的微光巨碑门洞与脚下渺小逆光独行剪影 |
+| `hopper-cinema` | `nordic-petrol` | 个人转型、深夜思考、真实故事、孤独坚持 | 冷调暮色建筑群中唯一亮着暖琥珀灯光的街角工作室长窗 |
+| `song-landscape-scroll` | `dunhuang-ochre` | 长期主义、穿越牛熊周期、东方大格局叙事 | 《千里江山》宋画青绿层峦烟云满幅长卷 + 江心一叶红衣小舟 |
+| `gouache-pastoral` | `magritte-sky` | 好奇心、教育远行、逃离内卷、开阔心境 | 男鹿和雄风厚涂水粉巨型积云、金色草甸或海岸铁道与渺小远景背影 |
+| `papercut-lightbox` | `kinfolk-oat` | 化繁为简、去伪存真、拨开迷雾见主线 | 8 层厚棉卡纸手工刻刀剪影层层退景，深处透出唯一一扇暖光窄门 |
+| `isometric-cutaway` | `klein-parchment` | 一人公司全链路、多步系统拆解、工作流 | 《纽约客》四联拱廊建筑横截面：从左到右无字呈现完整四步转化 |
+| `clay-diorama` | `hermes-ochre` | 睡眠健康、生活习惯、温暖手作小而美产品 | 极简虚化背景前的真实指印陶土微缩桌面与一盏暖橙发光陶土小灯 |

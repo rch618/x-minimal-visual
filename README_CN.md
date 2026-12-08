@@ -1,14 +1,14 @@
 # 极简钩子标题图与长文全篇制版室 · X Minimal Visual
 
-> **X 长文全篇爆款视觉与零变形框图制版室（`v10.0` 旗舰大师版 · 27 大流派 × 27 套色盘 × 5 种高转化封面版式 × 同色盘 `4×` 矢量信息框图）** — 基于对 **30 篇英文区万级~17.8万收藏爆款 X 长文**的实证拆解打造，一键搞定**黄金居中无字纯视觉封面（`--wordless`）**、**4× 真字库钩子封面**、**Anthropic 风左字右流程线框封面（`workflow-split`）**、**Amir 风左字右倾斜作品墙封面（`showcase-wall`）**，以及**全篇同色盘零变形的正文信息框图与插画套装（`--article-pack`）**。
+> **X 长文全篇爆款视觉与零变形框图制版室（`v10.2` 旗舰大师版 · 33 大流派 × 27 套色盘 × 5 种高转化封面版式 × 9 大满幅无字宽银幕 × 同色盘 `4×` 矢量信息框图）** — 基于对 **30 篇英文区万级~17.8万收藏爆款 X 长文**的实证拆解与多轮跨界盲测严选打造，一键搞定**100% 满幅无安全区无字宽银幕封面（`--wordless`）**、**4× 真字库钩子封面**、**Anthropic 风左字右流程线框封面（`workflow-split`）**、**Amir 风左字右倾斜作品墙封面（`showcase-wall`）**，以及**全篇同色盘零变形的正文信息框图与插画套装（`--article-pack`）**。
 
 <p align="left">
   <a href="./README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-[![Version: 10.1.0](https://img.shields.io/badge/Version-v10.1.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 10.2.0](https://img.shields.io/badge/Version-v10.2.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 27 × 27](https://img.shields.io/badge/Matrix-27%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v100-旗舰版)
+[![Styles & Palettes: 33 × 27](https://img.shields.io/badge/Matrix-33%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v102-旗舰版)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
 
 纯 AI 生图写中文字体必变形、画流程图必成乱码；自己拉几何色块又费时费力；写长文配内页图更容易东拼西凑导致整篇画风割裂。**X Minimal Visual（`v10.0`）** 将《纽约客》《Kinfolk》、宋画「计白当黑」与 X 英文区十万收藏级爆款长文的视觉打法融为一体，把整篇 X 长文从头图到正文信息框图一次性统合：
@@ -22,6 +22,8 @@ npx skills add rch618/x-minimal-visual
 ```
 
 ![24 种东西方极简艺术流派全景总图谱](./assets/master_lookbook_v8.jpg)
+
+![9 大满幅无字宽银幕精选流派九宫格总览](./assets/v10_2_9_fullbleed_wordless_lookbook.jpg)
 
 ![27 套大师高定色盘潘通级色卡总表](./assets/palettes_27_swatch_board.jpg)
 
@@ -73,7 +75,7 @@ npx skills add rch618/x-minimal-visual
 
 ---
 
-## 核心特性（`v10.0` 旗舰版）
+## 核心特性（`v10.2` 旗舰版）
 
 - **智能段落分流 + 同色盘 `4×` 矢量高收藏信息框图引擎（`v10.0` · `scripts/diagram_engine.py`，`--inline-mode hybrid|diagram|art`）**：
   - 遇到讲原理、步骤、架构、对比的干货章节，自动在 1 秒内用本地真字库矢量渲染**中文字 100% 零变形的正文信息框图**（支持 `flow-loop` 闭环步骤流程图、`hub-spoke` 多输入汇聚架构图、`split-compare` 改前改后对比卡、`matrix-2x2` 四象限策略矩阵），且与封面共享完全相同的纸纹底色、建筑制图暗格线与唯一点睛色！
@@ -82,8 +84,8 @@ npx skills add rch618/x-minimal-visual
   - **`--layout workflow-split`（Anthropic 2.5万收藏同款）**：左 `4×` 真字库大标题 + 右侧建筑网格线、游标卡尺刻度、虚线贝塞尔分支节点与橙光验证菱形，2 秒纯矢量直出；
   - **`--layout showcase-wall`（Amir 1.8万收藏同款）**：左 `4×` 真字库大标题 + 右侧 `-9.5°` 倾斜 3×3 纯无字作品微缩画廊墙（`--gallery-dir`），合集与盘点类长文吸睛神器；
   - 连同 **`classic-left`**、**`editorial-split`**、**`cinematic-right`** 与 **`--wordless`** 无字封面（`v10.1` 起：**10 大叙事场景画风的无字封面与全部 `--mode inline` 正文内页配图自动解除安全区留白束缚，100% 全画幅满铺出图**；其余器物类风格亦可通过 `--full-bleed` / `--no-safe-zone` 一键开启满铺）。
-- **扩充至 `27` 大东西方极简与爆款叙事流派 × `27` 套高定色盘（`729` 种组合）**：
-  - 在原有 24 大博物馆极简流派基础上，新增三大英文区爆款叙事画风：**`editorial-sketch`（Greg Isenberg 10万收藏钢笔淡彩概念手绘）**、**`noir-woodcut`（Dan Koe 高反差黑白木刻叙事版画）**、**`monolith-scale`（Guillermo Rauch 暗夜巨碑与逆光独行者尺度反差）**。
+- **严选扩充至 `33` 大流派（24 种极简留白 + 9 种满幅无字宽银幕）× `27` 套高定色盘（`891` 种组合）**：
+  - 在原有 24 大博物馆极简流派基础上，经过多轮跨界真实选题盲测严选，新增 **9 大专为 `5:2` 无字宽银幕与正文大图打造的 100% 满幅叙事流派（零安全区束缚）**：**`editorial-sketch`（钢笔淡彩概念手绘）**、**`noir-woodcut`（高反差黑白木刻）**、**`monolith-scale`（暗夜巨碑尺度）**、**`hopper-cinema`（霍普城市夜窗电影画幅）**、**`song-landscape-scroll`（宋画千里江山青绿手卷）**、**`gouache-pastoral`（重彩水粉天光远景）**、**`papercut-lightbox`（多层手工剪纸透光剧场）**、**`isometric-cutaway`（《纽约客》建筑横截面流水线）**、**`clay-diorama`（极简手作陶土定格微缩）**。
 - **2 元素纯雕塑抽象铁律（`v8.0.1` · 神似而非形似）**：在 Stage 1 画师指令与 AI 主编提炼层双重硬约束——每张主视觉**最多只允许 2 个纯净雕塑/材质元素**（1 个克制结构主体 + 1 个唯一焦点色高光），严禁在极简画面里堆砌写实道具（控台、杯碗、黑横条、多余摆件等），确保每一篇真实长文封面都具备与 24 大样板模板同等的高级留白与超大号排版张力。
 - **AI 主编级语义抽标题 & 原子级中文断行引擎（`v8.0`）**：直读 `.md` 长文或推文时，自动进行深度语义提炼，输出对仗利落的双行短钩子（每行 6–9 字）、平实完整副标与「一物一光一动作反差」专属物理隐喻；内置「数字+量词原子锁」（绝不把 `3 分钟`、`2000 人`、`4000 多万` 劈成两行）与双向黄金视觉体量校准。
 - **单风格锁定 + 2~3 套专属栏目画风池锁定（`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`）**：既可锁定唯一固定风格，也可把最中意的 2–3 套同色温画风锁定为「个人专属栏目池」（写入 `~/.x-minimal-visual/profile.json`）；此后新帖自动在你的专属画风池内按题材智能匹配，传 `--variants 3` 则直接并行出齐你锁定的 3 套专属风格供三选一。
