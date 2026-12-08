@@ -310,7 +310,7 @@ def render_editorial_diagram(
     pad_x = int(W * 0.046)
     dtype = spec.get("diagram_type", "flow-loop")
     pill_tag = (spec.get("pill_tag") or "").strip()
-    takeaway = (spec.get("takeaway_title") or "").strip()
+    takeaway = (spec.get("takeaway_title") or spec.get("title") or "").strip()
     highlight_word = spec.get("highlight")
 
     # Header: Optional Pill Tag + Takeaway Headline (no X timeline safe-zone cropping applies to inline visuals!)
@@ -579,8 +579,14 @@ def _render_hub_spoke(overlay, d, spec, tk, x0, y0, x1, y1, S, load_font_pair, m
 
 
 def _render_split_compare(overlay, d, spec, tk, x0, y0, x1, y1, S, load_font_pair, measure_line, render_line) -> None:
-    left = spec.get("left") or {"title": "优化前 · 常见痛点", "items": []}
-    right = spec.get("right") or {"title": "优化后 · 极简方案", "items": []}
+    left = spec.get("left") or {
+        "title": spec.get("left_header") or "优化前 · 常见痛点",
+        "items": spec.get("left_items") or [],
+    }
+    right = spec.get("right") or {
+        "title": spec.get("right_header") or "优化后 · 极简方案",
+        "items": spec.get("right_items") or [],
+    }
 
     mid_gap = int(78 * S)
     pw = (x1 - x0 - mid_gap) // 2

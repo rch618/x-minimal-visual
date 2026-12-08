@@ -15,36 +15,54 @@ Engine path: `scripts/generate.py` at the plugin root (`../../scripts/generate.p
 
 Renders crisp editorial diagrams on tactile cotton-paper or obsidian ground (`--palette <27 palettes>`, e.g., `kinfolk-oat`, `klein-parchment`, `nordic-petrol`, `braun-industrial`, `xuan-rice-paper`) with **100% zero CJK/Latin character deformation**:
 
-### Four Supported `diagram_type` Archetypes
-1. **`flow-loop`** — 3–5 horizontal step cards + optional smart bottom return feedback loop (`"loop_label"` automatically connects back to any named target step, e.g. `"不合格退回初筛"` -> targets `"初筛"`!):
+### Four Supported `diagram_type` Archetypes (Canonical JSON Schema)
+All 4 types share top header keys: `"pill_tag"` (short category pill), `"takeaway_title"` (1-line main takeaway headline), and `"highlight"` (exact substring inside `takeaway_title` printed in Jewel Spark color).
+
+1. **`flow-loop`** — 3–5 horizontal step cards + optional bottom feedback loop (`"highlight_index"`, `"loop_label"`, optional `"loop_target_index"`):
    ```json
    {
      "diagram_type": "flow-loop",
-     "title": "AI 辅助开发的四步收敛闭环",
-     "subtitle": "把不确定性挡在契约和验收测试两端",
-     "loop_label": "测试未过自动退回实现重试",
+     "pill_tag": "上手路径",
+     "takeaway_title": "零代码小白四步跑通整篇配图",
+     "highlight": "四步跑通",
+     "highlight_index": 2,
+     "loop_label": "只改字不重画：退回出图环节 1 秒重排",
+     "loop_target_index": 2,
      "nodes": [
-       {"tag": "01", "title": "定契约", "desc": "锁死输入输出类型"},
-       {"tag": "02", "title": "写验收", "desc": "先落边界测试用例"},
-       {"tag": "03", "title": "并行实现", "desc": "多 Agent 独立跑代码", "accent": true},
-       {"tag": "04", "title": "架构合流", "desc": "人工只审核心耦合点"}
+       {"title": "发链接安装", "desc": "把仓库链接扔给 AI 自动装齐"},
+       {"title": "环境自检", "desc": "核对 36 画风与本地中文字体"},
+       {"title": "发草稿出图", "desc": "自动产出封面与同色系信息框图"},
+       {"title": "直接发稿", "desc": "灌入 X 长文草稿箱一键发布"}
      ]
    }
    ```
-2. **`hub-spoke`** — 1 central thesis hub (`"center": {"title": "...", "desc": "..."}`) radiating to 3–6 surrounding capability/pillar cards (`"nodes": [...]`).
-3. **`split-compare`** — Old vs. New / Before vs. After 2-column contrast table:
+2. **`hub-spoke`** — 3–4 left `"inputs"` cards (keep `desc` <= 14 CJK chars) converging into dark center `"core": {"title", "desc"}` -> right `"output": {"title", "items": [...]}`:
+   ```json
+   {
+     "diagram_type": "hub-spoke",
+     "pill_tag": "核心架构",
+     "takeaway_title": "一套插件覆盖四种日常发帖需求",
+     "highlight": "四种日常",
+     "inputs": [
+       {"title": "扔稿全自动", "desc": "带字24款 / 无字12款智能分流"},
+       {"title": "编号中文点选", "desc": "直接报 35 号或马格利特"}
+     ],
+     "core": {"title": "X Minimal Visual", "desc": "36 种画风 × 27 色板\n统一视觉底座"},
+     "output": {"title": "成品交付", "items": ["中文字 4x 矢量零变形", "封面正文同色系不乱"]}
+   }
+   ```
+3. **`split-compare`** — Old vs. New 2-column contrast card (`"left": {"title", "items"}`, `"right": {"title", "items"}`):
    ```json
    {
      "diagram_type": "split-compare",
-     "title": "散装提示词 vs 模块化 AI 插件",
-     "subtitle": "从临时拼命令升级到职责清晰的可复用系统",
-     "left_header": "传统散装做法",
-     "right_header": "模块化插件工作流",
-     "left_items": ["所有规则塞进单文件易串味", "每次手动翻列表挑画风", "AI 直接生图导致中文字扭曲"],
-     "right_items": ["封面/信息图/整篇套图按需加载", "默认全自动匹配 + 支持招牌池锁定", "本地 4x 矢量精排 100% 零变形"]
+     "pill_tag": "前后对比",
+     "takeaway_title": "以前硬凑配图 vs 用上插件一句话出片",
+     "highlight": "一句话出片",
+     "left": {"title": "以前自己硬凑", "items": ["AI 直接写字十张八张糊", "正文网图画风乱撞"]},
+     "right": {"title": "用上插件之后", "items": ["AI 底图 + 本地真字库零变形", "全篇锁死同一套色板"]}
    }
    ```
-4. **`matrix-2x2`** — 2×2 strategic quadrant chart (`"x_axis": "左端 -> 右端"`, `"y_axis": "下端 -> 上端"`, plus 4 `"nodes"`).
+4. **`matrix-2x2`** — 2×2 strategic quadrant chart (`"quadrants": [{"badge", "title", "desc"}, ...]` + `"highlight_index"` 0..3).
 
 ### Command (Save JSON to a UTF-8 `.json` file first on Windows PowerShell!)
 ```powershell
