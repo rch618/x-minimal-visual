@@ -6,7 +6,7 @@
   <a href="./README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-[![Version: 10.0.0](https://img.shields.io/badge/Version-v10.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 10.1.0](https://img.shields.io/badge/Version-v10.1.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
 [![Styles & Palettes: 27 × 27](https://img.shields.io/badge/Matrix-27%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v100-旗舰版)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
@@ -81,7 +81,7 @@ npx skills add rch618/x-minimal-visual
 - **新增两大英文区顶流高转化封面版式（共 `5` 种封面构图，`0.00%` 双端徽标零遮挡）**：
   - **`--layout workflow-split`（Anthropic 2.5万收藏同款）**：左 `4×` 真字库大标题 + 右侧建筑网格线、游标卡尺刻度、虚线贝塞尔分支节点与橙光验证菱形，2 秒纯矢量直出；
   - **`--layout showcase-wall`（Amir 1.8万收藏同款）**：左 `4×` 真字库大标题 + 右侧 `-9.5°` 倾斜 3×3 纯无字作品微缩画廊墙（`--gallery-dir`），合集与盘点类长文吸睛神器；
-  - 连同 **`classic-left`**、**`editorial-split`**、**`cinematic-right`** 与 **`--wordless`** 黄金居中无字封面，覆盖全部长文场景。
+  - 连同 **`classic-left`**、**`editorial-split`**、**`cinematic-right`** 与 **`--wordless`** 无字封面（`v10.1` 起：**10 大叙事场景画风的无字封面与全部 `--mode inline` 正文内页配图自动解除安全区留白束缚，100% 全画幅满铺出图**；其余器物类风格亦可通过 `--full-bleed` / `--no-safe-zone` 一键开启满铺）。
 - **扩充至 `27` 大东西方极简与爆款叙事流派 × `27` 套高定色盘（`729` 种组合）**：
   - 在原有 24 大博物馆极简流派基础上，新增三大英文区爆款叙事画风：**`editorial-sketch`（Greg Isenberg 10万收藏钢笔淡彩概念手绘）**、**`noir-woodcut`（Dan Koe 高反差黑白木刻叙事版画）**、**`monolith-scale`（Guillermo Rauch 暗夜巨碑与逆光独行者尺度反差）**。
 - **2 元素纯雕塑抽象铁律（`v8.0.1` · 神似而非形似）**：在 Stage 1 画师指令与 AI 主编提炼层双重硬约束——每张主视觉**最多只允许 2 个纯净雕塑/材质元素**（1 个克制结构主体 + 1 个唯一焦点色高光），严禁在极简画面里堆砌写实道具（控台、杯碗、黑横条、多余摆件等），确保每一篇真实长文封面都具备与 24 大样板模板同等的高级留白与超大号排版张力。

@@ -307,14 +307,14 @@ def render_editorial_diagram(
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
 
-    pad_x = int(W * 0.068)
+    pad_x = int(W * 0.046)
     dtype = spec.get("diagram_type", "flow-loop")
     pill_tag = (spec.get("pill_tag") or "").strip()
     takeaway = (spec.get("takeaway_title") or "").strip()
     highlight_word = spec.get("highlight")
 
-    # Header: Optional Pill Tag + Takeaway Headline
-    cur_y = int(H * 0.072)
+    # Header: Optional Pill Tag + Takeaway Headline (no X timeline safe-zone cropping applies to inline visuals!)
+    cur_y = int(H * 0.058)
     if pill_tag:
         p_pt = 15
         f_p_cjk, f_p_lat = load_font_pair("sans-medium", p_pt * S)
@@ -338,8 +338,8 @@ def render_editorial_diagram(
         render_line(d, float(pad_x), float(cur_y), takeaway, f_h_cjk, f_h_lat, h_pt * S, 0.025, tk["ink"], tk["spark"], highlight_word, 0.008)
         cur_y += int((h_pt + 26) * S)
 
-    body_top = max(cur_y + int(10 * S), int(H * 0.245))
-    body_bot = int(H * 0.905)
+    body_top = max(cur_y + int(8 * S), int(H * 0.225))
+    body_bot = int(H * 0.935)
 
     if dtype == "split-compare":
         _render_split_compare(overlay, d, spec, tk, pad_x, body_top, W - pad_x, body_bot, S, load_font_pair, measure_line, render_line)

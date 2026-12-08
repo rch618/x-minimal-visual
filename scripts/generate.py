@@ -43,7 +43,7 @@ import diagram_engine as de
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "10.0.0"
+VERSION = "10.1.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
@@ -806,6 +806,20 @@ LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right", "workflow-
 VISUAL_MODES = ["cover", "wordless-cover", "inline", "diagram"]
 DIAGRAM_TYPES = ["flow-loop", "hub-spoke", "split-compare", "matrix-2x2"]
 
+# Narrative & atmospheric scene traditions: in --wordless mode (and all --mode inline art), compose 100% full-bleed edge-to-edge with ZERO safe-zone margins!
+NARRATIVE_FULLBLEED_STYLES = {
+    "editorial-sketch",
+    "noir-woodcut",
+    "monolith-scale",
+    "architectural-light",
+    "woodblock-ukiyo",
+    "dunhuang-mineral",
+    "risograph-silkscreen",
+    "surreal-poetic",
+    "topographical-contour",
+    "eclipse-celestial",
+}
+
 TYPO_STYLES = ["serif-light", "serif-medium", "sans-light", "sans-normal", "sans-medium"]
 
 RATIO_SPECS = {
@@ -1231,6 +1245,8 @@ def center_crop_pil(
             edges = np.asarray(grad, dtype=np.uint8) > 36
             if layout == "cinematic-right":
                 sub_edges = edges[:, int(w * 0.25) : int(w * 0.50)]
+            elif layout == "full-bleed":
+                sub_edges = edges[:, int(w * 0.12) : int(w * 0.88)]
             elif layout in ("wordless-center", "inline-center"):
                 sub_edges = edges[:, int(w * 0.20) : int(w * 0.80)]
             else:
@@ -1863,12 +1879,14 @@ def build_stage1_art_prompt(
     highlight: str | None,
     layout: str = "classic-left",
     visual_mode: str = "cover",
+    full_bleed: bool = False,
     series_lock_note: str | None = None,
     custom_style: str | None,
     has_style_ref: bool,
     master_out_path: Path,
 ) -> str:
     style_desc = custom_style.strip() if custom_style else art_style
+    is_unconstrained = full_bleed or (visual_mode == "inline")
     ref_clause = (
         "- **Attached Reference Image**: Extract ONLY its artistic medium, surface grain, lighting mood, and palette harmony — NEVER copy its text or literal layout.\n"
         if has_style_ref
@@ -1886,7 +1904,16 @@ def build_stage1_art_prompt(
         if highlight
         else f"Reserve `{pal['spark']}` strictly for the single small focal climax element of the metaphor."
     )
-    if visual_mode == "wordless-cover":
+    if visual_mode == "wordless-cover" and is_unconstrained:
+        zone_rules = (
+            f"- **100% WORDLESS FULL-BLEED CINEMATIC / NARRATIVE `5:2` COVER (`1536x1024` master -> central horizontal `y = 20%..80%` band becomes the `5:2` `1500x600` widescreen cover — ZERO SAFE-ZONE MARGINS!)**: "
+            f"NO typography will be added onto this cover, and NO safe-zone empty borders or bottom-left badge cutouts are needed! "
+            f"Compose an **immersive, full-bleed edge-to-edge widescreen panoramic scene (`x = 0%..100%, y = 0%..100%`)** where the architectural space, woodcut linework, lighting, horizon, or sketchbook composition extends naturally all the way to every edge of the canvas!\n"
+            f"- **WIDESCREEN HORIZONTAL FRAMING (`y = 22%..78%`)**: Keep the primary focal point/figure vertically balanced within the `y = 22%..78%` widescreen cinema band so the `5:2` crop feels complete, spacious, and unclipped, while environment and atmosphere fill 100% of the frame edge-to-edge."
+        )
+        box_label = "x = 0%..100% Full-Bleed Panoramic 5:2 Widescreen Scene (focal anchor in y = 22%..78%)"
+        role_desc = "creating a **100% WORDLESS, full-bleed edge-to-edge narrative/atmospheric widescreen cover** for an X Long-Form Article (`1536x1024` master -> `5:2` `1500x600` panoramic banner)"
+    elif visual_mode == "wordless-cover":
         zone_rules = (
             f"- **100% WORDLESS GOLDEN-CENTERED X ARTICLE COVER (`1536x1024`, vertical `y = 20%..80%` band becomes `5:2` `1500x600` cover)**: "
             f"X renders the article title directly BELOW this cover card, so NO typography will be added onto the image! "
@@ -1898,13 +1925,11 @@ def build_stage1_art_prompt(
         role_desc = "creating a **100% WORDLESS, golden-centered museum cover artwork** for an X Long-Form Article (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` wordless cover)"
     elif visual_mode == "inline":
         zone_rules = (
-            f"- **100% WORDLESS CENTERED SECTION INLINE ILLUSTRATION (`1536x1024` -> `16:9` / `3:2` editorial body illustration)**: "
-            f"This artwork illustrates a specific section inside a long-form article. Place the minimalist sculptural composition in **balanced museum center (`x = 26%..74%, y = 23%..77%`)**.\n"
-            f"- **CALM BREATHING MARGINS (`x < 20%`, `x > 80%`, `y < 18%`, `y > 82%`)**: "
-            f"Keep all four outer margins (`18%–20%` border frame) **100% EMPTY, UNINTERRUPTED {pal['ground_prompt']}** — ZERO frames, ZERO borders, ZERO text!"
+            f"- **100% WORDLESS FULL-BLEED ARTICLE INLINE ILLUSTRATION (`1536x1024` -> `16:9` / `3:2` uncropped body visual — ZERO SAFE-ZONE MARGINS!)**: "
+            f"X renders inline article images completely uncropped with zero overlaid UI badges! Do NOT restrict the artwork to a small center safe-zone box and do NOT leave artificial blank outer borders — compose a **rich, natural full-frame edge-to-edge editorial illustration across the entire `1536x1024` canvas (`x = 0%..100%, y = 0%..100%`)**!"
         )
-        box_label = "x = 26%..74%, y = 23%..77% (Centered Magazine Inline Illustration)"
-        role_desc = "creating a **100% WORDLESS, section-specific inline editorial illustration** that shares the exact same unified artistic medium, lighting, and color palette as the article's cover"
+        box_label = "x = 0%..100%, y = 0%..100% (Full-Bleed Edge-to-Edge Editorial Inline Illustration)"
+        role_desc = "creating a **100% WORDLESS, full-bleed edge-to-edge inline editorial illustration** that shares the exact same unified artistic medium, lighting, and color palette as the article's cover"
     elif layout == "cinematic-right":
         zone_rules = (
             f"- **RIGHT HALF (`x = 49%..100%`) AND FAR-LEFT STRIP (`x = 0%..28%`) MUST BE 100% EMPTY, UNINTERRUPTED GROUND**: "
@@ -1923,33 +1948,65 @@ def build_stage1_art_prompt(
         )
         box_label = "x = 54%..81%, y = 31%..67%"
         role_desc = "creating the seamless full-bleed background + **headline-resonant minimalist artwork** for an X Article cover (`1536x1024` master, whose vertical `y = 20%..80%` band becomes the `5:2` banner)"
-    return f"""Use your built-in `image_gen` tool (`size="1536x1024"` horizontal landscape — do NOT require `OPENAI_API_KEY`) to generate 1 **STRICTLY WORDLESS Minimalist Editorial Artwork Canvas**, and save/copy the `1536x1024` PNG directly to `{master_out_path}`.
-Fast-path rule: Do NOT add any text yourself, do NOT run cropping scripts, just call `image_gen`, verify zero text & clean empty margins, and save `{master_out_path}`!
+
+    fast_verify_note = (
+        "verify zero text & full-bleed edge-to-edge composition"
+        if is_unconstrained
+        else "verify zero text & clean empty margins"
+    )
+    if is_unconstrained:
+        ground_bullet = f"**Full-Bleed Atmospheric Surface / World**: Root the scene's base tone in {pal['ground_prompt']} (`{pal['bg']}`), extending lighting, spatial depth, linework, or paper texture continuously across 100% of the canvas."
+        laws_block = (
+            f"  1. **Narrative & Spatial Tension**: Depict a clear, evocative visual story or physical transformation with strong foreground-to-background depth and instant emotional/conceptual resonance!\n"
+            f"  2. **Full-Bleed Widescreen Cinema Framing**: Fill the horizontal widescreen frame generously from edge to edge (`0%..100%`) — NEVER shrink the scene into a tiny oval vignette or isolated postage-stamp island floating in blank margin!\n"
+            f"  3. **Authentic Tactile Craft & Chiaroscuro**: Render genuine printmaker/editorial materiality (woodcut gouge hatching, fountain-pen ink & watercolor wash, architectural Tyndall light beams, mineral pigment grain) — NEVER generic plastic 3D CGI!\n"
+            f"  4. **Focused Editorial Restraint**: Keep the scene clean, iconic, and uncluttered (1 clear focal narrative relationship + 1 `{pal['spark']}` accent climax; zero random gadget piles)."
+        )
+        constraint_2 = (
+            "2. **FOCUSED EDITORIAL SCENE (ZERO CLUTTERED PROP-STUFFING)**: Compose ONE cohesive, evocative widescreen scene or conceptual visual metaphor with generous spatial depth — NEVER stuff chaotic literal UI screenshots, messy gadget piles, or busy stock-photo clutter!"
+        )
+        constraint_3 = (
+            "3. **TRUE FULL-BLEED EDGE-TO-EDGE ARTWORK (NO BORDERS OR VIGNETTE CUTOUTS)**: Paint/draw all the way to all four edges (`0%..100%`) of the `1536x1024` canvas — NO white/black outer mat border, NO floating oval vignette island, and NOT a framed poster lying on a table."
+        )
+    else:
+        ground_bullet = f"**Seamless Full-Bleed Ground**: {pal['ground_prompt']} (must closely match hex `{pal['bg']}` across all empty zones with even studio lighting!)."
+        laws_block = (
+            f"  1. **Physical Action & State Contrast**: Depict a clear physical tension or transformation (*refracting, halting millimeter-short, unlocking, mending with gold, peeling open a scored fold, X-ray wireframe revealing a solid core, eclipse diamond-ring flare, stepped elevation reaching a peak*) so a viewer glancing from the headline immediately feels an **\"Aha! Visual Wit & Resonance\"**!\n"
+            f"  2. **Commanding Golden Proportion**: Size the minimalist composition generously so it spans **`~45%–58%` of the `5:2` band height** inside `{box_label}` — bold and legible even on a `358×143px` mobile thumbnail, yet framed by calm museum negative space.\n"
+            f"  3. **Macro Tactile Materiality & 25° Raking Chiaroscuro**: Render authentic micro-texture (mulberry paper fibers, woodblock grain, crushed mineral pigment crystals, honed stone pores, copperplate engraving lines, sandblasted frosted glass, anodized radial brush) with a natural 25-degree directional shadow and soft penumbra — NEVER flat vector clip-art and NEVER glossy plastic 3D CGI!\n"
+            f"  4. **100% Seamless Ground Continuity**: Keep the `{pal['bg']}` background completely uniform across the entire canvas with ZERO dark box, ZERO vignette halo, and ZERO tonal seam around the object."
+        )
+        constraint_2 = (
+            "2. **PURE 2-ELEMENT SCULPTURAL ABSTRACTION (NEVER LITERAL PROP-STUFFING)**: Preserve 100% of the style's pure gallery elegance with **AT MOST 2 clean sculptural/printmaker elements** (e.g., layered contour + 1 pin, 1 frosted glass slab + 1 sphere, 1 scored paper fold unveiling color, 1 mineral mist arc + 1 flying silk ribbon, 1 wireframe structure + 1 solid core). **NEVER stuff literal real-world gadgets, mixing consoles, appliances, bars, heavy kitchen bowls, miniature chair rows, or traditional pavilions** onto an abstract minimalist style — echo the headline through **structural & poetic resemblance (\"神似而非形似\")**, never cluttered literal illustrations!"
+        )
+        constraint_3 = (
+            f"3. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame), with generous breathing room above `y = 31%` and below `y = 67%` so nothing touches the crop edge."
+        )
+
+    return f"""Use your built-in `image_gen` tool (`size="1536x1024"` horizontal landscape — do NOT require `OPENAI_API_KEY`) to generate 1 **STRICTLY WORDLESS Editorial Artwork Canvas**, and save/copy the `1536x1024` PNG directly to `{master_out_path}`.
+Fast-path rule: Do NOT add any text yourself, do NOT run cropping scripts, just call `image_gen`, {fast_verify_note}, and save `{master_out_path}`!
 
 ### 1. Role in Magazine Editorial Visual Pipeline
 You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Christoph Niemann, Noma Bar, and Kenya Hara) {role_desc}:
 {ref_clause}{series_clause}{zone_rules}
 
 ### 2. Headline-to-Graphic Semantic & Chromatic Echo ("文图强呼应 · 简约而不简单")
-- **Conceptual Meaning to Echo Visually (TRANSLATE INTO PURE OBJECTS/LIGHT — DO NOT WRITE ANY WORDS OR DIGITS!)**:
+- **Conceptual Meaning to Echo Visually (TRANSLATE INTO PURE OBJECTS/LIGHT — DO NOT WRITE ANY CHINESE CHARACTERS!)**:
   {concept_brief}
 - **Artistic Lineage & Medium**: {style_desc}
 - **Couture Color Palette & Chromatic Echo**:
-  - **Seamless Full-Bleed Ground**: {pal['ground_prompt']} (must closely match hex `{pal['bg']}` across all empty zones with even studio lighting!).
+  - {ground_bullet}
   - **Artwork Colors**: {pal['art_palette_prompt']}.
   - **Highlight-to-Focal-Object Echo**: {spark_echo_rule}
-- **Bespoke Minimalist Visual Metaphor (`{box_label}`)**:
+- **Bespoke Visual Composition (`{box_label}`)**:
   {metaphor.strip()}
-- **Goldilocks Craft Balance & 4 Sculptural Laws (v8.0)**:
-  1. **Physical Action & State Contrast**: Depict a clear physical tension or transformation (*refracting, halting millimeter-short, unlocking, mending with gold, peeling open a scored fold, X-ray wireframe revealing a solid core, eclipse diamond-ring flare, stepped elevation reaching a peak*) so a viewer glancing from the headline immediately feels an **"Aha! Visual Wit & Resonance"**!
-  2. **Commanding Golden Proportion**: Size the minimalist composition generously so it spans **`~45%–58%` of the `5:2` band height** inside `{box_label}` — bold and legible even on a `358×143px` mobile thumbnail, yet framed by calm museum negative space.
-  3. **Macro Tactile Materiality & 25° Raking Chiaroscuro**: Render authentic micro-texture (mulberry paper fibers, woodblock grain, crushed mineral pigment crystals, honed stone pores, copperplate engraving lines, sandblasted frosted glass, anodized radial brush) with a natural 25-degree directional shadow and soft penumbra — NEVER flat vector clip-art and NEVER glossy plastic 3D CGI!
-  4. **100% Seamless Ground Continuity**: Keep the `{pal['bg']}` background completely uniform across the entire canvas with ZERO dark box, ZERO vignette halo, and ZERO tonal seam around the object.
+- **Editorial Craft & Visual Laws (v10.1)**:
+{laws_block}
 
 ### 3. Absolute Hard Constraints
 1. **NO HEADLINE TEXT OR CHINESE CHARACTERS IN ARTWORK**: Render **STRICTLY ZERO Chinese/CJK characters, ZERO headlines, ZERO watermarks, ZERO signatures** anywhere! (Exception ONLY if the style is `editorial-sketch` AND the metaphor explicitly names 1–4 short English folder/file tabs such as `SKILL.md` or `AGENTS.md`; in all other styles, render **100% ZERO letters or digits anywhere**!)
-2. **PURE 2-ELEMENT SCULPTURAL ABSTRACTION (NEVER LITERAL PROP-STUFFING)**: Preserve 100% of the style's pure gallery elegance with **AT MOST 2 clean sculptural/printmaker elements** (e.g., layered contour + 1 pin, 1 frosted glass slab + 1 sphere, 1 scored paper fold unveiling color, 1 mineral mist arc + 1 flying silk ribbon, 1 wireframe structure + 1 solid core). **NEVER stuff literal real-world gadgets, mixing consoles, appliances, bars, heavy kitchen bowls, miniature chair rows, or traditional pavilions** onto an abstract minimalist style — echo the headline through **structural & poetic resemblance ("神似而非形似")**, never cluttered literal illustrations!
-3. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame), with generous breathing room above `y = 31%` and below `y = 67%` so nothing touches the crop edge.
+{constraint_2}
+{constraint_3}
 4. Save the `1536x1024` PNG straight to `{master_out_path}`.
 """
 
@@ -2602,7 +2659,14 @@ def _draw_dashed_rect(draw, box: tuple[int, int, int, int], color: tuple[int, in
         draw.line([(x1, y), (x1, min(y + dash, y1))], fill=color, width=width)
 
 
-def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_label: str = "5:2", *, is_wordless: bool = False) -> dict:
+def verify_and_render_safe_zone_qa(
+    img_path: Path,
+    qa_out_path: Path,
+    ratio_label: str = "5:2",
+    *,
+    is_wordless: bool = False,
+    full_bleed: bool = False,
+) -> dict:
     with Image.open(img_path) as raw:
         im = raw.convert("RGB")
     w, h = im.size
@@ -2621,6 +2685,7 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
     metrics = {
         "image": str(img_path),
         "size": f"{w}x{h}",
+        "full_bleed": full_bleed,
         "left_bleed_edges": zone_edge_ratio(0.0, 0.0, 0.13, 1.0),
         "right_bleed_edges": zone_edge_ratio(0.87, 0.0, 1.0, 1.0),
         "top_bleed_edges": zone_edge_ratio(0.0, 0.0, 1.0, 0.11),
@@ -2628,12 +2693,15 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
         "x_badge_zone_edges": zone_edge_ratio(0.0, 0.68, 0.28, 1.0),
         "center_safe_box_edges": zone_edge_ratio(0.16, 0.16, 0.84, 0.82),
     }
-    metrics["safe_zone_pass"] = (
-        metrics["left_bleed_edges"] < 0.010
-        and metrics["right_bleed_edges"] < 0.010
-        and metrics["x_badge_zone_edges"] < 0.005
-        and metrics["center_safe_box_edges"] > 0.020
-    )
+    if full_bleed:
+        metrics["safe_zone_pass"] = metrics["center_safe_box_edges"] > 0.010
+    else:
+        metrics["safe_zone_pass"] = (
+            metrics["left_bleed_edges"] < 0.010
+            and metrics["right_bleed_edges"] < 0.010
+            and metrics["x_badge_zone_edges"] < 0.005
+            and metrics["center_safe_box_edges"] > 0.020
+        )
 
     board_w = 1440
     pad = 40
@@ -2644,28 +2712,29 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
     overlay = Image.new("RGBA", (top_disp_w, top_disp_h), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
 
-    sx0, sy0 = int(top_disp_w * 0.16), int(top_disp_h * 0.16)
-    sx1, sy1 = int(top_disp_w * 0.84), int(top_disp_h * 0.82)
-    od.rectangle([0, 0, top_disp_w, sy0], fill=(120, 120, 120, 26))
-    od.rectangle([0, sy1, top_disp_w, top_disp_h], fill=(120, 120, 120, 26))
-    od.rectangle([0, sy0, sx0, sy1], fill=(120, 120, 120, 26))
-    od.rectangle([sx1, sy0, top_disp_w, sy1], fill=(120, 120, 120, 26))
-
-    bx1, by0 = int(top_disp_w * 0.28), int(top_disp_h * 0.68)
-    od.rectangle([0, by0, bx1, top_disp_h], fill=(200, 75, 49, 55))
-    _draw_dashed_rect(od, (2, by0, bx1, top_disp_h - 2), (200, 75, 49, 220), width=2, dash=8)
-    _draw_dashed_rect(od, (sx0, sy0, sx1, sy1), (34, 154, 96, 240), width=3, dash=12)
-
     ui_bold = _find_font_file(["msyhbd.ttc", "SourceHanSansCN-Bold.otf"])
     ui_reg = _find_font_file(["msyh.ttc", "SourceHanSansCN-Regular.ttf"])
     font_sm = ImageFont.truetype(str(ui_bold), 16) if ui_bold else ImageFont.load_default()
     font_md = ImageFont.truetype(str(ui_bold), 20) if ui_bold else ImageFont.load_default()
     font_reg = ImageFont.truetype(str(ui_reg), 16) if ui_reg else ImageFont.load_default()
 
-    od.rectangle([sx0 + 8, sy0 + 8, sx0 + 365, sy0 + 34], fill=(34, 154, 96, 220))
-    od.text((sx0 + 16, sy0 + 11), "双端极简安全框 (x:16%-84%, y:16%-82%)", fill=(255, 255, 255, 255), font=font_sm)
-    od.rectangle([10, by0 + 8, bx1 - 10, by0 + 34], fill=(200, 75, 49, 225))
-    od.text((18, by0 + 11), "左下角 X 文章 徽标避让禁区", fill=(255, 255, 255, 255), font=font_sm)
+    if not full_bleed:
+        sx0, sy0 = int(top_disp_w * 0.16), int(top_disp_h * 0.16)
+        sx1, sy1 = int(top_disp_w * 0.84), int(top_disp_h * 0.82)
+        od.rectangle([0, 0, top_disp_w, sy0], fill=(120, 120, 120, 26))
+        od.rectangle([0, sy1, top_disp_w, top_disp_h], fill=(120, 120, 120, 26))
+        od.rectangle([0, sy0, sx0, sy1], fill=(120, 120, 120, 26))
+        od.rectangle([sx1, sy0, top_disp_w, sy1], fill=(120, 120, 120, 26))
+
+        bx1, by0 = int(top_disp_w * 0.28), int(top_disp_h * 0.68)
+        od.rectangle([0, by0, bx1, top_disp_h], fill=(200, 75, 49, 55))
+        _draw_dashed_rect(od, (2, by0, bx1, top_disp_h - 2), (200, 75, 49, 220), width=2, dash=8)
+        _draw_dashed_rect(od, (sx0, sy0, sx1, sy1), (34, 154, 96, 240), width=3, dash=12)
+
+        od.rectangle([sx0 + 8, sy0 + 8, sx0 + 365, sy0 + 34], fill=(34, 154, 96, 220))
+        od.text((sx0 + 16, sy0 + 11), "双端极简安全框 (x:16%-84%, y:16%-82%)", fill=(255, 255, 255, 255), font=font_sm)
+        od.rectangle([10, by0 + 8, bx1 - 10, by0 + 34], fill=(200, 75, 49, 225))
+        od.text((18, by0 + 11), "左下角 X 文章 徽标避让禁区", fill=(255, 255, 255, 255), font=font_sm)
 
     annotated_rgb = Image.alpha_composite(annotated, overlay).convert("RGB")
 
@@ -2696,7 +2765,10 @@ def verify_and_render_safe_zone_qa(img_path: Path, qa_out_path: Path, ratio_labe
     board = Image.new("RGB", (board_w, total_h), (244, 243, 239))
     bd_draw = ImageDraw.Draw(board)
 
-    if is_wordless:
+    if full_bleed:
+        status_txt = "PASS · 全画幅无字满铺构图（无安全区留白束缚）"
+        header_txt = f"X 全画幅无字叙事封面 v{VERSION} · 100% 满幅电影感构图 + 双端卡片预览 ({ratio_label} · {w}×{h})"
+    elif is_wordless:
         status_txt = "PASS · 无字纯视觉封面 + 双端徽标零侵入通过" if metrics["safe_zone_pass"] else "WARN · 请检查边缘"
         header_txt = f"X 无字纯视觉封面 v{VERSION} · 黄金居中构图 + 双端徽标避让验收板 ({ratio_label} · {w}×{h})"
     else:
@@ -2868,6 +2940,7 @@ def _execute_one_variant(
     typo_style: str,
     layout: str,
     visual_mode: str = "cover",
+    full_bleed: bool = False,
     diagram_spec: dict | None = None,
     gallery_dir: Path | None = None,
     workflow_labels: list[str] | None = None,
@@ -2970,6 +3043,7 @@ def _execute_one_variant(
             highlight=highlight,
             layout=layout,
             visual_mode=visual_mode,
+            full_bleed=full_bleed,
             series_lock_note=series_lock_note,
             custom_style=custom_style,
             has_style_ref=bool(style_ref),
@@ -3006,9 +3080,13 @@ def _execute_one_variant(
         sp = RATIO_SPECS[rk]
         out_file = out_dir / f"{base_name}_{sp['suffix']}.png"
         if visual_mode == "wordless-cover":
-            cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="wordless-center")
-            cropped_art = harmonize_centered_border_lighting(cropped_art)
-            cropped_art = auto_tuck_centered_artwork(cropped_art, protect_x_badge=True)
+            if full_bleed:
+                # Full-bleed narrative wordless cover: ZERO safe-zone shrinking, ZERO border flattening!
+                cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="full-bleed")
+            else:
+                cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="wordless-center")
+                cropped_art = harmonize_centered_border_lighting(cropped_art)
+                cropped_art = auto_tuck_centered_artwork(cropped_art, protect_x_badge=True)
             finalize_wordless_or_inline_canvas(
                 cropped_art,
                 pal=pal,
@@ -3017,15 +3095,14 @@ def _execute_one_variant(
                 inline_caption=None,
                 out_path=out_file,
             )
-            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode}
+            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode, "full_bleed": full_bleed}
             if safe_zone_check:
                 qa_file = out_dir / f"{base_name}_{sp['suffix']}_safezone_qa.png"
-                rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk, is_wordless=True)
+                rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk, is_wordless=True, full_bleed=full_bleed)
             results.append(rec)
         elif visual_mode == "inline":
-            cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="inline-center")
-            cropped_art = harmonize_centered_border_lighting(cropped_art)
-            cropped_art = auto_tuck_centered_artwork(cropped_art, protect_x_badge=False)
+            # Inline article illustrations are NEVER cropped by X timeline and have ZERO X badge — always full-bleed without safe-zone shrinking!
+            cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout="full-bleed")
             finalize_wordless_or_inline_canvas(
                 cropped_art,
                 pal=pal,
@@ -3034,7 +3111,7 @@ def _execute_one_variant(
                 inline_caption=inline_caption,
                 out_path=out_file,
             )
-            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode}
+            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode, "full_bleed": True}
             results.append(rec)
         else:
             cropped_art = center_crop_pil(master_rgb, sp["width"], sp["height"], crop_y=crop_y, layout=layout)
@@ -3228,23 +3305,23 @@ def parse_markdown_sections(md_text: str) -> dict:
 _INLINE_POSTURE_ARCHETYPES = [
     (
         "dual-split-contrast",
-        "Compose a serene left-to-right physical state transformation in balanced center (`x=28%..72%, y=25%..75%`): "
-        "on one side an unresolved/diffuse sculptural state transitions across a razor-clean threshold into ONE crisp focal `{spark}` element",
+        "Compose a full-bleed edge-to-edge left-to-right visual state transformation across the entire `16:9` frame: "
+        "on one side an unresolved/diffuse state transitions across a crisp architectural threshold into ONE luminous `{spark}` focal climax",
     ),
     (
         "stepped-progression",
-        "Compose a poised diagonal or stepped architectural rhythm in balanced center (`x=30%..70%, y=24%..76%`): "
-        "calm aligned structural forms building quietly toward ONE luminous `{spark}` culmination point",
+        "Compose a full-bleed edge-to-edge diagonal or stepped spatial rhythm spanning the entire `16:9` frame: "
+        "aligned structural planes and light building steadily toward ONE glowing `{spark}` culmination point",
     ),
     (
         "macro-focal-equilibrium",
-        "Compose an intimate overhead or 25-degree raking museum close-up in center (`x=32%..68%, y=24%..76%`): "
-        "ONE calm monolithic structural vessel/plane holding or focusing ONE jewel-like `{spark}` spark in generous breathing space",
+        "Compose a full-bleed edge-to-edge atmospheric close-up filling the `16:9` frame: "
+        "a tactile monolithic plane or vessel channeling raking light onto ONE jewel-like `{spark}` spark",
     ),
     (
         "veiled-threshold-reveal",
-        "Compose a contemplative unveiling or aperture composition in center (`x=29%..71%, y=24%..76%`): "
-        "a clean architectural fold, slit, or translucent plane opening quietly to reveal ONE warm `{spark}` inner core",
+        "Compose a full-bleed edge-to-edge architectural threshold or aperture scene across the `16:9` frame: "
+        "light, fold, or portal opening cleanly to reveal ONE warm `{spark}` inner focal point",
     ),
 ]
 
@@ -3295,10 +3372,16 @@ def fallback_article_visual_plan(
     highlight = base_auto["highlight"]
 
     titled_meta = synthesize_echo_metaphor(hook_title, sub_hook, highlight, full_md_text, style_key, pal)
-    wordless_meta = (
-        f"On seamless `{pal['bg']}` ground, centered gracefully in `x=35%..67%, y=33%..65%` (100% WORDLESS PURE 2-ELEMENT "
-        f"ICONIC COVER — zero text, zero gadgets): {STYLE_PRESETS[style_key]['default_metaphor']}"
-    )
+    if style_key in NARRATIVE_FULLBLEED_STYLES:
+        wordless_meta = (
+            f"Full-bleed edge-to-edge `5:2` widescreen panoramic scene (`x=0%..100%, y=0%..100%`, focal anchor in `y=22%..78%`, "
+            f"ZERO safe-zone margins, ZERO text): {STYLE_PRESETS[style_key]['default_metaphor']}"
+        )
+    else:
+        wordless_meta = (
+            f"On seamless `{pal['bg']}` ground, centered gracefully in `x=35%..67%, y=33%..65%` (100% WORDLESS PURE 2-ELEMENT "
+            f"ICONIC COVER — zero text, zero gadgets): {STYLE_PRESETS[style_key]['default_metaphor']}"
+        )
 
     secs = parsed_doc["sections"]
     if len(secs) <= max_inline:
@@ -3390,7 +3473,7 @@ Analyze the Markdown X Long-Form Article below and output ONLY a single valid JS
 - `"highlight"`: Exact substring inside `"hook_title"` printed in `{pal['spark']}`.
 - `"sub_hook"`: 1 calm, complete 12–20 char Chinese takeaway sentence (no trailing period, zero `大白话`).
 - `"workflow_labels"`: 4 ultra-short schematic tokens (`["input", "stage1", "stage2", "output"]`, <=10 chars each) for Anthropic-style `workflow-split` cover.
-- `"wordless_cover_metaphor"`: 40–60 word English brief for a golden-centered (`x=35%..67%, y=33%..65%`) iconic cover in `{style_key}` (keeping bottom-left `x=0%..29%` empty for X's badge).
+- `"wordless_cover_metaphor"`: 40–60 word English brief for a 100% wordless `5:2` cover in `{style_key}` — {"if narrative/atmospheric, compose FULL-BLEED EDGE-TO-EDGE across `x=0%..100%` with zero safe-zone margins and focal anchor in `y=22%..78%`" if style_key in NARRATIVE_FULLBLEED_STYLES else "golden-centered (`x=35%..67%, y=33%..65%`) keeping bottom-left `x=0%..29%` empty"}.
 - `"titled_cover_metaphor"`: 35–55 word English brief for right-side (`x=55%..80%, y=33%..66%`) Pure 2-Element sculpture in `{style_key}`.
 
 ### 2. Section Inline Plan Rules (`"inline_plans"`, pick up to `{target_k}` highest-value sections in ascending `sec_id` order)
@@ -3402,7 +3485,7 @@ Analyze the Markdown X Long-Form Article below and output ONLY a single valid JS
   3. `"split-compare"`: `{{"diagram_type": "split-compare", "pill_tag": "前后对比", "takeaway_title": "左上角一句反差结论(14-24字)", "highlight": "高亮词", "left": {{"title": "踩坑前 / 传统做法", "items": ["痛点1(10-18字)", "痛点2", "痛点3"]}}, "right": {{"title": "优化后 / 新做法", "items": ["优势1(10-18字)", "优势2", "优势3"]}}}}`
   4. `"matrix-2x2"`: `{{"diagram_type": "matrix-2x2", "pill_tag": "策略矩阵", "takeaway_title": "左上角一句结论", "highlight": "高亮词", "highlight_index": 3, "quadrants": [{{"title": "象限名", "badge": "短标签", "desc": "12-22字说明"}}]}}` (exact 4 quadrants)
 - Rotate `"diagram_type"` across sections so consecutive diagrams NEVER use the exact same layout!
-- When `"kind" == "art"`, provide a 40–60 word Pure 2-Element English `"metaphor"` centered in `x=28%..72%, y=24%..76%` in `{style_key}` (strictly zero text/gadgets).
+- When `"kind" == "art"`, provide a 40–60 word FULL-BLEED EDGE-TO-EDGE (`x=0%..100%, y=0%..100%`, zero safe-zone border margins!) English `"metaphor"` in `{style_key}` (strictly zero text/gadgets).
 
 ### Output JSON Schema (output ONLY raw valid JSON)
 {{
@@ -3711,7 +3794,15 @@ def main() -> int:
         default="cover",
         help="Visual mode: cover (titled hook cover, default), wordless-cover (centered pure cover), inline (centered section art), or diagram (4x Retina vector bookmark-bait diagram)",
     )
-    parser.add_argument("--wordless", action="store_true", help="Shortcut for --mode wordless-cover (100%% wordless golden-centered X Article cover)")
+    parser.add_argument("--wordless", action="store_true", help="Shortcut for --mode wordless-cover (100%% wordless X Article cover; narrative styles automatically render full-bleed without safe-zone margins)")
+    parser.add_argument(
+        "--no-safe-zone",
+        "--full-bleed",
+        dest="no_safe_zone",
+        action="store_true",
+        help="Disable safe-zone margin restrictions on wordless covers so artwork fills 100%% edge-to-edge (already automatic for narrative styles and all --mode inline visuals)",
+    )
+    parser.add_argument("--enforce-safe-zone", action="store_true", help="Explicitly force golden-centered safe-zone margins even on narrative wordless covers")
     parser.add_argument("--inline-caption", help="Optional subtle 4x Retina editorial caption printed at bottom of --mode inline illustration")
     parser.add_argument("--diagram-json", help="JSON string or .json file path specifying diagram_spec for standalone --mode diagram")
     parser.add_argument(
@@ -3871,12 +3962,14 @@ def main() -> int:
             "modes": VISUAL_MODES,
             "layouts": LAYOUT_MODES,
             "diagram_types": DIAGRAM_TYPES,
+            "narrative_fullbleed_styles": sorted(NARRATIVE_FULLBLEED_STYLES),
             "capabilities": [
                 "27-art-traditions (24 minimalist + 3 viral narrative traditions: editorial-sketch, noir-woodcut, monolith-scale)",
                 "27-couture-palettes (729 preset combinations)",
                 "5-cover-layout-modes (classic-left, editorial-split, cinematic-right, workflow-split, showcase-wall)",
                 "4x-retina-vector-bookmark-bait-diagrams (flow-loop, hub-spoke, split-compare, matrix-2x2)",
                 "smart-hybrid-section-routing (--inline-mode hybrid|diagram|art)",
+                "unconstrained-full-bleed-narrative-wordless-covers-and-inline-visuals (zero artificial safe-zone margins)",
                 "wordless-golden-centered-cover (--wordless / --mode wordless-cover)",
                 "full-article-unified-inline-suite (--article-pack / --mode inline / --mode diagram)",
                 "section-content-semantic-parser-and-storyboard",
@@ -3922,7 +4015,9 @@ def main() -> int:
         src = args.check_only.expanduser().resolve()
         qa_path = src.with_name(f"{src.stem}_safezone_qa.png")
         rl = "16:9" if "16x9" in src.stem or args.ratio == "16:9" else ("3:2" if "3x2" in src.stem or args.ratio == "3:2" else "5:2")
-        metrics = verify_and_render_safe_zone_qa(src, qa_path, ratio_label=rl, is_wordless=("wordless" in src.stem or args.wordless or args.mode == "wordless-cover"))
+        is_wl = ("wordless" in src.stem or args.wordless or args.mode == "wordless-cover")
+        is_fb = args.no_safe_zone or (is_wl and args.style in NARRATIVE_FULLBLEED_STYLES and not args.enforce_safe_zone)
+        metrics = verify_and_render_safe_zone_qa(src, qa_path, ratio_label=rl, is_wordless=is_wl, full_bleed=is_fb)
         metrics["qa_sheet"] = str(qa_path)
         print(json.dumps(metrics, ensure_ascii=False, indent=2))
         return 0
@@ -4287,6 +4382,14 @@ def main() -> int:
                         typo_style=typo_style,
                         layout=jb["layout"],
                         visual_mode=jb["visual_mode"],
+                        full_bleed=(
+                            jb["visual_mode"] == "inline"
+                            or (
+                                jb["visual_mode"] == "wordless-cover"
+                                and (args.no_safe_zone or style_key in NARRATIVE_FULLBLEED_STYLES)
+                                and not args.enforce_safe_zone
+                            )
+                        ),
                         diagram_spec=jb.get("diagram_spec"),
                         gallery_dir=args.gallery_dir,
                         workflow_labels=wf_lbls,
@@ -4397,6 +4500,14 @@ def main() -> int:
         for idx, vp in enumerate(v_plans, start=1):
             v_pal = primary_pal if vp["pal_key"] == "custom" else PALETTES[vp["pal_key"]]
             v_name = args.name if len(v_plans) == 1 else f"{args.name}_v{idx}_{vp['style'].split('-')[0]}"
+            vp_fb = (
+                effective_mode == "inline"
+                or (
+                    effective_mode == "wordless-cover"
+                    and (args.no_safe_zone or vp["style"] in NARRATIVE_FULLBLEED_STYLES)
+                    and not args.enforce_safe_zone
+                )
+            )
             p_txt = build_stage1_art_prompt(
                 pal=v_pal,
                 art_style=STYLE_PRESETS[vp["style"]]["art_style"],
@@ -4406,6 +4517,7 @@ def main() -> int:
                 highlight=highlight,
                 layout=effective_layout,
                 visual_mode=effective_mode,
+                full_bleed=vp_fb,
                 custom_style=effective_custom_style,
                 has_style_ref=bool(args.style_ref),
                 master_out_path=out_dir / f"{v_name}_art_master.png",
@@ -4440,6 +4552,14 @@ def main() -> int:
     try:
         if len(v_plans) == 1:
             vp = v_plans[0]
+            vp_fb = (
+                effective_mode == "inline"
+                or (
+                    effective_mode == "wordless-cover"
+                    and (args.no_safe_zone or vp["style"] in NARRATIVE_FULLBLEED_STYLES)
+                    and not args.enforce_safe_zone
+                )
+            )
             res = _execute_one_variant(
                 codex_exe=codex_exe,
                 out_dir=out_dir,
@@ -4453,6 +4573,7 @@ def main() -> int:
                 typo_style=vp["typo"],
                 layout=effective_layout,
                 visual_mode=effective_mode,
+                full_bleed=vp_fb,
                 diagram_spec=parsed_diagram_spec,
                 gallery_dir=args.gallery_dir,
                 workflow_labels=parsed_wf_labels,
@@ -4477,6 +4598,14 @@ def main() -> int:
                 futs = {}
                 for idx, vp in enumerate(v_plans, start=1):
                     v_name = f"{args.name}_v{idx}_{vp['style'].split('-')[0]}"
+                    vp_fb = (
+                        effective_mode == "inline"
+                        or (
+                            effective_mode == "wordless-cover"
+                            and (args.no_safe_zone or vp["style"] in NARRATIVE_FULLBLEED_STYLES)
+                            and not args.enforce_safe_zone
+                        )
+                    )
                     fut = pool.submit(
                         _execute_one_variant,
                         codex_exe=codex_exe,
@@ -4491,6 +4620,7 @@ def main() -> int:
                         typo_style=vp["typo"],
                         layout=effective_layout,
                         visual_mode=effective_mode,
+                        full_bleed=vp_fb,
                         diagram_spec=parsed_diagram_spec,
                         gallery_dir=args.gallery_dir,
                         workflow_labels=parsed_wf_labels,

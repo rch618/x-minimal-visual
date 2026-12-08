@@ -6,7 +6,7 @@
   <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
 </p>
 
-[![Version: 10.0.0](https://img.shields.io/badge/Version-v10.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 10.1.0](https://img.shields.io/badge/Version-v10.1.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
 [![Styles & Palettes: 27 × 27](https://img.shields.io/badge/Matrix-27%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v100)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
@@ -81,7 +81,7 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 - **Two High-Converting Instant Functional Cover Layouts (`v10.0` · `5` Layouts Total)**:
   - **`--layout workflow-split`** *(Anthropic 25.7K-bookmark style)*: Left `4×` Retina hook + Right architectural drafting grid, caliper dimension ticks, dashed Bézier schematic nodes (`--workflow-labels`), floating skeleton card, and jewel-spark verification diamond (`0.00%` bleed, 2s render).
   - **`--layout showcase-wall`** *(Amir 18.2K-bookmark style)*: Left `4×` Retina hook + Right `-9.5°` tilted 3×3 masonry showcase wall of real pure wordless artwork miniatures (`--gallery-dir`, `0.00%` bleed, 2s render).
-  - Plus **`classic-left`**, **`editorial-split`**, **`cinematic-right`**, and **`--wordless`** golden-centered pure covers.
+  - Plus **`classic-left`**, **`editorial-split`**, **`cinematic-right`**, and **`--wordless`** pure covers (**100% full-bleed edge-to-edge with zero safe-zone restriction** automatically for all 10 narrative/scene styles or `--full-bleed`, and golden-centered for pure object icons; all `--mode inline` body illustrations also render full-bleed with zero safe-zone shrinking!).
 - **Three Viral Narrative Art Traditions Added (`27 Styles × 27 Palettes = 729 Combinations`)**:
   - **`editorial-sketch`** (Greg Isenberg × *New Yorker* fountain-pen & watercolor concept sketch on warm sketchbook paper), **`noir-woodcut`** (Dan Koe × Frans Masereel stark B&W woodcut ink engraving), and **`monolith-scale`** (Guillermo Rauch monumental dark-mode portal vs. tiny backlit human silhouette) join the 24 museum minimalist traditions.
 - **Pure 2-Element Sculptural Abstraction (`v8.0.1` · "神似而非形似")**: Hard-enforces museum-grade restraint in both Stage 1 art direction and AI editorial distillation — **at most 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival space, strictly banning literal prop-stuffing (gadgets, consoles, bowls, stacked UI bars, miniature furniture) so real article covers match the breathtaking cleanliness of the 24 style showcase templates.

@@ -13,10 +13,10 @@ license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "10.0.0"
+  version: "10.1.0"
 ---
 
-# X Minimal Visual v10.0 · X 长文全篇爆款视觉与零变形框图制版室
+# X Minimal Visual v10.1 · X 长文全篇爆款视觉与零变形框图制版室
 
 Replicates the real two-stage editorial pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, Song-Dynasty Oriental minimalism (`计白当黑`), and top 100K-bookmark X Articles (`@gregisenberg`, `@trq212` / Anthropic, `@AmirMushich`, `@thedankoe`, `@rauchg`) so every X Article (`5:2`) or X Post (`16:9`) combines **scroll-stopping hook clarity, bookmark-bait vector inline diagrams, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
@@ -65,9 +65,11 @@ Replicates the real two-stage editorial pipeline of *The New Yorker*, *Monocle*,
 
 - **Four Cohesive Editorial Visual Modes (`v10.0`)**:
   1. **Titled Hook Cover (`--mode cover`, default)**: Two-stage hybrid or pure-vector functional cover (`5:2` `1500×600` or `16:9` `1600×900`) across all 5 safe-zone-verified layouts (`0.00%` X badge & viewport bleed).
-  2. **Wordless Pure Cover (`--wordless` / `--mode wordless-cover`)**: Golden-centered (`x: 32%–71%`) **100% wordless** `5:2` / `16:9` cover built specifically for X Article cards (where X natively renders the bold H1 title right below the cover image!), keeping the bottom-left `X 文章` badge zone (`x: 0%–28%, y: 68%–100%`) `100.00%` clear.
-  3. **4× Retina Vector Bookmark-Bait Inline Diagrams (`--mode diagram` / `--inline-mode hybrid|diagram`)**: Renders **100% zero-deformation CJK/Latin vector diagrams** (`flow-loop`, `hub-spoke`, `split-compare`, `matrix-2x2`) in ~1 second on the exact same tactile paper/obsidian ground, subtle drafting grid, and jewel-spark highlight as your cover!
-  4. **Full-Article Smart Hybrid Suite (`--article-pack`)**: Parses every `##` section of a `--md-file`, locks **ONE unified `(style, palette)` visual anchor**, and intelligently routes practical/mechanism/workflow/comparison sections to **4× Vector Bookmark-Bait Diagrams** (`diagram`), narrative/emotional sections to **Pure 2-Element Art** (`art`), and skips trivial closing disclaimers — exporting covers (`--cover-type both|all|wordless|titled|workflow|showcase`), `00_article_visual_storyboard.png`, `<stem>_illustrated.md`, and `visual_manifest.json`!
+  2. **Wordless Pure Cover (`--wordless` / `--mode wordless-cover`)**:
+     - **Narrative & Atmospheric Traditions (`noir-woodcut`, `monolith-scale`, `editorial-sketch`, `architectural-light`, `woodblock-ukiyo`, `dunhuang-mineral`, `risograph-silkscreen`, `surreal-poetic`, `topographical-contour`, `eclipse-celestial`, or `--full-bleed` / `--no-safe-zone`)**: Automatically compose **100% FULL-BLEED EDGE-TO-EDGE widescreen scenes (`x: 0%–100%`)** with **ZERO safe-zone border restrictions** and zero auto-tuck shrinking!
+     - **Minimalist Object Traditions**: Golden-centered (`x: 32%–71%`) `5:2` pure sculptural icon (or pass `--full-bleed` to disable safe-zone margins on any style).
+  3. **4× Retina Vector Bookmark-Bait Inline Diagrams (`--mode diagram` / `--inline-mode hybrid|diagram`)**: Renders **100% zero-deformation CJK/Latin vector diagrams** (`flow-loop`, `hub-spoke`, `split-compare`, `matrix-2x2`) in ~1 second across the full `16:9` frame (no cover safe-zone padding) on the exact same tactile paper/obsidian ground, subtle drafting grid, and jewel-spark highlight as your cover!
+  4. **Full-Frame Inline Art & Smart Hybrid Suite (`--mode inline` / `--article-pack`)**: Inline article illustrations (`--mode inline`) NEVER apply cover safe-zone margins or border-shrinking (since X renders inline body images uncropped with zero overlaid badges), composing edge-to-edge across the full `16:9` / `3:2` canvas. `--article-pack` locks **ONE unified `(style, palette)` visual anchor**, routes practical/mechanism sections to **4× Vector Bookmark-Bait Diagrams** (`diagram`) and narrative sections to **Full-Bleed Unified Art** (`art`), and exports covers, `00_article_visual_storyboard.png`, `<stem>_illustrated.md`, and `visual_manifest.json`!
 - **Five Safe-Zone-Verified Cover Layouts (`--layout`)**:
   - `classic-left` *(default)*: Enlarged `4×` Retina typography at `x: 16.8%–52.2%`, bespoke artwork at `x: 54%–81%`;
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
