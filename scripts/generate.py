@@ -2244,13 +2244,13 @@ def build_stage1_art_prompt(
     if is_unconstrained:
         ground_bullet = f"**Full-Bleed Atmospheric Surface / World**: Root the scene's base tone in {pal['ground_prompt']} (`{pal['bg']}`), extending lighting, spatial depth, linework, or paper texture continuously across 100% of the canvas."
         laws_block = (
-            f"  1. **Narrative & Spatial Tension**: Depict a clear, evocative visual story or physical transformation with strong foreground-to-background depth and instant emotional/conceptual resonance!\n"
-            f"  2. **Full-Bleed Widescreen Cinema Framing**: Fill the horizontal widescreen frame generously from edge to edge (`0%..100%`) — NEVER shrink the scene into a tiny oval vignette or isolated postage-stamp island floating in blank margin!\n"
-            f"  3. **Authentic Tactile Craft & Chiaroscuro**: Render genuine printmaker/editorial materiality (woodcut gouge hatching, fountain-pen ink & watercolor wash, architectural Tyndall light beams, mineral pigment grain) — NEVER generic plastic 3D CGI!\n"
-            f"  4. **Focused Editorial Restraint**: Keep the scene clean, iconic, and uncluttered (1 clear focal narrative relationship + 1 `{pal['spark']}` accent climax; zero random gadget piles)."
+            f"  1. **Single Unmistakable Thumb-Stopper Visual Hook (一秒锁眼的视觉磁铁 / 反常焦点)**: Build the ENTIRE frame around ONE unforgettable focal contrast or quiet paradox that stops a scrolling thumb in 0.5 seconds (e.g., scattered chaos snapping through one luminous aperture into razor-sharp stillness, ONE glowing warm window in a vast dark dusk facade, a lone tiny silhouette confronting a monumental quiet horizon, an illuminated doorway standing alone on mirror water). NEVER paint uniform wallpaper or equally busy multi-compartment scenes where the eye has nowhere to lock!\n"
+            f"  2. **Mobile-Thumbnail Chiaroscuro & 55%–70% Quiet Breathing Space (`358×143px` Contrast Pop)**: Reserve 55%–70% of the widescreen frame for calm atmospheric negative space (deep twilight sky, quiet shadow, mist, calm ocean, dark architectural facade, or velvety paper grain) so ONE radiant `{pal['spark']}` focal climax pops unmistakably even on a tiny mobile feed card.\n"
+            f"  3. **Full-Bleed Widescreen Cinema Framing**: Fill the horizontal widescreen frame generously from edge to edge (`0%..100%`) with strong foreground-to-background depth — NEVER shrink the scene into a tiny oval vignette or isolated postage-stamp island floating in blank margin!\n"
+            f"  4. **Authentic Tactile Craft & Restraint**: Render genuine printmaker/editorial materiality (woodcut gouge hatching, oil brushwork, soft Conté pastel grain, screenprint layers, architectural Tyndall light beams, mineral pigment grain) — NEVER generic plastic 3D CGI, NEVER cluttered gadget/factory piles!"
         )
         constraint_2 = (
-            "2. **FOCUSED EDITORIAL SCENE (ZERO CLUTTERED PROP-STUFFING)**: Compose ONE cohesive, evocative widescreen scene or conceptual visual metaphor with generous spatial depth — NEVER stuff chaotic literal UI screenshots, messy gadget piles, or busy stock-photo clutter!"
+            "2. **ONE FOCAL MAGNET, ZERO UNIFORM CLUTTER**: Compose ONE cohesive widescreen scene anchored by ONE unmistakable focal contrast/story tension and generous quiet breathing space — NEVER stuff chaotic literal UI screenshots, equal-weight crowded rooms, messy gadget piles, or busy stock-photo clutter!"
         )
         constraint_3 = (
             "3. **TRUE FULL-BLEED EDGE-TO-EDGE ARTWORK (NO BORDERS OR VIGNETTE CUTOUTS)**: Paint/draw all the way to all four edges (`0%..100%`) of the `1536x1024` canvas — NO white/black outer mat border, NO floating oval vignette island, and NOT a framed poster lying on a table."
@@ -2258,7 +2258,7 @@ def build_stage1_art_prompt(
     else:
         ground_bullet = f"**Seamless Full-Bleed Ground**: {pal['ground_prompt']} (must closely match hex `{pal['bg']}` across all empty zones with even studio lighting!)."
         laws_block = (
-            f"  1. **Physical Action & State Contrast**: Depict a clear physical tension or transformation (*refracting, halting millimeter-short, unlocking, mending with gold, peeling open a scored fold, X-ray wireframe revealing a solid core, eclipse diamond-ring flare, stepped elevation reaching a peak*) so a viewer glancing from the headline immediately feels an **\"Aha! Visual Wit & Resonance\"**!\n"
+            f"  1. **Active Physical Contrast & Visual Wit (禁止无关静态摆件!)**: NEVER place a passive, unrelated decorative object (like a generic watch dial, plain circle, or static stone) beside the headline! Depict an ACTIVE physical tension or before→after transformation that creates an instant **\"Aha! Visual Hook\"** echoing the headline (*tangled chaos snapping into one razor-sharp line, cracked dark vessel fused by 1 blazing gold vein, blurred shadow behind frosted glass emerging razor-sharp in front, massive dark weight effortlessly lifted by 1 tiny luminous fulcrum, raw stone cut open to reveal glowing geometric core*).\n"
             f"  2. **Commanding Golden Proportion**: Size the minimalist composition generously so it spans **`~45%–58%` of the `5:2` band height** inside `{box_label}` — bold and legible even on a `358×143px` mobile thumbnail, yet framed by calm museum negative space.\n"
             f"  3. **Macro Tactile Materiality & 25° Raking Chiaroscuro**: Render authentic micro-texture (mulberry paper fibers, woodblock grain, crushed mineral pigment crystals, honed stone pores, copperplate engraving lines, sandblasted frosted glass, anodized radial brush) with a natural 25-degree directional shadow and soft penumbra — NEVER flat vector clip-art and NEVER glossy plastic 3D CGI!\n"
             f"  4. **100% Seamless Ground Continuity**: Keep the `{pal['bg']}` background completely uniform across the entire canvas with ZERO dark box, ZERO vignette halo, and ZERO tonal seam around the object."
@@ -2771,41 +2771,47 @@ def distill_with_codex_editor(
 
     if full_bleed:
         metaphor_rule = (
-            f'4. `"metaphor"`: Write a 45–70 word English visual brief for a **100% WORDLESS, FULL-BLEED EDGE-TO-EDGE `2.50:1` widescreen scene (`x=0%..100%, y=0%..100%`, zero safe-zone border margins!)** strictly in `{style_key}` medium:\n'
-            f'   - Translate the SPECIFIC real-world subject, industry, setting, or paradox of the user\'s post directly into `{style_key}`\'s native visual language (e.g., if the post is about a coffee shop, subway layoff night, stock-market winter, father-son wilderness hike, e-commerce logistics funnel, agent signal filtering, or locking away a phone for sleep, depict THAT exact story/concept poetically in `{style_key}` — NEVER fall back to generic art-studio/printing-press props!).\n'
-            f'   - Fill the `2.50:1` widescreen frame edge-to-edge with strong spatial depth and uncluttered editorial restraint, reserving `{pal["spark"]}` exclusively for ONE single focal climax element.\n'
-            f'   - STRICTLY ZERO Chinese/English words, signs, numbers, poster headers, watermarks, smartphones, computer screens, stock charts, or corporate people in suits! Whenever humans appear, depict ONLY tiny distant silhouettes (<4% height) or lone contemplative back-views — NEVER close-up cartoon/anime faces or group meetings! Enforce generous atmospheric negative space (sky, mist, mirror water, or velvety charcoal grain). For `firewatch-twilight`, ALWAYS translate any topic into an outdoor 5–7 layer twilight silhouette panorama against a sunset-to-indigo sky; for `magritte-horizon`, ALWAYS translate any topic into timeless physical/architectural objects on a 75%-open mirror-sea/salt-flat/sky horizon; for `pastel-chalk-grain`, translate modern topics into timeless poetic craft/street/interior dusk scenes with warm amber lamp/steam light; for `clay-diorama`, keep background softly blurred and limit to 2–3 clean sculpted clay objects.'
+            f'5. `"metaphor"`: Write a 50–75 word English visual brief for a **100% WORDLESS, FULL-BLEED EDGE-TO-EDGE `2.50:1` THUMB-STOPPER widescreen cover (`x=0%..100%, y=0%..100%`, zero safe-zone border margins!)** strictly in `{style_key}` medium:\n'
+            f'   - **THUMB-STOPPER VISUAL MAGNET (CRITICAL)**: Do NOT design pretty, even-weight wallpaper or crowded 4-bay machinery! Anchor the entire composition on **ONE unmistakable visual paradox, dramatic before→after transition, or radiant focal magnet** surrounded by **55%–70% quiet atmospheric breathing space** (deep twilight sky, dark architectural facade, mirror ocean, mist, or velvety shadow) so ONE single `{pal["spark"]}` focal glow immediately stops a scrolling thumb even on a tiny `358×143px` mobile card!\n'
+            f'   - Translate the SPECIFIC real-world pain, emotional relief, setting, or paradox of the user\'s post directly into `{style_key}`\'s native visual language (e.g., messy crumpled paper drafts crossing one luminous threshold into one razor-sharp glowing frame; a lone glowing warm window in a dark late-night building; a tiny traveler facing a colossal twilight ridge with one lit lookout tower; a serene sunlit doorway standing open on a mirror sea) — NEVER fall back to generic busy art-studio/factory clutter!\n'
+            f'   - STRICTLY ZERO Chinese/English words, signs, numbers, poster headers, watermarks, smartphones, computer screens, stock charts, or corporate people in suits! Whenever humans appear, depict ONLY tiny distant silhouettes (<4% height) or lone contemplative back-views — NEVER close-up cartoon/anime faces or group meetings! For `firewatch-twilight`, ALWAYS translate any topic into an outdoor 5–7 layer twilight silhouette panorama with ONE glowing `{pal["spark"]}` focal beacon against a sunset-to-indigo sky; for `magritte-horizon`, ALWAYS translate any topic into ONE poetic surreal transformation or solitary impossible object on a 70%-open mirror-sea/salt-flat/sky horizon; for `hopper-cinema`, ALWAYS use dramatic dark exterior shadows framing ONE radiant warm illuminated window/interior focal moment; for `pastel-chalk-grain`, translate modern topics into timeless poetic dusk scenes with ONE warm amber lamp/steam focal point.'
         )
-        metaphor_example = "Full-bleed 2.50:1 widescreen scene spanning edge-to-edge: ..."
+        metaphor_example = "Full-bleed 2.50:1 widescreen thumb-stopper scene spanning edge-to-edge: ..."
     else:
         metaphor_rule = (
-            f'4. `"metaphor"`: Write a 35–60 word English visual brief for the **100% WORDLESS, GALLERY-PURE minimalist artwork** matching `{style_key}`:\n'
-            f'   - Strictly obey **MAX 2 PURE SCULPTURAL ELEMENTS ("神似而非形似")** native to `{style_key}` (e.g. frosted glass + 1 sphere, 7 contour layers + 1 summit pin, 1 scored paper crease unveiling inner color, 1 wireframe enclosing 1 solid core, 1 mineral wave + 1 glowing ribbon).\n'
-            f'   - Express the post\'s core tension purely through **physical state contrast** (*blurred behind glass vs sharp in front, low valley rising step-by-step to 1 summit spark, hollow shell vs solid core, veiled vs unveiled*).\n'
+            f'5. `"metaphor"`: Write a 40–65 word English visual brief for a **100% WORDLESS, HIGH-WIT GALLERY-PURE minimalist artwork** matching `{style_key}`:\n'
+            f'   - Strictly obey **MAX 2 PURE SCULPTURAL ELEMENTS ("神似而非形似")** native to `{style_key}`, AND **NEVER output an unrelated passive decorative object** (no generic lonely watch dial, random plain rock, or empty circle!).\n'
+            f'   - Express the hook\'s exact tension through an **unmistakable physical state contrast / visual twist** (*tangled ink snapping into one clean straight beam, blurry form behind frosted glass emerging crystal-sharp in front, dark fracture mended by one blazing gold line, heavy block balanced by one tiny glowing fulcrum, folded sheet peeling open to reveal vivid inner light*).\n'
             f'   - Assign `{pal["spark"]}` EXCLUSIVELY to the single focal element echoing `"highlight"`.\n'
             f'   - STRICTLY FORBID literal real-world gadgets/consoles/appliances/props glued onto abstract styles, any text/digits, miniature chair rows, or unrequested pavilions.'
         )
         metaphor_example = f"On seamless {pal['bg']} ground, ..."
 
-    director_prompt = f"""You are the Chief Cover Editor & Art Director of *The New Yorker* × *Monocle*.
-Read the user's raw X post / Markdown article below and output ONLY a single raw JSON object (no markdown fences, no commentary) planning a horizontal cover banner.
+    director_prompt = f"""You are the Chief Cover Editor & Visual Hook Director of *The New Yorker* × *Monocle*, specializing in high-retention, zero-sleaze X Articles.
+Read the user's raw X post / Markdown article below and output ONLY a single raw JSON object (no markdown fences, no commentary) planning a scroll-stopping horizontal cover banner.
 
 ### Target Artistic Medium & Couture Palette
 - Chosen/Candidate Style: `{style_key}` — {style_info['art_style']}
 - Ground Hex: `{pal['bg']}` | Focal Jewel Spark Hex: `{pal['spark']}`
 - Allow changing `"style"` only if `locked_style` is false (`locked_style={str(locked_style).lower()}`); valid styles: [{valid_styles_csv}].
 
-### Editorial Copy & Graphic Rules (CRITICAL)
-1. `"hook_title"`: Distill the core thesis/contrast/story into a **razor-sharp 2-line hook separated by `\\n`**:
-   - Match the language of the post (Chinese for Chinese posts, English for English posts).
-   - For Chinese: **6–10 characters per line** (2 balanced lines, ~13–19 chars total). Preserve authentic concrete numbers/units from the post (`650 → 50`, `2000 人`, `10 万`, `3 分钟`, `6 步`). NEVER use sleazy clickbait (`哥删了吧`, `万字干货`, `少走弯路`, `！！！`, `大白话`).
-   - NEVER split a number from its unit (`3 分钟`, `2000 人`, `10 万` must stay together on the same line!).
-2. `"highlight"`: Exact substring inside `"hook_title"` (1 key number+unit like `"2000 人"`, `"10 万"`, `"80%"`, or 2–4 char core contrast word) to print in `{pal['spark']}`.
-3. `"sub_hook"`: One calm, grounded, complete 12–20 character Chinese sentence (or 5–10 word English phrase) summarizing the real takeaway. NEVER truncate mid-clause!
+### Thumb-Stopper Copy Hook & Visual Magnet Rules (v11.1 CRITICAL)
+1. `"hook_candidates"`: First brainstorm **3 distinct candidate 2-line hooks** using DIFFERENT grounded angles (NEVER feature-spec summaries!):
+   - Angle A (**Pain-to-Relief / Cost-Payoff Contrast**): Contrast the painful time/effort spent vs the effortless breakthrough (e.g., `写文两小时，\\n配图却耗半天` or `三千字两小时，\\n整篇配图两秒钟`).
+   - Angle B (**Counter-Intuitive Truth / Mechanism Twist**): Expose the hidden reason people keep failing (e.g., `画画归 AI，\\n写字必须归字库` or `越想把图填满，\\n手机上越没人看`).
+   - Angle C (**Concrete Number / Curiosity Paradox**): Anchor on one sharp real number, loss, or quiet paradox from the post (e.g., `干了三个月，\\n工资只发了 50` or `看起来最轻的捷径，\\n代价往往最重`).
+   - **STRICT BANS on ALL hooks**:
+     * NEVER write flat product-manual / feature-list titles (`XX功能全解析`, `XX使用指南`, `36种画风，中文字零变形`, `开源XX插件教程`)!
+     * NEVER use the AI-cliché contrast template `不是……而是……`!
+     * NEVER use buzzwords or clickbait (`哥删了吧`, `万字干货`, `少走弯路`, `赋能`, `闭环`, `高转化`, `一站式`, `杂志级`, `大白话`, `！！！`).
+     * Match the post's language. For Chinese: **6–10 characters per line** (2 balanced lines, ~13–19 chars total). NEVER split a number from its unit (`3 分钟`, `2000 人`, `10 万`, `2 小时` stay together!).
+2. `"hook_title"`: Pick the **single sharpest, most human, highest-pull winner** from `"hook_candidates"` (separated by `\\n`).
+3. `"highlight"`: Exact substring inside `"hook_title"` (1 key number+unit or 2–4 char tension pivot word) to print in `{pal['spark']}`.
+4. `"sub_hook"`: One grounded **second-beat evidence or payoff punch** (12–20 Chinese chars or 5–10 English words) that proves or completes `"hook_title"` with concrete reality (e.g. `开源免费插件，发句中文自动配齐封面与矢量图`). NEVER repeat `"hook_title"` and NEVER write dry software metadata (`AI 插件 / Skill`). NEVER truncate mid-clause!
 {metaphor_rule}
 
 ### Output JSON Schema (output ONLY valid JSON)
-{{"style": "{style_key}", "hook_title": "第一行短句，\\n第二行短句", "highlight": "核心词", "sub_hook": "平实完整的一句副标题", "metaphor": "{metaphor_example}"}}
+{{"style": "{style_key}", "hook_candidates": ["备选A第一行，\\n第二行", "备选B第一行，\\n第二行", "备选C第一行，\\n第二行"], "hook_title": "选出的最强第一行，\\n最强第二行", "highlight": "核心反差词", "sub_hook": "补刀实证或落点的一句平实副标题", "metaphor": "{metaphor_example}"}}
 
 ### User Post / Article
 {snippet}
@@ -2820,7 +2826,7 @@ Read the user's raw X post / Markdown article below and output ONLY a single raw
             str(codex_exe),
             "exec",
             "-c",
-            'model_reasoning_effort="low"',
+            'model_reasoning_effort="medium"',
             "--skip-git-repo-check",
             "-s",
             "read-only",
@@ -2844,14 +2850,26 @@ Read the user's raw X post / Markdown article below and output ONLY a single raw
     finally:
         if out_tmp.exists():
             out_tmp.unlink(missing_ok=True)
+
+
 def _score_hook_sentence(s: str) -> int:
     score = 0
     if re.search(r"\d+(?:\.\d+)?%?", s):
         score += 4
-    if any(tok in s.lower() for tok in ("不是", "而是", "不如", "往往", "才", "却", "等于", "只发", "扣了", "less ", "more ", "never ", " -> ", "→")):
+    if any(
+        tok in s.lower()
+        for tok in ("却", "偏偏", "反而", "干脆", "不如", "往往", "才", "只发", "扣了", "只花", "省下", "居然", "原来", "less ", "more ", "never ", " -> ", "→", "vs", "？", "?")
+    ):
         score += 3
+    if re.search(r"不是.{0,18}而是", s):
+        score -= 5
+    if any(
+        bland in s
+        for bland in ("功能介绍", "使用指南", "全解析", "教程汇总", "赋能", "闭环", "高转化", "一站式", "杂志级", "大白话")
+    ):
+        score -= 6
     u = _visual_units(s)
-    if 5 <= u <= 22:
+    if 6 <= u <= 20:
         score += 2
     if any(bad in s for bad in SLEAZY_PATTERNS):
         score -= 10

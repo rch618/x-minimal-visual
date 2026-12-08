@@ -51,6 +51,15 @@ python "<plugin_root>/scripts/generate.py" --layout workflow-split --md-file "./
 
 ---
 
+## 2.5. Thumb-Stopper Hook & Visual Magnet Checklist (`v11.1`)
+
+When drafting `--hook-title`, `--sub-hook`, or `--metaphor` (for either titled or wordless covers), NEVER settle for flat spec-sheet labels or passive decorative props:
+- **Copy Hook (for titled covers)**: Draft 3 candidate angles (*Pain-to-Relief Contrast*, *Counter-Intuitive Truth*, *Concrete Number / Paradox*) and keep only the sharpest human line; ban `XX功能全解析` / `XX使用指南` / `不是…而是…` / AI buzzwords. Use `--sub-hook` as a concrete proof/payoff punch, never dry software metadata.
+- **Visual Hook for Wordless `5:2` Covers**: Anchor every full-bleed wordless cover on **ONE unmistakable visual paradox / state-transformation / radiant focal magnet** surrounded by **55%–70% quiet atmospheric breathing space** so it pops instantly even at `358×143px` mobile thumbnail size — NEVER uniform busy wallpaper or equal-weight crowded rooms!
+- **Visual Wit for Minimalist Titled Covers**: The right-side artwork MUST show an active physical state-contrast echoing the headline (*chaos→order*, *blurred→sharp*, *cracked→gold-mended*, *heavy→light fulcrum*), NEVER an unrelated generic dial/stone.
+
+---
+
 ## 3. Master 36-Style Quick Reference
 
 - **`01`–`24` Minimalist Sculptural Styles**:
