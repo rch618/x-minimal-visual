@@ -1,26 +1,26 @@
 ---
 name: x-minimal-visual
 description: >-
-  Flagship v10.2 Full-Article Viral Editorial Visual Suite for X (Twitter)
-  Articles (5:2) and Posts (16:9 / 3:2): 33 Art Traditions (24 Minimalist + 9
-  Full-Bleed Wordless Cinema/Craft) × 27 Couture Palettes × 5 Cover Layouts
-  (including workflow-split & showcase-wall) + Unconstrained Full-Bleed Wordless
-  Covers (--wordless) + Smart Hybrid 4x Retina Vector Bookmark-Bait Inline
-  Diagrams (--article-pack / --mode diagram). Zero font deformation.
+  Flagship v11.0 Modular AI Plugin & Universal Skill for X (Twitter) Articles
+  (5:2) and Posts (16:9 / 3:2): 36 Curated Art Traditions (24 Minimalist
+  Sculptural + 12 Full-Bleed 5:2 Wordless CinemaScope/Craft) × 27 Couture
+  Palettes (972 combinations) × 5 Cover Layouts + 3-Tier Adaptive Style
+  Selection (Default Auto-Match, 01-36/Chinese Manual Pick, Brand Pool Lock) +
+  4x Retina Vector Bookmark-Bait Inline Diagrams. Zero font deformation.
 license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "10.2.0"
+  version: "11.0.0"
 ---
 
-# X Minimal Visual v10.2 · X 长文全篇爆款视觉与零变形框图制版室
+# X Minimal Visual v11.0 · X 长文极简与电影感视觉引擎（AI Plugin & Universal Skill）
 
 Replicates the real two-stage editorial pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, Song-Dynasty Oriental minimalism (`计白当黑`), and top 100K-bookmark X Articles (`@gregisenberg`, `@trq212` / Anthropic, `@AmirMushich`, `@thedankoe`, `@rauchg`) so every X Article (`5:2`) or X Post (`16:9`) combines **scroll-stopping hook clarity, full-bleed `2.50:1` CinemaScope/handscroll wordless covers, bookmark-bait vector inline diagrams, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
 ---
 
-## 1. Thirty-Three Art Traditions × Twenty-Seven Couture Palettes (`891` Preset Combinations)
+## 1. Thirty-Six Curated Art Traditions × Twenty-Seven Couture Palettes (`972` Preset Combinations)
 
 ### A. Oriental Zen, Mineral Fresco, Woodblock & Tactile Craft
 1. **`oriental-zen-ink` (`xuan-rice-paper`)**: Handmade Xuan rice paper negative space, one dry-brush sumi ink `feibai` arc, and one tiny vermilion cinnabar drop.
@@ -52,16 +52,19 @@ Replicates the real two-stage editorial pipeline of *The New Yorker*, *Monocle*,
 23. **`parisian-luxury` (`bordeaux-gold`)**: Deep reserve Bordeaux matte board, rose-quartz translucent discs/scales, and Champagne-Gold sphere.
 24. **`tech-futurist` (`linear-space` / `zurich-cobalt`)**: Smoked twilight-indigo optical glass prism refracting chaotic threads into one pure ice-cyan beam.
 
-### D. Nine Full-Bleed `5:2` Wordless CinemaScope & Handscroll Traditions (`v10.2` · Zero Safe-Zone Margins)
-25. **`editorial-sketch` (`klein-parchment` / `kinfolk-oat`)**: Greg Isenberg × *The New Yorker* hand-drawn architectural fountain-pen & translucent watercolor conceptual sketch on warm sketchbook paper.
-26. **`noir-woodcut` (`gallery-mono`)**: Dan Koe × Frans Masereel stark high-contrast monochrome pen-and-ink woodcut engraving with contemplative human-scale presence and one Leica-crimson spark.
-27. **`monolith-scale` (`linear-space` / `eclipse-obsidian`)**: Guillermo Rauch (`@rauchg`) atmospheric monumental scale — towering luminous monolith portal contrasted against a tiny backlit solitary silhouette.
+### D. Twelve Full-Bleed `5:2` Wordless CinemaScope & Craft Traditions (`25`–`36` / `无字01`–`无字12` · Zero Safe-Zone Margins)
+25. **`editorial-sketch` (`kinfolk-oat`)**: Greg Isenberg × *The New Yorker* hand-drawn architectural fountain-pen & translucent watercolor conceptual sketch on warm sketchbook paper.
+26. **`noir-woodcut` (`gallery-mono`)**: Dan Koe × Frans Masereel stark high-contrast monochrome pen-and-ink woodcut engraving with contemplative human-scale presence.
+27. **`monolith-scale` (`eclipse-obsidian`)**: Denis Villeneuve atmospheric monumental scale — towering dark monolith portal contrasted against a tiny backlit solitary silhouette.
 28. **`hopper-cinema` (`nordic-petrol`)**: Edward Hopper × Wong Kar-wai `2.50:1` CinemaScope nocturnal architecture — cool midnight city dusk facades pierced by one warm glowing tungsten studio window.
 29. **`song-landscape-scroll` (`dunhuang-ochre`)**: Wang Ximeng (`《千里江山图》`) × Ma Yuan Song-Dynasty silk horizontal handscroll — sweeping blue-green mineral peaks, river mist, and one tiny cinnabar-cloaked skiff.
-30. **`gouache-pastoral` (`magritte-sky`)**: Kazuo Oga × Hiroshi Yoshida hand-painted matte gouache sky & horizon — towering sunlit cumulus clouds over golden meadows or coastal railways with tiny distant silhouettes.
+30. **`gouache-pastoral` (`magritte-sky`)**: Kazuo Oga × Hiroshi Yoshida hand-painted matte gouache sky & horizon — towering sunlit cumulus clouds over golden meadows with tiny distant silhouettes.
 31. **`papercut-lightbox` (`kinfolk-oat`)**: Hari & Deepti × Lotte Reiniger backlit 8-layer knife-cut cotton-paper shadowbox diorama opening onto one warm glowing amber doorway.
 32. **`isometric-cutaway` (`klein-parchment`)**: *The New Yorker* × Wes Anderson 2.5D horizontal cross-section architectural cutaway revealing a 4-room wordless workflow from raw input to finished sculpture.
 33. **`clay-diorama` (`hermes-ochre`)**: Minimalist stop-motion handmade polymer-clay & wool-felt miniature stage with tactile thumbprint texture, creamy macro bokeh, and warm persimmon lamp glow.
+34. **`pastel-chalk-grain` (`kintsugi-clay`)**: Shaun Tan (*The Arrival*) × Chris Van Allsburg velvety dry Conté pastel chalk & sepia-charcoal rag-paper cinema illuminated by warm dusty golden-amber lamp or steam light.
+35. **`firewatch-twilight` (`nordic-petrol`)**: Olly Moss (*Firewatch*) 6-layer receding twilight silhouette panorama bathed in deep indigo, smoky plum, and sunset persimmon gradients with one warm distant signal light.
+36. **`magritte-horizon` (`hasui-twilight`)**: René Magritte (*The Empire of Light*) × Storm Thorgerson 75%-open uncluttered calm ocean/sky oil-on-canvas horizon holding one timeless architectural paradox.
 
 ---
 

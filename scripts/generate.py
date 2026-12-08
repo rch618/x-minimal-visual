@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
-"""X Minimal Visual v10.2 — Flagship Viral X-Article Visual Suite (33 Traditions × 27 Palettes × 4x Vector Bookmark-Bait Diagrams × 5 Cover Layouts × Full-Bleed Wordless Cinema).
+"""X Minimal Visual v11.0 — Modular AI Plugin & Universal Skill for Viral X-Article Visuals (36 Traditions × 27 Palettes × 4x Vector Bookmark-Bait Diagrams × 5 Cover Layouts × 12 Full-Bleed Wordless Cinema Styles).
 
-v10.2 Flagship Architecture (Grounded in Empirical Teardown of 30 Viral English X Articles up to 178K Bookmarks):
-  - 33 Minimalist & Full-Bleed Narrative Art Traditions × 27 Couture Palettes (`891` combinations):
-      Includes 24 gallery minimalist traditions PLUS 9 cross-topic-vetted full-bleed `5:2` wordless CinemaScope/handscroll styles:
-      `editorial-sketch`, `noir-woodcut`, `monolith-scale`, `hopper-cinema`, `song-landscape-scroll`,
-      `isometric-cutaway`, `clay-diorama`, `papercut-lightbox`, and `gouache-pastoral`.
-  - 4x Retina Vector Bookmark-Bait Inline Diagram Engine (`--mode diagram` & `--article-pack --inline-mode hybrid|diagram|art`):
-      Renders 100% zero-deformation CJK/Latin vector diagrams (`flow-loop`, `hub-spoke`, `split-compare`, `matrix-2x2`) in 1 second
-      using the article's exact locked couture palette (warm paper or obsidian ground + crisp rules + 1 jewel-spark focal accent).
-  - 5 Cover Layout Modes (`--layout`):
-      `classic-left`, `editorial-split`, `cinematic-right`, PLUS `workflow-split` (Anthropic-style left serif hook + right vector
-      dashed workflow schematic) and `showcase-wall` (Amir-style left bold hook + right tilted masonry gallery wall of real works).
-  - Golden-Centered Wordless Pure Covers (`--wordless`) & Smart Hybrid Full-Article Visual Suites (`--article-pack`).
+v11.0 Flagship Architecture:
+  - 36 Curated Art Traditions × 27 Couture Palettes (`972` preset combinations):
+      Includes 24 gallery minimalist sculptural traditions (`01`..`24`) PLUS 12 cross-topic-vetted full-bleed `5:2` wordless CinemaScope/craft styles (`25`..`36` / `无字01`..`无字12`):
+      `editorial-sketch`, `noir-woodcut`, `monolith-scale`, `hopper-cinema`, `song-landscape-scroll`, `gouache-pastoral`,
+      `papercut-lightbox`, `isometric-cutaway`, `clay-diorama`, `pastel-chalk-grain`, `firewatch-twilight`, and `magritte-horizon`.
+  - 3-Tier Adaptive Style Selection:
+      1) Default Smart Auto-Match (`--style auto`: automatically routes titled covers across the 24 minimalist styles and `--wordless` covers across the 12 full-bleed CinemaScope styles);
+      2) Instant Manual Selection by ID, catalog number (`01`..`36` / `无字01`..`无字12`), or Chinese style name (`--style 35`, `--style 马格利特`, `--recommend`);
+      3) Persistent Creator Brand Style Pool Lock (`--lock-pool` / `--lock-style` in `~/.x-minimal-visual/profile.json`, supporting mixed titled + wordless brand pools).
+  - 4x Retina Vector Bookmark-Bait Inline Diagram Engine (`--mode diagram` & `--article-pack --inline-mode hybrid|diagram|art`).
+  - 5 Cover Layout Modes (`classic-left`, `editorial-split`, `cinematic-right`, `workflow-split`, `showcase-wall`).
 """
 
 from __future__ import annotations
@@ -42,8 +41,159 @@ import diagram_engine as de
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "10.2.0"
+VERSION = "11.0.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
+
+STYLE_CATALOG_ORDER: list[tuple[str, str]] = [
+    # Part I: 24 Minimalist Sculptural Cover Styles (01..24)
+    ("oriental-zen-ink", "宋意禅墨飞白"),
+    ("kintsugi-ceramic", "侘寂黑陶金缮"),
+    ("refractive-caustics", "天青琉璃焦散"),
+    ("japanese-editorial", "原研哉留白编辑"),
+    ("surreal-poetic", "极简诗意超现实"),
+    ("botanical-herbarium", "自然压花植物志"),
+    ("risograph-silkscreen", "孔版错位丝网印刷"),
+    ("cyanotype-blueprint", "古典普鲁士蓝晒图"),
+    ("sculptural-silk", "三宅一生丝绸张力"),
+    ("bauhaus-collage", "包豪斯手工撕纸拼贴"),
+    ("architectural-light", "安藤忠雄建筑丁达尔光"),
+    ("swiss-grid", "瑞士国际主义网格"),
+    ("industrial-precision", "博朗精密工业设计"),
+    ("parisian-luxury", "巴黎高定星轨金箔"),
+    ("tech-futurist", "暗夜流光前沿科技"),
+    ("woodblock-ukiyo", "川濑巴水新版画木刻"),
+    ("dunhuang-mineral", "敦煌现代极简岩彩"),
+    ("terrazzo-stone", "斯卡帕洞石黄铜嵌件"),
+    ("topographical-contour", "瑞士测绘等高线浮雕"),
+    ("origami-crease", "单张棉纸折痕光影"),
+    ("eclipse-celestial", "日全食钻石环天体"),
+    ("wireframe-axonometric", "透明轴测线框内核"),
+    ("frosted-dichroic", "磨砂玻璃虚实折射"),
+    ("letterpress-intaglio", "牛津铜版线刻火漆"),
+    # Part II: 12 Full-Bleed 5:2 Wordless CinemaScope & Craft Styles (25..36 / 无字01..无字12)
+    ("editorial-sketch", "钢笔淡彩概念手绘"),
+    ("noir-woodcut", "高反差黑白木刻叙事"),
+    ("monolith-scale", "暗夜巨碑尺度反差"),
+    ("hopper-cinema", "霍普式城市夜窗电影画幅"),
+    ("song-landscape-scroll", "宋画千里江山青绿手卷"),
+    ("gouache-pastoral", "重彩水粉天光远景"),
+    ("papercut-lightbox", "多层手工剪纸透光剧场"),
+    ("isometric-cutaway", "纽约客建筑横截面流水线"),
+    ("clay-diorama", "极简手作陶土定格微缩"),
+    ("pastel-chalk-grain", "陈志勇式炭笔粉彩绘本画幅"),
+    ("firewatch-twilight", "奥利·莫斯暮色层峦旷野丝网"),
+    ("magritte-horizon", "马格利特超现实诗意天际油画"),
+]
+
+CORE_TITLED_24_STYLES: set[str] = {st for st, _ in STYLE_CATALOG_ORDER[:24]}
+CORE_WORDLESS_12_STYLES: set[str] = {st for st, _ in STYLE_CATALOG_ORDER[24:]}
+STYLE_CN_NAMES: dict[str, str] = dict(STYLE_CATALOG_ORDER)
+STYLE_INDEX_MAP: dict[str, int] = {st: idx + 1 for idx, (st, _) in enumerate(STYLE_CATALOG_ORDER)}
+
+STYLE_CN_ALIASES: dict[str, str] = {
+    "禅墨": "oriental-zen-ink",
+    "飞白": "oriental-zen-ink",
+    "金缮": "kintsugi-ceramic",
+    "黑陶": "kintsugi-ceramic",
+    "琉璃": "refractive-caustics",
+    "焦散": "refractive-caustics",
+    "原研哉": "japanese-editorial",
+    "诗意超现实": "surreal-poetic",
+    "压花": "botanical-herbarium",
+    "植物志": "botanical-herbarium",
+    "孔版": "risograph-silkscreen",
+    "蓝晒": "cyanotype-blueprint",
+    "丝绸": "sculptural-silk",
+    "三宅一生": "sculptural-silk",
+    "包豪斯": "bauhaus-collage",
+    "撕纸": "bauhaus-collage",
+    "安藤忠雄": "architectural-light",
+    "丁达尔": "architectural-light",
+    "瑞士网格": "swiss-grid",
+    "博朗": "industrial-precision",
+    "巴黎高定": "parisian-luxury",
+    "流光科技": "tech-futurist",
+    "川濑巴水": "woodblock-ukiyo",
+    "新版画": "woodblock-ukiyo",
+    "敦煌": "dunhuang-mineral",
+    "岩彩": "dunhuang-mineral",
+    "洞石": "terrazzo-stone",
+    "斯卡帕": "terrazzo-stone",
+    "等高线": "topographical-contour",
+    "折痕": "origami-crease",
+    "折纸": "origami-crease",
+    "日全食": "eclipse-celestial",
+    "钻石环": "eclipse-celestial",
+    "轴测": "wireframe-axonometric",
+    "线框": "wireframe-axonometric",
+    "磨砂": "frosted-dichroic",
+    "磨砂玻璃": "frosted-dichroic",
+    "火漆": "letterpress-intaglio",
+    "铜版线刻": "letterpress-intaglio",
+    "钢笔淡彩": "editorial-sketch",
+    "概念手绘": "editorial-sketch",
+    "手绘": "editorial-sketch",
+    "木刻": "noir-woodcut",
+    "黑白木刻": "noir-woodcut",
+    "巨碑": "monolith-scale",
+    "暗夜巨碑": "monolith-scale",
+    "霍普": "hopper-cinema",
+    "夜窗": "hopper-cinema",
+    "城市夜窗": "hopper-cinema",
+    "宋画": "song-landscape-scroll",
+    "千里江山": "song-landscape-scroll",
+    "青绿手卷": "song-landscape-scroll",
+    "水粉": "gouache-pastoral",
+    "重彩水粉": "gouache-pastoral",
+    "男鹿和雄": "gouache-pastoral",
+    "剪纸": "papercut-lightbox",
+    "透光剧场": "papercut-lightbox",
+    "横截面": "isometric-cutaway",
+    "纽约客横截面": "isometric-cutaway",
+    "陶土": "clay-diorama",
+    "陶土微缩": "clay-diorama",
+    "炭笔粉彩": "pastel-chalk-grain",
+    "炭笔": "pastel-chalk-grain",
+    "粉彩": "pastel-chalk-grain",
+    "陈志勇": "pastel-chalk-grain",
+    "暮色层峦": "firewatch-twilight",
+    "瞭望塔": "firewatch-twilight",
+    "奥利莫斯": "firewatch-twilight",
+    "马格利特": "magritte-horizon",
+    "超现实天际": "magritte-horizon",
+}
+
+
+def resolve_style_input(raw_st: str) -> str:
+    """Resolve English ID, catalog number ('01'..'36', '无字01'..'无字12'), or Chinese style name to canonical style ID."""
+    s = (raw_st or "auto").strip()
+    sl = s.lower().replace("_", "-")
+    if sl == "auto":
+        return "auto"
+    if sl in STYLE_PRESETS:
+        return sl
+    m_wl = re.match(r"^(?:无字|wl|wordless)[-\s#号]*(\d{1,2})[号]?$", sl)
+    if m_wl:
+        n_wl = int(m_wl.group(1))
+        if 1 <= n_wl <= 12:
+            return STYLE_CATALOG_ORDER[24 + n_wl - 1][0]
+    m_num = re.match(r"^#?(\d{1,2})[号]?$", sl)
+    if m_num:
+        n_all = int(m_num.group(1))
+        if 1 <= n_all <= len(STYLE_CATALOG_ORDER):
+            return STYLE_CATALOG_ORDER[n_all - 1][0]
+    if s in STYLE_CN_ALIASES:
+        return STYLE_CN_ALIASES[s]
+    for st_id, cn_full in STYLE_CATALOG_ORDER:
+        if s in cn_full or cn_full in s:
+            return st_id
+    for k_cn, st_id in STYLE_CN_ALIASES.items():
+        if k_cn in s:
+            return st_id
+    raise ValueError(
+        f"Unknown style '{raw_st}'. Pass 'auto', number '01'..'36' (or '无字01'..'无字12'), Chinese name (e.g. '马格利特', '暮色层峦', '宋画', '金缮'), "
+        f"or canonical ID: {', '.join(sorted(STYLE_PRESETS))}"
+    )
 
 
 def load_locked_profile() -> dict | None:
@@ -69,16 +219,16 @@ def load_locked_profile() -> dict | None:
 
 
 def parse_style_pool_spec(spec: str) -> list[dict]:
-    """Parse '--lock-pool style1:palette1,style2:palette2[:layout2]' into validated pool entries."""
+    """Parse '--lock-pool style1[:palette1],style2[:palette2][:layout2]' (accepts IDs, 01..36, 无字01..12, or Chinese names)."""
     entries: list[dict] = []
-    for raw_item in spec.split(","):
+    for raw_item in re.split(r"[,，]+", spec):
         item = raw_item.strip()
         if not item:
             continue
-        parts = [p.strip() for p in item.split(":") if p.strip()]
-        st = parts[0]
-        if st not in STYLE_PRESETS:
-            raise ValueError(f"Unknown style '{st}' in --lock-pool. Valid styles: {', '.join(sorted(STYLE_PRESETS))}")
+        parts = [p.strip() for p in re.split(r"[:：]", item) if p.strip()]
+        st = resolve_style_input(parts[0])
+        if st == "auto" or st not in STYLE_PRESETS:
+            raise ValueError(f"Unknown style '{parts[0]}' in --lock-pool.")
         raw_pal = parts[1] if len(parts) >= 2 else STYLE_PRESETS[st]["palette"]
         pal_key = PALETTE_ALIASES.get(raw_pal, raw_pal)
         if pal_key not in PALETTES:
@@ -95,16 +245,27 @@ def parse_style_pool_spec(spec: str) -> list[dict]:
             }
         )
     if not entries:
-        raise ValueError("Pass at least 1 style in --lock-pool, e.g. 'industrial-precision:braun-industrial,architectural-light:nordic-petrol'")
+        raise ValueError("Pass at least 1 style in --lock-pool, e.g. '11,13,28,36' or 'architectural-light:nordic-petrol,hopper-cinema'")
     return entries
 
 
-def route_within_locked_pool(pool: list[dict], raw_text: str) -> dict:
-    """Choose the highest-affinity style from the user's curated brand pool based on topic keywords."""
+def route_within_locked_pool(pool: list[dict], raw_text: str, *, prefer_wordless: bool | None = None) -> dict | None:
+    """Choose the highest-affinity style from the user's curated brand pool (filtering by titled vs wordless when applicable)."""
+    candidates = pool
+    if prefer_wordless is True:
+        wl_only = [e for e in pool if e.get("style") in CORE_WORDLESS_12_STYLES]
+        if not wl_only:
+            return None
+        candidates = wl_only
+    elif prefer_wordless is False:
+        titled_only = [e for e in pool if e.get("style") in CORE_TITLED_24_STYLES]
+        if titled_only:
+            candidates = titled_only
+
     lower_txt = raw_text.lower()
-    best_entry = pool[0]
+    best_entry = candidates[0]
     best_score = -1
-    for entry in pool:
+    for entry in candidates:
         st = entry["style"]
         pk = entry.get("palette")
         score = 0
@@ -877,6 +1038,46 @@ STYLE_PRESETS: dict[str, dict] = {
             "a simple handcrafted balsa-and-clay table holding ONLY one warm glowing persimmon-orange clay lamp and one peaceful closed clay box"
         ),
     },
+    "pastel-chalk-grain": {
+        "typo": "serif-light",
+        "palette": "kintsugi-clay",
+        "art_style": (
+            "Shaun Tan (*The Arrival*) × Chris Van Allsburg velvety dry Conté pastel chalk & sepia-charcoal drawing on heavy toothy cotton rag paper (`陈志勇式炭笔粉彩绘本电影画幅`): "
+            "rich tactile dry chalk-dust grain and hand-rubbed charcoal sfumato shadows, atmospheric poetic nostalgia illuminated by ONE warm dusty golden-amber light source "
+            "(translate modern tech/business/life topics into timeless tactile spaces, street corners, steam, or craft desks — STRICTLY ZERO glowing computer monitors, smartphones, logos, words, or close-up faces)."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 Shaun Tan velvety sepia-charcoal and dry pastel chalk drawing on toothy rag paper: quiet dusk brick rooftops and mist "
+            "receding across the wide frame toward ONE warm glowing golden-amber attic window casting soft chalk-dust light into the twilight"
+        ),
+    },
+    "firewatch-twilight": {
+        "typo": "sans-medium",
+        "palette": "nordic-petrol",
+        "art_style": (
+            "Olly Moss (*Firewatch*) × vintage National Park silkscreen poster `2.50:1` atmospheric twilight panoramic silhouettes (`暮色层峦旷野丝网剪影画幅`): "
+            "5–7 bold, clean receding depth layers of matte outdoor terrain/ridge/canyon/coastal/country-road silhouettes bathed in rich velvety sunset-to-twilight color gradients "
+            "(deep midnight indigo/umber foreground receding into smoky plum, burnt sienna, and glowing amber-persimmon sky haze) with ONE tiny glowing warm beacon or silhouette action "
+            "(ALWAYS translate abstract tech/business/life topics into outdoor wide-horizon twilight ridge/path/rail metaphors — NEVER depict indoor office rooms or screens)."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 Olly Moss Firewatch atmospheric silkscreen wilderness panorama: six clean receding layers of dark indigo and smoky-plum mountain pine ridges "
+            "against a luminous sunset amber-persimmon sky gradient, crowned on a distant ridge by ONE tiny timber watchtower with a glowing warm window"
+        ),
+    },
+    "magritte-horizon": {
+        "typo": "serif-medium",
+        "palette": "hasui-twilight",
+        "art_style": (
+            "René Magritte (*The Empire of Light*) × Storm Thorgerson museum-grade poetic surrealist oil-on-canvas horizon (`马格利特超现实诗意天际油画`): "
+            "an expansive, uncluttered, mirror-calm open sea, salt flat, or twilight sky horizon occupying 75% pure breathing space, holding ONE deadpan, unforgettable timeless architectural/physical paradox "
+            "(ALWAYS translate modern AI/finance/career topics into timeless physical objects like stone doorways, bridges, sundials, frames, staircases, or streetlamps on open water/sky — STRICTLY FORBID computer screens, phones, stock charts, faces, or suits)."
+        ),
+        "default_metaphor": (
+            "Full-bleed 2.50:1 René Magritte poetic surrealist oil painting: a vast glass-still twilight indigo mirror sea meeting a luminous pale dawn sky across an uncluttered horizon, "
+            "where ONE solitary freestanding wooden doorway stands calmly on the water opening onto warm golden interior light"
+        ),
+    },
 }
 
 LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right", "workflow-split", "showcase-wall"]
@@ -901,6 +1102,9 @@ NARRATIVE_FULLBLEED_STYLES = {
     "song-landscape-scroll",
     "isometric-cutaway",
     "clay-diorama",
+    "pastel-chalk-grain",
+    "firewatch-twilight",
+    "magritte-horizon",
 }
 
 TYPO_STYLES = ["serif-light", "serif-medium", "sans-light", "sans-normal", "sans-medium"]
@@ -2432,12 +2636,39 @@ SEMANTIC_ARCHETYPES: list[dict] = [
         ),
     },
     {
-        "keys": ("远行", "徒步", "草甸", "云海", "海边", "晚霞", "好奇心", "少年", "远程", "gouache", "pastoral", "clouds", "meadow", "coastal"),
+        "keys": ("远行", "徒步", "草甸", "云海", "海边", "晚霞", "好奇心", "少年", "远程", "松弛", "自然", "gouache", "pastoral", "clouds", "meadow", "coastal"),
         "style": "gouache-pastoral",
         "palette": "magritte-sky",
         "metaphor": (
             "Full-bleed 2.50:1 Kazuo Oga hand-painted matte gouache panorama: towering sunlit cumulus clouds over sweeping golden hills "
             "and a winding path where tiny distant silhouettes gaze toward a bright open horizon"
+        ),
+    },
+    {
+        "keys": ("凌晨", "修bug", "死锁", "上线", "小店", "老店", "面馆", "烟火", "饭局", "散步", "煲汤", "阁楼", "草稿", "煤油灯", "热茶", "chalk", "attic", "alley", "craft"),
+        "style": "pastel-chalk-grain",
+        "palette": "kintsugi-clay",
+        "metaphor": (
+            "Full-bleed 2.50:1 Shaun Tan velvety sepia-charcoal and dry pastel chalk drawing on toothy rag paper: quiet dusk brick rooftops and mist "
+            "receding across the wide frame toward ONE warm glowing golden-amber window casting soft chalk-dust light into the twilight"
+        ),
+    },
+    {
+        "keys": ("并行", "合流", "砍单", "压价", "客户", "松手", "育儿", "学车", "瞭望", "山脊", "战略", "航向", "旷野", "信号", "firewatch", "ridge", "parallel", "converge"),
+        "style": "firewatch-twilight",
+        "palette": "nordic-petrol",
+        "metaphor": (
+            "Full-bleed 2.50:1 Olly Moss Firewatch atmospheric silkscreen wilderness panorama: six clean receding layers of dark indigo and smoky-plum mountain pine ridges "
+            "against a luminous sunset amber-persimmon sky gradient, crowned on a distant ridge by ONE tiny timber watchtower with a glowing warm window"
+        ),
+    },
+    {
+        "keys": ("真假", "幻觉", "废话", "定投", "盯盘", "复利", "沉没成本", "船票", "认知", "反直觉", "悖论", "本源", "海平线", "magritte", "paradox", "illusion", "sunk cost", "compounding"),
+        "style": "magritte-horizon",
+        "palette": "hasui-twilight",
+        "metaphor": (
+            "Full-bleed 2.50:1 René Magritte poetic surrealist oil painting: a vast glass-still twilight indigo mirror sea meeting a luminous pale dawn sky across an uncluttered horizon, "
+            "where ONE solitary freestanding wooden doorway stands calmly on the water opening onto warm golden interior light"
         ),
     },
 ]
@@ -2526,22 +2757,24 @@ def distill_with_codex_editor(
     pal: dict,
     locked_style: bool,
     full_bleed: bool = False,
+    allowed_styles: set[str] | None = None,
     timeout: int = 45,
 ) -> dict | None:
-    """v10.2 AI Chief Editorial Director: semantically distills raw articles/posts into a punchy 2-line hook + topic-bespoke metaphor."""
+    """v11.0 AI Chief Editorial Director: semantically distills raw articles/posts into a punchy 2-line hook + topic-bespoke metaphor."""
     if not codex_exe or not raw_text or len(raw_text.strip()) < 16:
         return None
 
     snippet = raw_text.strip()[:4200]
     style_info = STYLE_PRESETS[style_key]
-    valid_styles_csv = ", ".join(sorted(STYLE_PRESETS.keys()))
+    cand_pool = sorted(allowed_styles) if allowed_styles else sorted(STYLE_PRESETS.keys())
+    valid_styles_csv = ", ".join(cand_pool)
 
     if full_bleed:
         metaphor_rule = (
             f'4. `"metaphor"`: Write a 45–70 word English visual brief for a **100% WORDLESS, FULL-BLEED EDGE-TO-EDGE `2.50:1` widescreen scene (`x=0%..100%, y=0%..100%`, zero safe-zone border margins!)** strictly in `{style_key}` medium:\n'
             f'   - Translate the SPECIFIC real-world subject, industry, setting, or paradox of the user\'s post directly into `{style_key}`\'s native visual language (e.g., if the post is about a coffee shop, subway layoff night, stock-market winter, father-son wilderness hike, e-commerce logistics funnel, agent signal filtering, or locking away a phone for sleep, depict THAT exact story/concept poetically in `{style_key}` — NEVER fall back to generic art-studio/printing-press props!).\n'
             f'   - Fill the `2.50:1` widescreen frame edge-to-edge with strong spatial depth and uncluttered editorial restraint, reserving `{pal["spark"]}` exclusively for ONE single focal climax element.\n'
-            f'   - STRICTLY ZERO Chinese/English words, signs, numbers, watermarks, or corporate people in suits! Whenever humans appear, depict ONLY small-scale distant silhouettes or lone contemplative back-views — NEVER close-up cartoon/anime faces or group meetings! For `clay-diorama`, keep background softly blurred and limit to 2–3 clean sculpted clay objects.'
+            f'   - STRICTLY ZERO Chinese/English words, signs, numbers, poster headers, watermarks, smartphones, computer screens, stock charts, or corporate people in suits! Whenever humans appear, depict ONLY tiny distant silhouettes (<4% height) or lone contemplative back-views — NEVER close-up cartoon/anime faces or group meetings! Enforce generous atmospheric negative space (sky, mist, mirror water, or velvety charcoal grain). For `firewatch-twilight`, ALWAYS translate any topic into an outdoor 5–7 layer twilight silhouette panorama against a sunset-to-indigo sky; for `magritte-horizon`, ALWAYS translate any topic into timeless physical/architectural objects on a 75%-open mirror-sea/salt-flat/sky horizon; for `pastel-chalk-grain`, translate modern topics into timeless poetic craft/street/interior dusk scenes with warm amber lamp/steam light; for `clay-diorama`, keep background softly blurred and limit to 2–3 clean sculpted clay objects.'
         )
         metaphor_example = "Full-bleed 2.50:1 widescreen scene spanning edge-to-edge: ..."
     else:
@@ -2664,7 +2897,69 @@ def _distill_clean_clause(text: str | None, max_units: float = 21.0) -> str | No
     return "".join(out_chars).rstrip(" ，,的了与和及")
 
 
-def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False) -> dict:
+def recommend_top_styles(raw_text: str, *, wordless: bool = False, top_k: int = 3) -> list[dict]:
+    """Return top-K recommended styles (with catalog number, Chinese name, default palette, and matched cues) in <0.05s."""
+    pool_set = CORE_WORDLESS_12_STYLES if wordless else CORE_TITLED_24_STYLES
+    lower_txt = raw_text.lower()
+    scored: list[tuple[int, int, str, list[str]]] = []
+    for st_id in pool_set:
+        hits_list: list[str] = []
+        for arch in SEMANTIC_ARCHETYPES:
+            if arch["style"] == st_id:
+                for k in arch["keys"]:
+                    if k in lower_txt and k not in hits_list:
+                        hits_list.append(k)
+        idx_num = STYLE_INDEX_MAP.get(st_id, 99)
+        scored.append((len(hits_list), -idx_num, st_id, hits_list))
+    scored.sort(reverse=True)
+
+    defaults = (
+        ["hopper-cinema", "magritte-horizon", "pastel-chalk-grain"]
+        if wordless
+        else ["architectural-light", "oriental-zen-ink", "industrial-precision"]
+    )
+    picked: list[dict] = []
+    used: set[str] = set()
+    for sc, _, st_id, hits_list in scored:
+        if sc <= 0 and len(picked) >= 1:
+            break
+        if st_id not in used and sc > 0:
+            used.add(st_id)
+            idx_n = STYLE_INDEX_MAP[st_id]
+            picked.append(
+                {
+                    "catalog_number": f"{idx_n:02d}",
+                    "wordless_index": f"无字{idx_n - 24:02d}" if st_id in CORE_WORDLESS_12_STYLES else None,
+                    "style": st_id,
+                    "cn_name": STYLE_CN_NAMES.get(st_id, st_id),
+                    "category": "full-bleed-wordless-12" if st_id in CORE_WORDLESS_12_STYLES else "minimalist-sculptural-24",
+                    "default_palette": STYLE_PRESETS[st_id]["palette"],
+                    "matched_keywords": hits_list[:5],
+                }
+            )
+            if len(picked) >= top_k:
+                return picked
+    for fb_st in defaults:
+        if fb_st in pool_set and fb_st not in used:
+            used.add(fb_st)
+            idx_n = STYLE_INDEX_MAP[fb_st]
+            picked.append(
+                {
+                    "catalog_number": f"{idx_n:02d}",
+                    "wordless_index": f"无字{idx_n - 24:02d}" if fb_st in CORE_WORDLESS_12_STYLES else None,
+                    "style": fb_st,
+                    "cn_name": STYLE_CN_NAMES.get(fb_st, fb_st),
+                    "category": "full-bleed-wordless-12" if fb_st in CORE_WORDLESS_12_STYLES else "minimalist-sculptural-24",
+                    "default_palette": STYLE_PRESETS[fb_st]["palette"],
+                    "matched_keywords": [],
+                }
+            )
+            if len(picked) >= top_k:
+                break
+    return picked
+
+
+def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False, allowed_styles: set[str] | None = None) -> dict:
     h1_candidate = None
     if is_markdown or raw_text.lstrip().startswith(("---", "# ")):
         parsed_md = parse_markdown_article(raw_text)
@@ -2676,13 +2971,19 @@ def auto_plan_from_tweet(raw_text: str, *, is_markdown: bool = False) -> dict:
         body_source = clean
 
     lower_clean = clean.lower()
+    cand_archs = [a for a in SEMANTIC_ARCHETYPES if (not allowed_styles or a["style"] in allowed_styles)]
+    if not cand_archs:
+        cand_archs = SEMANTIC_ARCHETYPES
     matched_arch = None
-    for arch in SEMANTIC_ARCHETYPES:
-        if any(k in lower_clean for k in arch["keys"]):
+    best_hits = 0
+    for arch in cand_archs:
+        h = sum(1 for k in arch["keys"] if k in lower_clean)
+        if h > best_hits:
+            best_hits = h
             matched_arch = arch
-            break
     if matched_arch is None:
-        matched_arch = SEMANTIC_ARCHETYPES[-1]
+        default_st = "hopper-cinema" if (allowed_styles and "hopper-cinema" in allowed_styles) else "architectural-light"
+        matched_arch = next((a for a in cand_archs if a["style"] == default_st), cand_archs[0])
 
     sentences = [s.strip() for s in re.split(r"[。！？!?;\n]+", body_source) if s.strip()]
     best_sent = max(sentences, key=_score_hook_sentence) if sentences else clean[:32]
@@ -3983,7 +4284,8 @@ def main() -> int:
     parser.add_argument("--with-inline-captions", action="store_true", help="For --article-pack: print subtle 4x Retina section insight caption on each inline art image")
     parser.add_argument("--write-md", type=Path, help="For --article-pack: custom output path for the illustrated Markdown file")
     parser.add_argument("--replace-images", action="store_true", help="For --article-pack: strip existing standalone Markdown images before inserting unified inline visuals")
-    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (33 traditions)")
+    parser.add_argument("--style", default="auto", help="Art-direction style: 'auto' (default), catalog number '01'..'36' / '无字01'..'无字12', Chinese name (e.g. '马格利特', '暮色层峦', '宋画', '金缮'), or English preset ID")
+    parser.add_argument("--recommend", action="store_true", help="Instantly recommend top 3 matched styles (JSON, zero image_gen call) for the given --tweet / --md-file")
     parser.add_argument("--custom-style", help="Freeform natural-language art style override")
     parser.add_argument("--typo-style", choices=["auto", *TYPO_STYLES], default="auto", help="Minimalist foundry font style override")
     parser.add_argument("--layout", choices=LAYOUT_MODES, default=None, help="Cover layout: classic-left (default), editorial-split, cinematic-right, workflow-split, or showcase-wall")
@@ -4043,6 +4345,10 @@ def main() -> int:
     parser.add_argument("--name", default="x_studio_banner", help="Output filename prefix")
     parser.add_argument("--dry-run", action="store_true", help="Print Stage 1 art prompt & Stage 2 typography plan without running")
     args = parser.parse_args()
+    try:
+        args.style = resolve_style_input(args.style)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     codex_exe = find_codex_exe()
     locked_prof = load_locked_profile()
@@ -4106,20 +4412,25 @@ def main() -> int:
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
             "license": "AGPL-3.0-only",
-            "architecture": "Full-Article Viral Editorial Visual Suite v10.2 (33 Traditions × 27 Couture Palettes × 5 Cover Layouts × Full-Bleed Wordless Cinema & 4x Vector Inline Diagrams)",
+            "architecture": "Modular AI Plugin & Universal Skill Suite v11.0 (36 Traditions × 27 Couture Palettes × 5 Cover Layouts × 12 Full-Bleed Wordless Cinema Styles & 4x Vector Inline Diagrams)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,
             "profile_path": str(PROFILE_PATH),
             "locked_profile": locked_prof,
             "style_count": len(STYLE_PRESETS),
+            "titled_minimalist_count": len(CORE_TITLED_24_STYLES),
+            "wordless_fullbleed_count": len(CORE_WORDLESS_12_STYLES),
             "palette_count": len(PALETTES),
             "modes": VISUAL_MODES,
             "layouts": LAYOUT_MODES,
             "diagram_types": DIAGRAM_TYPES,
+            "wordless_12_styles": [st for st, _ in STYLE_CATALOG_ORDER[24:]],
             "narrative_fullbleed_styles": sorted(NARRATIVE_FULLBLEED_STYLES),
             "capabilities": [
-                "33-art-traditions (24 minimalist + 9 full-bleed wordless cinema/narrative traditions)",
-                "27-couture-palettes (891 preset combinations)",
+                "36-art-traditions (24 minimalist sculptural + 12 full-bleed 5:2 wordless cinema/craft traditions)",
+                "27-couture-palettes (972 preset combinations)",
+                "3-tier-adaptive-style-routing (default smart auto-match + 01..36/Chinese manual pick + persistent brand pool lock)",
+                "instant-3-style-advisor (--recommend)",
                 "5-cover-layout-modes (classic-left, editorial-split, cinematic-right, workflow-split, showcase-wall)",
                 "4x-retina-vector-bookmark-bait-diagrams (flow-loop, hub-spoke, split-compare, matrix-2x2)",
                 "smart-hybrid-section-routing (--inline-mode hybrid|diagram|art)",
@@ -4211,16 +4522,47 @@ def main() -> int:
 
     active_pool = (locked_prof.get("pool") if (locked_prof and not args.ignore_lock) else None)
     use_single_lock = bool(locked_prof) and not active_pool and not args.ignore_lock and args.variants == 1
-    use_lock = bool(active_pool or use_single_lock)
     raw_query = tweet_text or args.hook_title or ""
-    auto_plan = auto_plan_from_tweet(raw_query, is_markdown=is_md)
-    pool_pick = route_within_locked_pool(active_pool, raw_query) if active_pool else None
+
+    if args.recommend:
+        recs = recommend_top_styles(raw_query, wordless=(effective_mode == "wordless-cover"), top_k=3)
+        print(
+            json.dumps(
+                {
+                    "mode": effective_mode,
+                    "recommendations": recs,
+                    "locked_pool_active": bool(active_pool or use_single_lock),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    is_wordless_auto = (effective_mode == "wordless-cover") and (args.style == "auto")
+    auto_allowed_styles = CORE_WORDLESS_12_STYLES if is_wordless_auto else (CORE_TITLED_24_STYLES if (effective_mode == "cover" and args.style == "auto") else None)
+    auto_plan = auto_plan_from_tweet(raw_query, is_markdown=is_md, allowed_styles=auto_allowed_styles)
+    pool_pick = (
+        route_within_locked_pool(
+            active_pool,
+            raw_query,
+            prefer_wordless=(True if effective_mode == "wordless-cover" else (False if effective_mode == "cover" else None)),
+        )
+        if active_pool
+        else None
+    )
+    single_lock_matches_mode = bool(
+        use_single_lock
+        and locked_prof.get("style")
+        and (effective_mode != "wordless-cover" or locked_prof.get("style") in CORE_WORDLESS_12_STYLES)
+    )
+    use_lock = bool(pool_pick or single_lock_matches_mode)
 
     if args.style != "auto":
         style_key = args.style
     elif pool_pick:
         style_key = pool_pick["style"]
-    elif use_single_lock and locked_prof.get("style"):
+    elif single_lock_matches_mode:
         style_key = locked_prof["style"]
     else:
         style_key = auto_plan["style"]
@@ -4300,10 +4642,11 @@ def main() -> int:
             pal=primary_pal,
             locked_style=is_style_pinned,
             full_bleed=is_distill_fb,
+            allowed_styles=auto_allowed_styles if not is_style_pinned else None,
         )
         if llm_plan and not is_style_pinned:
             cand_st = llm_plan.get("style")
-            if cand_st in STYLE_PRESETS and cand_st != style_key:
+            if cand_st in STYLE_PRESETS and (not auto_allowed_styles or cand_st in auto_allowed_styles) and cand_st != style_key:
                 style_key = cand_st
                 preset = STYLE_PRESETS[style_key]
                 if args.typo_style == "auto":

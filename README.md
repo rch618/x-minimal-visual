@@ -1,14 +1,14 @@
 # X Minimal Visual · 极简钩子标题图与长文全篇制版室
 
-> **Full-Article Viral Editorial Visual Suite (`v10.2`)** — Grounded in a teardown of **30 real 10K–178K-bookmark X Articles**: generate **Titled Hook Covers**, **100% Full-Bleed Unconstrained `5:2` Wordless CinemaScope/Handscroll Covers (`--wordless`)**, **Anthropic-Style Workflow Schematic Covers (`--layout workflow-split`)**, **Amir-Style Tilted Gallery Wall Covers (`--layout showcase-wall`)**, and **Smart Hybrid `4×` Retina Vector Bookmark-Bait Inline Diagrams (`--article-pack` / `--mode diagram`)** across **33 Art Traditions (24 Minimalist + 9 Full-Bleed Wordless Cinema/Craft) × 27 Couture Palettes (`891` combinations)** — with **100.000% zero-deformation OpenType foundry typography**.
+> **Modular AI Plugin & Universal Skill for Viral X-Article Visuals (`v11.0`)** — Grounded in a teardown of **30 real 10K–178K-bookmark X Articles** and blind cross-topic curation: generate **Titled Hook Covers**, **100% Full-Bleed Unconstrained `5:2` Wordless CinemaScope/Craft Covers (`--wordless`)**, **Anthropic-Style Workflow Schematic Covers (`--layout workflow-split`)**, **Amir-Style Tilted Gallery Wall Covers (`--layout showcase-wall`)**, and **Smart Hybrid `4×` Retina Vector Bookmark-Bait Inline Diagrams (`--article-pack` / `--mode diagram`)** across **36 Curated Art Traditions (24 Minimalist + 12 Full-Bleed Wordless Cinema/Craft) × 27 Couture Palettes (`972` combinations)** — with **3-Tier Adaptive Style Selection** and **100.000% zero-deformation OpenType foundry typography**.
 
 <p align="left">
   <strong>English</strong> · <a href="./README_CN.md">简体中文</a>
 </p>
 
-[![Version: 10.2.0](https://img.shields.io/badge/Version-v10.2.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 11.0.0](https://img.shields.io/badge/Version-v11.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 33 × 27](https://img.shields.io/badge/Matrix-33%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v102)
+[![Styles & Palettes: 36 × 27](https://img.shields.io/badge/Matrix-36%20Styles%20%C3%97%2027%20Palettes-1D4ED8.svg)](#key-features-v110)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#quick-install)
 
 Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pure code-drawn shapes look sterile and bare; and illustrating a full X Long-Form Article usually leaves you with blurry diagram text or mismatched styles. **X Minimal Visual (`v10.0`)** solves the entire visual pipeline of an X Article by uniting *The New Yorker* / *Kinfolk* / Song-Dynasty minimalism (`计白当黑`) with the exact visual playbooks of 100K-bookmark X Article creators:
@@ -21,9 +21,9 @@ Pure AI image models warp thin CJK/Latin strokes and bloat minimalist fonts; pur
 npx skills add rch618/x-minimal-visual
 ```
 
-![24 Minimalist Art Traditions Master Lookbook](./assets/master_lookbook_v8.jpg)
+![Part I · 24 Minimalist Sculptural Traditions (01–24)](./assets/v11_24_minimalist_lookbook.jpg)
 
-![9 Full-Bleed 5:2 Wordless CinemaScope & Handscroll Traditions](./assets/v10_2_9_fullbleed_wordless_lookbook.jpg)
+![Part II · 12 Full-Bleed 5:2 Wordless CinemaScope & Craft Traditions (25–36)](./assets/v11_12_fullbleed_wordless_lookbook.jpg)
 
 ![27 Couture Color Palettes Swatch Matrix](./assets/palettes_27_swatch_board.jpg)
 
@@ -75,7 +75,14 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 
 ---
 
-## Key Features (`v10.2`)
+## Key Features (`v11.0`)
+
+- **Dual-Format Modular AI Plugin + Universal Skill (`v11.0`)**:
+  - Ships as a native **AI Plugin** (`plugin.json`, `.claude-plugin/plugin.json`, `assets/logo.svg`, always-on routing `rules/AGENTS.md`, and 3 progressive-disclosure sub-skills: `x-cover-studio`, `x-inline-visuals`, `x-article-pack`) for **Antigravity & Claude Code**, while keeping root `SKILL.md` for seamless 1-command compatibility with **Codex, Cursor, OpenClaw, and `npx skills add`**.
+- **3-Tier Adaptive Style Selection**:
+  - **Default Smart Auto-Match (`--style auto`)**: Titled covers automatically match across the `24` Minimalist Sculptural traditions (`01`–`24`); `--wordless` covers automatically match across the `12` Full-Bleed `5:2` Wordless traditions (`25`–`36` / `无字01`–`无字12`).
+  - **Instant Manual Pick & 3-Style Advisor**: Select directly by catalog number (`--style 35`, `--style 无字12`), Chinese name (`--style 马格利特`), or English ID, or run `--recommend` to get the top 3 matched styles in `<0.1s`.
+  - **Creator Brand Pool Lock (`--lock-pool`)**: Lock 2–4 signature styles (mixing titled + wordless) into `~/.x-minimal-visual/profile.json` for a cohesive X profile aesthetic.
 
 - **Smart Hybrid `4×` Retina Vector Bookmark-Bait Inline Diagrams (`v10.0` · `scripts/diagram_engine.py`, `--inline-mode hybrid|diagram|art`)**:
   - Automatically routes mechanism, workflow, architecture, and comparison sections to **100% zero-deformation CJK/Latin vector diagrams** (`flow-loop` with smart target-node feedback return loop, `hub-spoke`, `split-compare`, and `matrix-2x2`) rendered in ~1 second on your exact locked couture palette (tactile paper/obsidian ground + subtle architectural drafting grid + single jewel-spark accent).
@@ -84,8 +91,8 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
   - **`--layout workflow-split`** *(Anthropic 25.7K-bookmark style)*: Left `4×` Retina hook + Right architectural drafting grid, caliper dimension ticks, dashed Bézier schematic nodes (`--workflow-labels`), floating skeleton card, and jewel-spark verification diamond (`0.00%` bleed, 2s render).
   - **`--layout showcase-wall`** *(Amir 18.2K-bookmark style)*: Left `4×` Retina hook + Right `-9.5°` tilted 3×3 masonry showcase wall of real pure wordless artwork miniatures (`--gallery-dir`, `0.00%` bleed, 2s render).
   - Plus **`classic-left`**, **`editorial-split`**, **`cinematic-right`**, and **`--wordless`** pure covers (**100% full-bleed edge-to-edge with zero safe-zone restriction** automatically for all 10 narrative/scene styles or `--full-bleed`, and golden-centered for pure object icons; all `--mode inline` body illustrations also render full-bleed with zero safe-zone shrinking!).
-- **Nine Cross-Topic-Vetted Full-Bleed `5:2` Wordless CinemaScope & Handscroll Traditions (`33 Styles × 27 Palettes = 891 Combinations`)**:
-  - **`editorial-sketch`**, **`noir-woodcut`**, **`monolith-scale`**, **`hopper-cinema`** (Edward Hopper night city window), **`song-landscape-scroll`** (`《千里江山图》` Song-Dynasty horizontal handscroll), **`gouache-pastoral`** (Kazuo Oga hand-painted gouache sky & horizon), **`papercut-lightbox`** (backlit 8-layer paper-cut shadowbox), **`isometric-cutaway`** (*New Yorker* 4-room cross-section workflow), and **`clay-diorama`** (minimalist handmade polymer-clay & felt miniature) join the 24 museum minimalist traditions — automatically rendering **100% edge-to-edge full-bleed without safe-zone margins** in `--wordless` and `--mode inline`!
+- **Twelve Cross-Topic-Vetted Full-Bleed `5:2` Wordless CinemaScope & Craft Traditions (`36 Styles × 27 Palettes = 972 Combinations`)**:
+  - **`editorial-sketch`**, **`noir-woodcut`**, **`monolith-scale`**, **`hopper-cinema`** (Edward Hopper night city window), **`song-landscape-scroll`** (`《千里江山图》` Song-Dynasty horizontal handscroll), **`gouache-pastoral`** (Kazuo Oga hand-painted gouache sky & horizon), **`papercut-lightbox`** (backlit 8-layer paper-cut shadowbox), **`isometric-cutaway`** (*New Yorker* 4-room cross-section workflow), **`clay-diorama`** (minimalist handmade polymer-clay & felt miniature), **`pastel-chalk-grain`** (Shaun Tan Conté pastel chalk & charcoal cinema), **`firewatch-twilight`** (Olly Moss *Firewatch* 6-layer twilight ridge screenprint), and **`magritte-horizon`** (René Magritte 75%-open ocean/sky surreal horizon) join the 24 museum minimalist traditions — automatically rendering **100% edge-to-edge full-bleed without safe-zone margins** in `--wordless` and `--mode inline`!
 - **Pure 2-Element Sculptural Abstraction (`v8.0.1` · "神似而非形似")**: Hard-enforces museum-grade restraint in both Stage 1 art direction and AI editorial distillation — **at most 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival space, strictly banning literal prop-stuffing (gadgets, consoles, bowls, stacked UI bars, miniature furniture) so real article covers match the breathtaking cleanliness of the 24 style showcase templates.
 - **AI Chief Editorial Director & Atomic Line-Breaker (`v8.0`)**: Reads raw `.md` drafts or tweets semantically to distill symmetric, zero-sleaze 2-line hooks + bespoke physical-tension visual metaphors; built-in atomic CJK numeral-unit tokenizer prevents ever splitting numbers from units (`3 分钟`, `2000 人`, `10 万`).
 - **Persistent Brand Style & Curated Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**: Lock either **1 signature style** OR a **curated 2–3 style column trio** (`~/.x-minimal-visual/profile.json`). Every future post automatically routes within your locked visual identity (and `--variants 3` pitches your 3 locked favorites side-by-side) while crafting a fresh visual metaphor for each new headline.
@@ -112,14 +119,13 @@ Every banner is verified against X's outer crop bleed AND the bottom-left **`X �
 npx skills add rch618/x-minimal-visual
 ```
 
-### Option 2 · Clone Manually into Your Agent's Skills Directory
+### Option 2 · Install as a Native AI Plugin (Recommended for Antigravity / Claude Code) or Universal Skill
 
 ```bash
-# Antigravity:   ~/.gemini/config/skills/x-minimal-visual
-# OpenAI Codex:  ~/.codex/skills/x-minimal-visual
-# Claude Code:   ~/.claude/skills/x-minimal-visual
-# Universal:     ~/.agents/skills/x-minimal-visual
+# Native Antigravity AI Plugin (with logo card, routing rules & 3 modular sub-skills):
+git clone https://github.com/rch618/x-minimal-visual.git ~/.gemini/config/plugins/x-minimal-visual
 
+# Or Universal Standalone Skill (Codex / Claude Code / Cursor / Universal):
 git clone https://github.com/rch618/x-minimal-visual.git ~/.agents/skills/x-minimal-visual
 pip install pillow numpy
 ```

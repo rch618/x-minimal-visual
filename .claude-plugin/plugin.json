@@ -1,0 +1,20 @@
+{
+  "name": "x-minimal-visual",
+  "version": "11.0.0",
+  "description": "Full-Article Viral Editorial Visual AI Plugin for X (Twitter): 36 Curated Art Traditions (24 Minimalist Sculptural + 12 Full-Bleed 5:2 Wordless CinemaScope/Craft) x 27 Couture Palettes x 5 Cover Layouts + 4x Retina Vector Bookmark-Bait Inline Diagrams. Zero CJK/Latin font deformation.",
+  "author": {
+    "name": "rch618",
+    "url": "https://github.com/rch618"
+  },
+  "homepage": "https://github.com/rch618/x-minimal-visual",
+  "repository": "https://github.com/rch618/x-minimal-visual",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "x-articles",
+    "twitter-cover",
+    "editorial-illustration",
+    "vector-diagrams",
+    "minimalist-design",
+    "cinemascope"
+  ]
+}

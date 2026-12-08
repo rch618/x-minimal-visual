@@ -1,0 +1,18 @@
+{
+  "name": "x-minimal-visual",
+  "displayName": "X 长文极简与电影感视觉引擎",
+  "version": "11.0.0",
+  "description": "X（Twitter）长文与推文全套编辑级视觉插件：36 种严选画风（24 种极简雕塑 + 12 种 5:2 满幅无字宽银幕）× 27 套高定色板 × 4x 矢量零变形信息图。默认全自动智能匹配，支持 01-36 编号/中文名直选与个人招牌风格池锁定。",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "rch618",
+    "url": "https://github.com/rch618"
+  },
+  "homepage": "https://github.com/rch618/x-minimal-visual",
+  "repository": "https://github.com/rch618/x-minimal-visual",
+  "suggestedPrompts": [
+    "给这篇草稿自动匹配画风，配一套 5:2 封面和正文高收藏矢量信息图",
+    "用满幅无字电影画风给下面这段话生成一张 5:2 X 文章封面",
+    "把刚才这段方法论画成一张 4x 矢量零变形横向闭环流程图"
+  ]
+}
