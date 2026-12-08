@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 rch618 (https://github.com/rch618/x-minimal-visual)
-"""X Minimal Visual v9.0 — Full-Article Editorial Visual Suite (24 Traditions × 27 Palettes × Titled/Wordless Covers + Unified Section Inline Illustrations).
+"""X Minimal Visual v10.0 — Flagship Viral X-Article Visual Suite (27 Traditions × 27 Palettes × 4x Vector Bookmark-Bait Diagrams × 5 Cover Layouts).
 
-v9.0 Flagship Architecture:
-  - Three Cohesive Visual Modes (`--mode cover | wordless-cover | inline`, `--wordless`, and `--article-pack`):
-      1. Titled Hook Cover (`cover`): Stage 1 wordless minimalist art + Stage 2 `4x` Retina zero-deformation foundry typography.
-      2. Wordless Pure Cover (`wordless-cover` / `--wordless`): Golden-centered `5:2` (`1500x600`) or `16:9` pure minimalist cover
-         designed for X Article cards (which already display the H1 title below the image), keeping `0.00%` X-badge & bleed clearance.
-      3. Full-Article Unified Inline Suite (`--article-pack` / `--mode inline`): Parses every section of an `.md` article, locks ONE
-         unified `(style, palette)` visual anchor across the entire article, analyzes each section's concrete insight, and generates
-         non-repetitive Pure 2-Element inline illustrations (`16:9` / `3:2` / `5:2`) + illustrated Markdown + curatorial storyboard.
-  - Persistent Brand Style & Trio Pool Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`).
-  - 24 International & Oriental Minimalist Traditions × 27 Couture Color Palettes (`648` combinations).
-  - Pure 2-Element Sculptural Abstraction ("神似而非形似" — strictly zero literal gadget/prop clutter).
-  - 0.000% Font Deformation (`4x` Retina Foundry OpenType/VF) & 0.00% Desktop + Mobile (`358x143px`) Safe-Zone Pass.
+v10.0 Flagship Architecture (Grounded in Empirical Teardown of 30 Viral English X Articles up to 178K Bookmarks):
+  - 27 Minimalist & Viral Narrative Art Traditions × 27 Couture Palettes (`729` combinations):
+      Includes the 24 gallery minimalist traditions PLUS 3 high-bookmark English X-Article viral styles:
+      `editorial-sketch` (warm pen-and-watercolor conceptual metaphor sketch),
+      `noir-woodcut` (stark high-contrast B&W woodcut ink human-scale narrative), and
+      `monolith-scale` (cinematic dark monolith vs. tiny backlit human silhouette scale contrast).
+  - 4x Retina Vector Bookmark-Bait Inline Diagram Engine (`--mode diagram` & `--article-pack --inline-mode hybrid|diagram|art`):
+      Renders 100% zero-deformation CJK/Latin vector diagrams (`flow-loop`, `hub-spoke`, `split-compare`, `matrix-2x2`) in 1 second
+      using the article's exact locked couture palette (warm paper or obsidian ground + crisp rules + 1 jewel-spark focal accent).
+  - 5 Cover Layout Modes (`--layout`):
+      `classic-left`, `editorial-split`, `cinematic-right`, PLUS `workflow-split` (Anthropic-style left serif hook + right vector
+      dashed workflow schematic) and `showcase-wall` (Amir-style left bold hook + right tilted masonry gallery wall of real works).
+  - Golden-Centered Wordless Pure Covers (`--wordless`) & Smart Hybrid Full-Article Visual Suites (`--article-pack`).
 """
 
 from __future__ import annotations
@@ -36,10 +37,13 @@ import sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import diagram_engine as de
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_ROOT / "assets"
-VERSION = "9.0.0"
+VERSION = "10.0.0"
 PROFILE_PATH = Path(os.environ.get("X_MINIMAL_VISUAL_PROFILE", str(Path.home() / ".x-minimal-visual" / "profile.json")))
 
 
@@ -755,10 +759,52 @@ STYLE_PRESETS: dict[str, dict] = {
             "paper, casting an engraved cross-hatched shadow beside ONE solid matte sealing-wax crimson sphere"
         ),
     },
+    "editorial-sketch": {
+        "typo": "serif-medium",
+        "palette": "kinfolk-oat",
+        "art_style": (
+            "*The New Yorker* × Greg Isenberg hand-drawn architectural fountain-pen & light watercolor concept sketch (`钢笔淡彩脑洞概念手绘`): "
+            "fine sepia-black fountain-pen ink outlines (`0.45pt`) with delicate hand cross-hatching and translucent warm ochre/terracotta "
+            "watercolor wash on warm cream cotton sketchbook paper, turning an abstract mental model into one witty, instantly understood object."
+        ),
+        "default_metaphor": (
+            "A witty hand-drawn fountain-pen and warm watercolor editorial sketch on cream cotton paper: an open wooden card-catalog "
+            "drawer sliding smoothly out of a clean architectural archive block, holding neatly tabbed manila folders glowing with "
+            "a soft warm amber-terracotta watercolor wash"
+        ),
+    },
+    "noir-woodcut": {
+        "typo": "serif-medium",
+        "palette": "gallery-mono",
+        "art_style": (
+            "Frans Masereel × Dan Koe stark high-contrast monochrome pen-and-ink woodcut engraving (`高反差黑白木刻叙事`): "
+            "deep velvet obsidian ink blacks (`#101113`) carved by razor-crisp white parallel woodcut hatching lines (`#F6F5F2`) with "
+            "zero muddy mid-grey wash, introducing contemplative human-scale presence (a lone figure seen from behind or an expressive gaze)."
+        ),
+        "default_metaphor": (
+            "A stark high-contrast black-and-white woodcut pen-and-ink engraving: a lone contemplative figure seen from behind "
+            "standing calmly at the luminous threshold of a tall dark forest clearing, rendered purely in bold carved black ink "
+            "and crisp white woodcut hatching lines"
+        ),
+    },
+    "monolith-scale": {
+        "typo": "sans-light",
+        "palette": "eclipse-obsidian",
+        "art_style": (
+            "Denis Villeneuve × Tadao Ando monumental atmospheric dark-mode scale contrast (`暗黑巨物尺度反差`): "
+            "a colossal, awe-inspiring dark architectural monolith, portal, or swirling storm-eye towering in misty obsidian space, "
+            "contrasted at its glowing base threshold against ONE tiny, razor-sharp backlit solitary human silhouette casting a calm reflection."
+        ),
+        "default_metaphor": (
+            "In vast atmospheric deep obsidian space, a towering monolithic dark stone portal split by a razor-thin vertical seam "
+            "of warm amber-white light at its base, before which stands ONE tiny backlit human silhouette reflected on wet dark stone"
+        ),
+    },
 }
 
-LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right"]
-VISUAL_MODES = ["cover", "wordless-cover", "inline"]
+LAYOUT_MODES = ["classic-left", "editorial-split", "cinematic-right", "workflow-split", "showcase-wall"]
+VISUAL_MODES = ["cover", "wordless-cover", "inline", "diagram"]
+DIAGRAM_TYPES = ["flow-loop", "hub-spoke", "split-compare", "matrix-2x2"]
 
 TYPO_STYLES = ["serif-light", "serif-medium", "sans-light", "sans-normal", "sans-medium"]
 
@@ -1901,7 +1947,7 @@ You are the **Editorial Illustrator** (in the tradition of *The New Yorker*, Chr
   4. **100% Seamless Ground Continuity**: Keep the `{pal['bg']}` background completely uniform across the entire canvas with ZERO dark box, ZERO vignette halo, and ZERO tonal seam around the object.
 
 ### 3. Absolute Hard Constraints
-1. **STRICTLY ZERO TEXT OR DIGITS ANYWHERE**: Render **NO Chinese characters, NO English letters, NO Arabic numerals (`0-9`, `%`), NO labels, NO signatures, NO watermarks** anywhere in the image! Express numbers/ratios purely through physical object count, proportion, or geometry!
+1. **NO HEADLINE TEXT OR CHINESE CHARACTERS IN ARTWORK**: Render **STRICTLY ZERO Chinese/CJK characters, ZERO headlines, ZERO watermarks, ZERO signatures** anywhere! (Exception ONLY if the style is `editorial-sketch` AND the metaphor explicitly names 1–4 short English folder/file tabs such as `SKILL.md` or `AGENTS.md`; in all other styles, render **100% ZERO letters or digits anywhere**!)
 2. **PURE 2-ELEMENT SCULPTURAL ABSTRACTION (NEVER LITERAL PROP-STUFFING)**: Preserve 100% of the style's pure gallery elegance with **AT MOST 2 clean sculptural/printmaker elements** (e.g., layered contour + 1 pin, 1 frosted glass slab + 1 sphere, 1 scored paper fold unveiling color, 1 mineral mist arc + 1 flying silk ribbon, 1 wireframe structure + 1 solid core). **NEVER stuff literal real-world gadgets, mixing consoles, appliances, bars, heavy kitchen bowls, miniature chair rows, or traditional pavilions** onto an abstract minimalist style — echo the headline through **structural & poetic resemblance ("神似而非形似")**, never cluttered literal illustrations!
 3. **NO BORDERS OR MOCKUPS**: Full-bleed edge-to-edge seamless `{pal['bg']}` surface (not a poster lying on a table, no outer frame), with generous breathing room above `y = 31%` and below `y = 67%` so nothing touches the crop edge.
 4. Save the `1536x1024` PNG straight to `{master_out_path}`.
@@ -2171,6 +2217,33 @@ SEMANTIC_ARCHETYPES: list[dict] = [
         "metaphor": (
             "On Kawase Hasui twilight-indigo mulberry washi paper (#17263A), three gentle bokashi woodblock wave gradations leading "
             "toward a solitary carved dark promontory holding ONE warm glowing lantern-vermilion spark (#EE6A3E) reflected on calm water"
+        ),
+    },
+    {
+        "keys": ("文件夹", "大脑", "抽屉", "手绘", "笔记库", "知识库", "memory", "taste", "agents.md", "skill.md", "second brain", "playbook"),
+        "style": "editorial-sketch",
+        "palette": "kinfolk-oat",
+        "metaphor": (
+            "On warm cream sketchbook cotton paper (#F3EEE5), a crisp fountain-pen ink and light ochre/terracotta watercolor concept sketch "
+            "of a sleek wooden card-catalog drawer sliding open to reveal neatly organized tabbed folders highlighted with warm terracotta wash (#D45B3E)"
+        ),
+    },
+    {
+        "keys": ("独处", "深度工作", "书桌", "清晨", "专注", "一人公司", "写作", "deep work", "routine", "solopreneur", "writer", "monk mode"),
+        "style": "noir-woodcut",
+        "palette": "gallery-mono",
+        "metaphor": (
+            "On deep obsidian ground (#101113), a stark monochrome black-and-white woodcut ink engraving of a lone creator seen from behind "
+            "at a quiet lamplit desk facing a clean glowing sheet, carved purely in crisp white hatching lines (#F6F5F2)"
+        ),
+    },
+    {
+        "keys": ("巨变", "终结", "风暴", "新纪元", "大变局", "范式", "颠覆", "storm", "era ending", "monolith", "paradigm", "singularity"),
+        "style": "monolith-scale",
+        "palette": "eclipse-obsidian",
+        "metaphor": (
+            "In vast atmospheric cosmos obsidian (#0C0E12), a towering dark architectural monolith split at its base by a radiant "
+            "vertical threshold of warm amber-ivory light (#F59E0B), with ONE tiny backlit solitary human silhouette standing calmly before it"
         ),
     },
 ]
@@ -2766,6 +2839,21 @@ def render_master_lookbook(
 # ---------------------------------------------------------------------------
 # Single-Variant Execution Helper (Enables Parallel `--variants 2/3`)
 # ---------------------------------------------------------------------------
+def _collect_gallery_images(gallery_dir: Path | None) -> list[Path]:
+    """Collect clean sample images for `--layout showcase-wall` (excluding *_qa.png and *_storyboard.png)."""
+    search_dir = gallery_dir.expanduser().resolve() if gallery_dir else (ASSETS_DIR / "showcase_examples")
+    if not search_dir.exists():
+        search_dir = ASSETS_DIR / "showcase_examples"
+    imgs: list[Path] = []
+    for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
+        for p in sorted(search_dir.glob(ext)):
+            low = p.name.lower()
+            if any(skip in low for skip in ("_safezone_qa", "qa_", "storyboard", "lookbook", "swatch", "_art_master")):
+                continue
+            imgs.append(p)
+    return imgs[:12]
+
+
 def _execute_one_variant(
     *,
     codex_exe: Path | None,
@@ -2780,6 +2868,9 @@ def _execute_one_variant(
     typo_style: str,
     layout: str,
     visual_mode: str = "cover",
+    diagram_spec: dict | None = None,
+    gallery_dir: Path | None = None,
+    workflow_labels: list[str] | None = None,
     series_lock_note: str | None = None,
     inline_caption: str | None = None,
     eyebrow: str | None,
@@ -2793,6 +2884,78 @@ def _execute_one_variant(
     timeout: int,
     safe_zone_check: bool,
 ) -> list[dict]:
+    # Fast Pure-Vector Paths (v10.0: 0s AI wait, 100% crisp vector diagram / workflow-split / showcase-wall!)
+    if visual_mode == "diagram":
+        d_spec = diagram_spec or {
+            "diagram_type": "flow-loop",
+            "pill_tag": "核心流程",
+            "takeaway_title": hook_title.replace("\n", " "),
+            "highlight": highlight,
+            "nodes": [
+                {"title": "输入文稿", "desc": sub_hook or "读取原始长文内容"},
+                {"title": "结构拆解", "desc": "提炼章节核心机制"},
+                {"title": "矢量成图", "desc": "同色盘零变形直出"},
+            ],
+        }
+        results = []
+        for rk in targets:
+            sp = RATIO_SPECS[rk]
+            out_file = out_dir / f"{base_name}_{sp['suffix']}.png"
+            de.render_editorial_diagram(
+                spec=d_spec,
+                pal=pal,
+                width=sp["width"],
+                height=sp["height"],
+                load_font_pair=load_editorial_font_pair,
+                measure_line=measure_minimalist_line,
+                render_line=render_minimalist_line,
+                out_path=out_file,
+            )
+            results.append({"banner": str(out_file), "ratio": rk, "mode": "diagram"})
+        return results
+
+    if visual_mode == "cover" and layout in ("workflow-split", "showcase-wall") and not composite_only:
+        results = []
+        gal_imgs = _collect_gallery_images(gallery_dir) if layout == "showcase-wall" else []
+        for rk in targets:
+            sp = RATIO_SPECS[rk]
+            out_file = out_dir / f"{base_name}_{sp['suffix']}.png"
+            if layout == "workflow-split":
+                vec_art = de.build_workflow_split_cover_art(
+                    sp["width"],
+                    sp["height"],
+                    pal,
+                    labels=workflow_labels,
+                    load_font_pair=load_editorial_font_pair,
+                    measure_line=measure_minimalist_line,
+                    render_line=render_minimalist_line,
+                )
+            else:
+                vec_art = de.build_showcase_wall_cover_art(
+                    sp["width"],
+                    sp["height"],
+                    pal,
+                    gallery_images=gal_imgs,
+                )
+            composite_foundry_typography_onto_art(
+                vec_art,
+                pal=pal,
+                typo_style=typo_style,
+                layout="classic-left",
+                eyebrow=eyebrow,
+                hook_title=hook_title,
+                highlight=highlight,
+                sub_hook=sub_hook,
+                byline=byline,
+                out_path=out_file,
+            )
+            rec = {"banner": str(out_file), "ratio": rk, "mode": visual_mode, "layout": layout}
+            if safe_zone_check:
+                qa_file = out_dir / f"{base_name}_{sp['suffix']}_safezone_qa.png"
+                rec["qa"] = verify_and_render_safe_zone_qa(out_file, qa_file, ratio_label=rk, is_wordless=False)
+            results.append(rec)
+        return results
+
     art_master_path = composite_only.expanduser().resolve() if composite_only else (out_dir / f"{base_name}_art_master.png")
 
     if not composite_only:
@@ -3086,6 +3249,36 @@ _INLINE_POSTURE_ARCHETYPES = [
 ]
 
 
+def _heuristic_section_diagram_spec(sec: dict, idx_p: int, insight: str) -> dict:
+    """Construct a clean structured diagram_spec from a section's sentences when running --no-llm-plan fallback."""
+    txt = sec["clean_text"]
+    sents = [s.strip() for s in re.split(r"[。！？!?;\n]+", txt) if len(s.strip()) >= 6]
+    if any(k in (sec["heading"] + txt) for k in ("改前", "改后", "对比", "反过来", "之前", "之后", "差距")):
+        l_items = [_distill_clean_clause(s, 18.0) for s in sents[:2] if _distill_clean_clause(s, 18.0)] or ["堆砌过多具象元素，画面拥挤", "标题过长压小字号，缺乏重点"]
+        r_items = [_distill_clean_clause(s, 18.0) for s in sents[-2:] if _distill_clean_clause(s, 18.0)] or ["最多只留两个干净元素，气韵留白", "双行短标题配合单点高亮，一眼抓人"]
+        return {
+            "diagram_type": "split-compare",
+            "pill_tag": "前后对比",
+            "takeaway_title": insight,
+            "left": {"title": "优化前 · 常见误区", "items": l_items},
+            "right": {"title": "优化后 · 极简法则", "items": r_items},
+        }
+    nodes = []
+    for s in sents[:4]:
+        cl = _distill_clean_clause(s, 14.0)
+        if cl:
+            parts = [p.strip() for p in re.split(r"[，,：:]", cl, maxsplit=1) if p.strip()]
+            nodes.append({"title": parts[0][:8], "desc": parts[1][:18] if len(parts) > 1 else cl[:18]})
+    while len(nodes) < 3:
+        nodes.append({"title": f"关键动作 {len(nodes)+1}", "desc": sec["heading"][:16]})
+    return {
+        "diagram_type": "flow-loop" if idx_p % 2 == 0 else "hub-spoke",
+        "pill_tag": "核心拆解",
+        "takeaway_title": insight,
+        "nodes": nodes[:4],
+    }
+
+
 def fallback_article_visual_plan(
     parsed_doc: dict,
     *,
@@ -3093,8 +3286,9 @@ def fallback_article_visual_plan(
     style_key: str,
     pal: dict,
     max_inline: int = 4,
+    inline_mode: str = "hybrid",
 ) -> dict:
-    """Deterministic content-aware cover + per-section inline visual plan locked to one unified style & palette."""
+    """Deterministic content-aware cover + per-section hybrid (diagram vs art) visual plan locked to one unified style & palette."""
     base_auto = auto_plan_from_tweet(full_md_text, is_markdown=True)
     hook_title = base_auto["hook_title"]
     sub_hook = base_auto["sub_hook"]
@@ -3110,7 +3304,6 @@ def fallback_article_visual_plan(
     if len(secs) <= max_inline:
         picked = secs
     else:
-        # Pick evenly distributed high-substance sections across the narrative arc
         idxs = sorted({min(len(secs) - 1, round(i * (len(secs) - 1) / max(1, max_inline - 1))) for i in range(max_inline)})
         picked = [secs[i] for i in idxs]
 
@@ -3120,14 +3313,19 @@ def fallback_article_visual_plan(
         posture_name, posture_guide = _INLINE_POSTURE_ARCHETYPES[idx_p % len(_INLINE_POSTURE_ARCHETYPES)]
         sents = [s.strip() for s in re.split(r"[。！？!?;\n]+", sec["clean_text"]) if s.strip()]
         best_s = max(sents, key=_score_hook_sentence) if sents else sec["heading"]
-        insight = _distill_clean_clause(best_s, max_units=22.0) or sec["heading"]
-        insight = insight.replace("大白话", "日常口语")
+        insight = (_distill_clean_clause(best_s, max_units=22.0) or sec["heading"]).replace("大白话", "日常口语")
+
+        is_story = any(k in (sec["heading"] + sec["clean_text"][:120]) for k in ("回忆", "那年", "小时候", "故事", "深夜", "心情"))
+        use_diag = (inline_mode == "diagram") or (inline_mode == "hybrid" and not is_story)
+
         inline_plans.append(
             {
                 "sec_id": sec["sec_id"],
                 "heading": sec["heading"],
+                "kind": "diagram" if use_diag else "art",
                 "content_insight": insight,
                 "composition_posture": posture_name,
+                "diagram_spec": _heuristic_section_diagram_spec(sec, idx_p, insight) if use_diag else None,
                 "metaphor": (
                     f"On seamless `{pal['bg']}` ground, {posture_guide.format(spark=pal['spark'])}. "
                     f"Express the section insight «{sec['heading']}: {insight}» strictly in `{style_key}` medium ({style_medium}) "
@@ -3141,6 +3339,7 @@ def fallback_article_visual_plan(
         "hook_title": hook_title,
         "highlight": highlight,
         "sub_hook": sub_hook,
+        "workflow_labels": ["draft.md", "stage 1", "stage 2", "verify"],
         "titled_cover_metaphor": titled_meta,
         "wordless_cover_metaphor": wordless_meta,
         "inline_plans": inline_plans,
@@ -3155,61 +3354,71 @@ def distill_article_visual_plan(
     style_key: str,
     pal: dict,
     max_inline: int = 4,
-    timeout: int = 65,
+    inline_mode: str = "hybrid",
+    timeout: int = 75,
 ) -> dict | None:
-    """v9.0 AI Chief Editorial Director for Full Articles: analyzes the whole article + every section to design a unified cover & inline suite."""
+    """v10.0 AI Chief Editorial Director: plans covers + smartly routes sections between 4x Vector Bookmark-Bait Diagrams & Unified Art."""
     if not codex_exe or not parsed_doc["sections"]:
         return None
 
     style_info = STYLE_PRESETS[style_key]
     sections_dump = []
     for sec in parsed_doc["sections"]:
-        sections_dump.append(
-            f"[sec_id={sec['sec_id']}] Heading: {sec['heading']}\nContent: {sec['clean_text'][:520]}"
-        )
+        sections_dump.append(f"[sec_id={sec['sec_id']}] Heading: {sec['heading']}\nContent: {sec['clean_text'][:560]}")
     sections_block = "\n\n".join(sections_dump[:10])
     target_k = min(max_inline, len(parsed_doc["sections"]))
 
-    prompt = f"""You are the Chief Editorial Art Director of *The New Yorker* × *Monocle* × *Kinfolk*.
-Analyze the user's complete Markdown X Long-Form Article below and output ONLY a single valid JSON object (no markdown fences, no commentary) planning a **100% Unified-Style Full-Article Visual Suite**:
-1) Titled Hook Cover + Wordless Pure Cover (`5:2`), AND
-2) `{target_k}` Section-Specific Inline Editorial Illustrations (`16:9`) matched to the article's key sections!
+    mode_rule = {
+        "diagram": 'ALL selected inline sections MUST use `"kind": "diagram"` with a complete `"diagram_spec"`.',
+        "art": 'ALL selected inline sections MUST use `"kind": "art"` with a Pure 2-Element `"metaphor"`.',
+        "hybrid": (
+            'SMART HYBRID ROUTING (grounded in 100K-bookmark X Articles): '
+            'For sections explaining mechanisms, workflows, steps, architecture, rules, comparisons, or how-to usage, set `"kind": "diagram"` and build a high-signal `"diagram_spec"` that readers will screenshot & bookmark! '
+            'ONLY set `"kind": "art"` for personal anecdotes, emotional turning points, or atmospheric narrative sections. Skip trivial 2-line disclaimers.'
+        ),
+    }[inline_mode]
 
-### LOCKED UNIFIED VISUAL DNA (EVERY COVER & INLINE IMAGE MUST SHARE THIS EXACT STYLE & PALETTE)
+    prompt = f"""You are the Chief Editorial Art Director of *The New Yorker* × Anthropic × Greg Isenberg's viral X Articles studio.
+Analyze the Markdown X Long-Form Article below and output ONLY a single valid JSON object (no markdown fences, no commentary) planning a **Unified-Palette Full-Article Visual Suite**:
+
+### LOCKED UNIFIED VISUAL DNA
 - Unified Style Preset: `{style_key}` — {style_info['art_style']}
-- Seamless Ground Hex: `{pal['bg']}` ({pal['ground_prompt']})
-- Structural Co-Star & Shadow Hexes: `{pal['co_star']}` / `{pal['ink']}`
-- Single Focal Jewel-Spark Hex: `{pal['spark']}`
+- Seamless Ground Hex: `{pal['bg']}` | Structural Hex: `{pal['co_star']}` / `{pal['ink']}` | Single Jewel-Spark Hex: `{pal['spark']}`
 
-### CRITICAL ART-DIRECTION & COPY RULES
-1. **Cover Typography (`"hook_title"`, `"highlight"`, `"sub_hook"`)**:
-   - `"hook_title"`: 2 balanced Chinese lines separated by `\\n` (**6–9 chars/line**, atomic numbers+units like `24 种`, `4000 多万`, `3 分钟` NEVER split across lines; zero clickbait; NEVER output the word `大白话`).
-   - `"highlight"`: Exact key number+unit or 2–4 char focal word inside `"hook_title"` printed in `{pal['spark']}`.
-   - `"sub_hook"`: 1 calm, complete 12–20 char Chinese takeaway sentence (NEVER output `大白话`).
-2. **Wordless Pure Cover (`"wordless_cover_metaphor"`)**:
-   - 40–60 word English brief for a **100% WORDLESS, GOLDEN-CENTERED (`x=35%..67%, y=33%..65%`) iconic cover artwork** on seamless `{pal['bg']}` ground (keeping bottom-left `x=0%..29%` empty for X's badge). Must embody the entire article's core thesis with **AT MOST 2 pure sculptural elements** native to `{style_key}` so it stands alone powerfully underneath X's native article title card!
-3. **Titled Cover (`"titled_cover_metaphor"`)**:
-   - 35–55 word English brief for the right-side (`x=55%..80%, y=33%..66%`) Pure 2-Element sculpture echoing `"hook_title"` and `"highlight"`.
-4. **Section-Specific Unified Inline Illustrations (`"inline_plans"`, select exactly `{target_k}` best sections in ascending `sec_id` order)**:
-   - Read each selected section's actual argument/story/mechanism!
-   - `"sec_id"`: Integer matching `[sec_id=...]`.
-   - `"content_insight"`: 1 crisp Chinese sentence (14–26 chars, zero `大白话`) stating the exact insight, mechanism, contrast, or turning point of THAT section.
-   - `"composition_posture"`: Assign a **DIFFERENT visual posture** to each inline image (`"dual-split-contrast"`, `"stepped-progression"`, `"macro-focal-equilibrium"`, `"veiled-threshold-reveal"`, `"converging-focus"`) so consecutive inline illustrations NEVER look repetitive!
-   - `"metaphor"`: 40–65 word English brief centered in `x=28%..72%, y=24%..76%` on seamless `{pal['bg']}` ground, using **ONLY `{style_key}` medium/lighting/palette** and **AT MOST 2 pure sculptural forms ("神似而非形似")** to visualize THAT section's `"content_insight"`, placing `{pal['spark']}` strictly on the single focal climax. **STRICTLY FORBID literal gadgets, computer screens, mixing consoles, bowls, UI bars, icons, or ANY text/digits!**
+### 1. Cover Plan Rules
+- `"hook_title"`: 2 balanced Chinese lines separated by `\\n` (**6–9 chars/line**, atomic numbers+units like `27 种`, `4000 多万` NEVER split; zero clickbait; NEVER write the word `大白话`).
+- `"highlight"`: Exact substring inside `"hook_title"` printed in `{pal['spark']}`.
+- `"sub_hook"`: 1 calm, complete 12–20 char Chinese takeaway sentence (no trailing period, zero `大白话`).
+- `"workflow_labels"`: 4 ultra-short schematic tokens (`["input", "stage1", "stage2", "output"]`, <=10 chars each) for Anthropic-style `workflow-split` cover.
+- `"wordless_cover_metaphor"`: 40–60 word English brief for a golden-centered (`x=35%..67%, y=33%..65%`) iconic cover in `{style_key}` (keeping bottom-left `x=0%..29%` empty for X's badge).
+- `"titled_cover_metaphor"`: 35–55 word English brief for right-side (`x=55%..80%, y=33%..66%`) Pure 2-Element sculpture in `{style_key}`.
+
+### 2. Section Inline Plan Rules (`"inline_plans"`, pick up to `{target_k}` highest-value sections in ascending `sec_id` order)
+- {mode_rule}
+- NEVER use the forbidden phrase `大白话` anywhere in any field (use `日常口语` or `平时说话` instead).
+- When `"kind" == "diagram"`, provide `"diagram_spec"` choosing the best `"diagram_type"` among:
+  1. `"flow-loop"`: `{{"diagram_type": "flow-loop", "pill_tag": "3-4字标签", "takeaway_title": "左上角一句直给核心结论(14-24字)", "highlight": "结论内2-4字高亮词", "highlight_index": 2, "loop_label": "可选底部闭环说明(无闭环则留空字符串)", "nodes": [{{"title": "短标题(4-7字)", "desc": "具体说明(10-18字)"}}]}}` (3 or 4 nodes)
+  2. `"hub-spoke"`: `{{"diagram_type": "hub-spoke", "pill_tag": "架构拆解", "takeaway_title": "左上角一句结论(14-24字)", "highlight": "高亮词", "inputs": [{{"title": "输入/模块名", "desc": "一句话作用"}}], "core": {{"title": "核心中枢(4-7字)", "desc": "中枢机制说明(10-20字)"}}, "output": {{"title": "最终结果(4-6字)", "items": ["结果要点1", "结果要点2", "结果要点3"]}}}}` (2-4 inputs)
+  3. `"split-compare"`: `{{"diagram_type": "split-compare", "pill_tag": "前后对比", "takeaway_title": "左上角一句反差结论(14-24字)", "highlight": "高亮词", "left": {{"title": "踩坑前 / 传统做法", "items": ["痛点1(10-18字)", "痛点2", "痛点3"]}}, "right": {{"title": "优化后 / 新做法", "items": ["优势1(10-18字)", "优势2", "优势3"]}}}}`
+  4. `"matrix-2x2"`: `{{"diagram_type": "matrix-2x2", "pill_tag": "策略矩阵", "takeaway_title": "左上角一句结论", "highlight": "高亮词", "highlight_index": 3, "quadrants": [{{"title": "象限名", "badge": "短标签", "desc": "12-22字说明"}}]}}` (exact 4 quadrants)
+- Rotate `"diagram_type"` across sections so consecutive diagrams NEVER use the exact same layout!
+- When `"kind" == "art"`, provide a 40–60 word Pure 2-Element English `"metaphor"` centered in `x=28%..72%, y=24%..76%` in `{style_key}` (strictly zero text/gadgets).
 
 ### Output JSON Schema (output ONLY raw valid JSON)
 {{
   "hook_title": "第一行短句，\\n第二行短句",
   "highlight": "焦点词",
   "sub_hook": "平实完整的一句副标",
-  "wordless_cover_metaphor": "On seamless {pal['bg']} ground, centered in x=35%..67%, ...",
-  "titled_cover_metaphor": "On seamless {pal['bg']} ground, inside x=55%..80%, ...",
+  "workflow_labels": ["输入草稿", "无字底图", "真字库", "零变形"],
+  "wordless_cover_metaphor": "On seamless {pal['bg']} ground, ...",
+  "titled_cover_metaphor": "On seamless {pal['bg']} ground, ...",
   "inline_plans": [
     {{
       "sec_id": 1,
+      "kind": "diagram",
       "content_insight": "该章节核心内容解析一句话",
-      "composition_posture": "dual-split-contrast",
-      "metaphor": "On seamless {pal['bg']} ground, centered in x=28%..72%, ..."
+      "diagram_spec": {{"diagram_type": "flow-loop", "pill_tag": "核心机制", "takeaway_title": "...", "highlight": "...", "highlight_index": 2, "loop_label": "", "nodes": [{{"title": "...", "desc": "..."}}]}},
+      "metaphor": ""
     }}
   ]
 }}
@@ -3244,7 +3453,8 @@ H1 Title: {parsed_doc['h1_title'] or '(untitled)'}
         m_json = re.search(r"\{.*\}", raw_out, flags=re.DOTALL)
         if not m_json:
             return None
-        data = json.loads(m_json.group(0))
+        raw_clean = m_json.group(0).replace("大白话", "日常口语")
+        data = json.loads(raw_clean)
         if not isinstance(data, dict) or not isinstance(data.get("inline_plans"), list) or not data["inline_plans"]:
             return None
         sec_by_id = {s["sec_id"]: s for s in parsed_doc["sections"]}
@@ -3253,16 +3463,30 @@ H1 Title: {parsed_doc['h1_title'] or '(untitled)'}
             if not isinstance(item, dict):
                 continue
             sid = item.get("sec_id")
-            if sid in sec_by_id and item.get("metaphor"):
-                valid_inlines.append(
-                    {
-                        "sec_id": sid,
-                        "heading": sec_by_id[sid]["heading"],
-                        "content_insight": str(item.get("content_insight") or sec_by_id[sid]["heading"]).replace("大白话", "日常口语").strip(),
-                        "composition_posture": str(item.get("composition_posture") or "centered-sculpture").strip(),
-                        "metaphor": str(item["metaphor"]).strip(),
-                    }
-                )
+            if sid not in sec_by_id:
+                continue
+            kind = str(item.get("kind") or "diagram").lower()
+            if inline_mode == "diagram":
+                kind = "diagram"
+            elif inline_mode == "art":
+                kind = "art"
+            dspec = item.get("diagram_spec") if isinstance(item.get("diagram_spec"), dict) else None
+            meta_str = str(item.get("metaphor") or "").strip()
+            if kind == "diagram" and not dspec:
+                dspec = _heuristic_section_diagram_spec(sec_by_id[sid], len(valid_inlines), str(item.get("content_insight") or sec_by_id[sid]["heading"]))
+            if kind == "art" and not meta_str:
+                meta_str = STYLE_PRESETS[style_key]["default_metaphor"]
+            valid_inlines.append(
+                {
+                    "sec_id": sid,
+                    "heading": sec_by_id[sid]["heading"],
+                    "kind": kind,
+                    "content_insight": str(item.get("content_insight") or sec_by_id[sid]["heading"]).strip(),
+                    "composition_posture": (dspec.get("diagram_type", "flow-loop") if kind == "diagram" and dspec else str(item.get("composition_posture") or "centered-sculpture")),
+                    "diagram_spec": dspec,
+                    "metaphor": meta_str,
+                }
+            )
         if not valid_inlines:
             return None
         data["inline_plans"] = valid_inlines[:max_inline]
@@ -3283,30 +3507,40 @@ def render_article_storyboard(
     pal: dict,
     wordless_cover: Path | None,
     titled_cover: Path | None,
+    workflow_cover: Path | None = None,
+    showcase_cover: Path | None = None,
     inline_records: list[dict],
 ) -> Path:
-    """Compile a museum-grade Full-Article Visual Storyboard showing covers + section-parsed inline illustrations."""
+    """Compile a museum-grade Full-Article Visual Storyboard showing covers + section-parsed inline diagrams/illustrations."""
     board_w = 2480
     pad_x = 84
     inner_w = board_w - pad_x * 2
 
-    covers = []
+    covers: list[tuple[str, Path]] = []
     if wordless_cover and wordless_cover.exists():
         covers.append(("COVER A  ·  无字纯视觉封面 (--wordless · 适配 X 原生标题卡片)", wordless_cover))
     if titled_cover and titled_cover.exists():
         covers.append(("COVER B  ·  4× 真字库钩子标题封面 (零变形矢量叠印)", titled_cover))
+    if workflow_cover and workflow_cover.exists():
+        covers.append(("COVER C  ·  左字右机制流程图封面 (--layout workflow-split)", workflow_cover))
+    if showcase_cover and showcase_cover.exists():
+        covers.append(("COVER D  ·  左字右倾斜作品集墙封面 (--layout showcase-wall)", showcase_cover))
 
-    # Measure dynamic vertical layout
+    # Measure dynamic vertical layout (supports 1..4 covers cleanly in 2-col grid)
     y_cursor = 236
     cover_boxes: list[tuple[int, int, int, int, str, Path]] = []
-    if len(covers) == 2:
+    if len(covers) >= 2:
         gap_c = 48
+        gap_cy = 78
         cw = (inner_w - gap_c) // 2
         ch = int(round(cw * 0.40))
+        rows_c = math.ceil(len(covers) / 2)
         for ci, (clbl, cp) in enumerate(covers):
-            cx = pad_x + ci * (cw + gap_c)
-            cover_boxes.append((cx, y_cursor, cw, ch, clbl, cp))
-        y_cursor += ch + 86
+            rc, cc = divmod(ci, 2)
+            cx = pad_x + cc * (cw + gap_c)
+            cy = y_cursor + rc * (ch + gap_cy)
+            cover_boxes.append((cx, cy, cw, ch, clbl, cp))
+        y_cursor += rows_c * (ch + gap_cy) - gap_cy + 86
     elif len(covers) == 1:
         cw = min(1560, inner_w)
         ch = int(round(cw * 0.40))
@@ -3355,7 +3589,7 @@ def render_article_storyboard(
         bd, float(pad_x), 96.0, disp_title, cjk_title_f, lat_title_f, 44,
         cjk_track_em=0.04, ink_rgba=(245, 243, 238, 252), spark_rgba=spark_rgb, highlight=None,
     )
-    sub_info = f"全篇统一画风锚定：{style_key} × {pal_key}  ·  封面 ({len(covers)} 版) + 章节内容解析内页配图 ({len(inline_records)} 幅)  ·  2 元素纯雕塑克制"
+    sub_info = f"全篇统一画风锚定：{style_key} × {pal_key}  ·  封面 ({len(covers)} 版) + 智能分流内页视觉 ({len(inline_records)} 幅)  ·  零变形真字库矢量制版"
     render_minimalist_line(
         bd, float(pad_x), 162.0, sub_info, cjk_sub_f, lat_sub_f, 22,
         cjk_track_em=0.04, ink_rgba=(152, 158, 170, 230), spark_rgba=spark_rgb, highlight=f"{style_key} × {pal_key}",
@@ -3387,13 +3621,14 @@ def render_article_storyboard(
         div_y = inline_boxes[0][1] - 44
         render_minimalist_line(
             bd, float(pad_x), float(div_y),
-            "正文内页配图  ·  逐节语义内容解析 × 同色盘统一极简画风",
+            "正文内页配图  ·  逐节智能分流（4× 矢量信息框图 × 极简意象插画）× 同色盘统一视觉",
             cjk_cap_b, lat_cap_b, 21, cjk_track_em=0.05,
-            ink_rgba=(188, 194, 206, 240), spark_rgba=spark_rgb, highlight="同色盘统一极简画风",
+            ink_rgba=(188, 194, 206, 240), spark_rgba=spark_rgb, highlight="同色盘统一视觉",
         )
         for idx_i, (ix0, iy0, iw0, ih0, rec) in enumerate(inline_boxes, start=1):
             _paste_card(ix0, iy0, iw0, ih0, Path(rec["image"]), accent_border=False)
-            h_line = f"INLINE {idx_i:02d}  ·  章节：《{_distill_clean_clause(rec['heading'], max_units=18.0)}》"
+            k_lbl = "矢量信息框图" if rec.get("inline_kind") == "diagram" else "极简意象插画"
+            h_line = f"INLINE {idx_i:02d} [{k_lbl}]  ·  章节：《{_distill_clean_clause(rec['heading'], max_units=15.0)}》"
             i_line = f"内容解析：{_distill_clean_clause(rec['content_insight'], max_units=28.0)}"
             render_minimalist_line(
                 bd, float(ix0 + 4), float(iy0 + ih0 + 14), h_line, cjk_cap_b, lat_cap_b, 21,
@@ -3474,30 +3709,39 @@ def main() -> int:
         "--mode",
         choices=VISUAL_MODES,
         default="cover",
-        help="Visual mode: cover (titled hook cover, default), wordless-cover (centered pure cover), or inline (centered article section illustration)",
+        help="Visual mode: cover (titled hook cover, default), wordless-cover (centered pure cover), inline (centered section art), or diagram (4x Retina vector bookmark-bait diagram)",
     )
     parser.add_argument("--wordless", action="store_true", help="Shortcut for --mode wordless-cover (100%% wordless golden-centered X Article cover)")
     parser.add_argument("--inline-caption", help="Optional subtle 4x Retina editorial caption printed at bottom of --mode inline illustration")
+    parser.add_argument("--diagram-json", help="JSON string or .json file path specifying diagram_spec for standalone --mode diagram")
     parser.add_argument(
         "--article-pack",
         action="store_true",
-        help="Full-Article Unified Visual Suite: parse --md-file sections, lock ONE unified style/palette, and generate cover(s) + section-matched inline illustrations + storyboard + illustrated .md",
+        help="Full-Article Unified Visual Suite: parse --md-file sections, lock ONE unified style/palette, and generate cover(s) + smart hybrid inline visuals (vector diagrams + art) + storyboard + illustrated .md",
     )
     parser.add_argument(
         "--cover-type",
-        choices=["wordless", "titled", "both"],
+        choices=["wordless", "titled", "workflow", "showcase", "both", "all"],
         default="both",
-        help="For --article-pack: generate wordless cover, titled cover, or both (default: both)",
+        help="For --article-pack: wordless, titled, workflow (Anthropic schematic), showcase (Amir gallery wall), both (wordless+titled, default), or all",
     )
-    parser.add_argument("--max-inline", type=int, default=4, help="For --article-pack: maximum number of section inline illustrations (1..8, default 4)")
-    parser.add_argument("--inline-ratio", choices=["16:9", "3:2", "5:2"], default="16:9", help="Aspect ratio for --article-pack inline illustrations (default 16:9)")
-    parser.add_argument("--with-inline-captions", action="store_true", help="For --article-pack: print subtle 4x Retina section insight caption on each inline image")
+    parser.add_argument(
+        "--inline-mode",
+        choices=["hybrid", "diagram", "art"],
+        default="hybrid",
+        help="For --article-pack: hybrid (vector diagrams for mechanism/practical sections + art for narrative sections, default), diagram (all vector diagrams), or art (all 2-element illustrations)",
+    )
+    parser.add_argument("--gallery-dir", type=Path, help="Folder of sample images for --layout showcase-wall (defaults to skill's assets/showcase_examples)")
+    parser.add_argument("--workflow-labels", help="Comma-separated 4 micro-labels for --layout workflow-split (e.g. 'draft.md,stage 1,stage 2,verify')")
+    parser.add_argument("--max-inline", type=int, default=4, help="For --article-pack: maximum number of section inline visuals (1..8, default 4)")
+    parser.add_argument("--inline-ratio", choices=["16:9", "3:2", "5:2"], default="16:9", help="Aspect ratio for --article-pack inline visuals (default 16:9)")
+    parser.add_argument("--with-inline-captions", action="store_true", help="For --article-pack: print subtle 4x Retina section insight caption on each inline art image")
     parser.add_argument("--write-md", type=Path, help="For --article-pack: custom output path for the illustrated Markdown file")
-    parser.add_argument("--replace-images", action="store_true", help="For --article-pack: strip existing standalone Markdown images before inserting unified inline illustrations")
-    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (24 traditions)")
+    parser.add_argument("--replace-images", action="store_true", help="For --article-pack: strip existing standalone Markdown images before inserting unified inline visuals")
+    parser.add_argument("--style", choices=["auto", *sorted(STYLE_PRESETS.keys())], default="auto", help="Art-direction style preset (27 traditions)")
     parser.add_argument("--custom-style", help="Freeform natural-language art style override")
     parser.add_argument("--typo-style", choices=["auto", *TYPO_STYLES], default="auto", help="Minimalist foundry font style override")
-    parser.add_argument("--layout", choices=LAYOUT_MODES, default=None, help="Editorial layout: classic-left (default), editorial-split, or cinematic-right")
+    parser.add_argument("--layout", choices=LAYOUT_MODES, default=None, help="Cover layout: classic-left (default), editorial-split, cinematic-right, workflow-split, or showcase-wall")
     parser.add_argument(
         "--palette",
         "--theme",
@@ -3617,7 +3861,7 @@ def main() -> int:
             "skill_root": str(SKILL_ROOT),
             "version": VERSION,
             "license": "AGPL-3.0-only",
-            "architecture": "Full-Article Editorial Visual Suite v9.0 (24 Minimalist Traditions × 27 Couture Palettes × Titled/Wordless Covers × Section-Parsed Unified Inline Illustrations)",
+            "architecture": "Full-Article Viral Editorial Visual Suite v10.0 (27 Traditions × 27 Couture Palettes × 5 Functional/Editorial Cover Layouts × Smart Hybrid 4x Vector Inline Diagrams)",
             "codex_exe": str(codex_exe) if codex_exe else None,
             "zero_font_deformation": True,
             "profile_path": str(PROFILE_PATH),
@@ -3626,18 +3870,21 @@ def main() -> int:
             "palette_count": len(PALETTES),
             "modes": VISUAL_MODES,
             "layouts": LAYOUT_MODES,
+            "diagram_types": DIAGRAM_TYPES,
             "capabilities": [
-                "24-minimalist-art-traditions (full 24-style auto routing)",
-                "27-couture-palettes (648 preset combinations)",
+                "27-art-traditions (24 minimalist + 3 viral narrative traditions: editorial-sketch, noir-woodcut, monolith-scale)",
+                "27-couture-palettes (729 preset combinations)",
+                "5-cover-layout-modes (classic-left, editorial-split, cinematic-right, workflow-split, showcase-wall)",
+                "4x-retina-vector-bookmark-bait-diagrams (flow-loop, hub-spoke, split-compare, matrix-2x2)",
+                "smart-hybrid-section-routing (--inline-mode hybrid|diagram|art)",
                 "wordless-golden-centered-cover (--wordless / --mode wordless-cover)",
-                "full-article-unified-inline-suite (--article-pack / --mode inline)",
+                "full-article-unified-inline-suite (--article-pack / --mode inline / --mode diagram)",
                 "section-content-semantic-parser-and-storyboard",
                 "pure-2-element-sculptural-abstraction",
                 "ai-chief-editorial-director (semantic hook & bespoke metaphor distiller)",
                 "atomic-cjk-numeral-unit-line-breaker (zero split numbers/units)",
                 "bidirectional-golden-sculptural-scale",
                 "persistent-brand-style-and-pool-lock (--lock-style / --lock-pool)",
-                "3-editorial-layout-modes",
                 "content-aware-vertical-crop",
                 "master-exhibition-lookbook (--contact-sheet)",
                 "pixel-exact-getbbox-baseline",
@@ -3681,7 +3928,17 @@ def main() -> int:
         return 0
 
     effective_mode = "wordless-cover" if args.wordless else args.mode
-    effective_ratio = args.ratio or ("16:9" if effective_mode == "inline" else "5:2")
+    effective_ratio = args.ratio or ("16:9" if effective_mode in ("inline", "diagram") else "5:2")
+
+    parsed_wf_labels: list[str] | None = None
+    if args.workflow_labels:
+        parsed_wf_labels = [x.strip() for x in args.workflow_labels.split(",") if x.strip()]
+
+    parsed_diagram_spec: dict | None = None
+    if args.diagram_json:
+        dj_cand = Path(args.diagram_json).expanduser()
+        raw_dj = dj_cand.read_text(encoding="utf-8-sig") if dj_cand.is_file() else args.diagram_json
+        parsed_diagram_spec = json.loads(raw_dj)
 
     is_md = False
     md_source_path: Path | None = None
@@ -3700,8 +3957,8 @@ def main() -> int:
     if args.article_pack and not tweet_text:
         parser.error("--article-pack requires --md-file <article.md> (or --tweet-file <article.md>).")
 
-    if not args.hook_title and not tweet_text and not args.metaphor:
-        parser.error("Provide --tweet / --tweet-file / --md-file, --hook-title, or --metaphor.")
+    if not args.hook_title and not tweet_text and not args.metaphor and not parsed_diagram_spec:
+        parser.error("Provide --tweet / --tweet-file / --md-file, --hook-title, --metaphor, or --diagram-json.")
 
     active_pool = (locked_prof.get("pool") if (locked_prof and not args.ignore_lock) else None)
     use_single_lock = bool(locked_prof) and not active_pool and not args.ignore_lock and args.variants == 1
@@ -3837,7 +4094,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # -----------------------------------------------------------------------
-    # v9.0 Flagship Path: Full-Article Unified Visual Suite (`--article-pack`)
+    # v10.0 Flagship Path: Full-Article Unified Visual Suite (`--article-pack`)
     # -----------------------------------------------------------------------
     if args.article_pack:
         max_inline = max(1, min(8, args.max_inline))
@@ -3851,6 +4108,7 @@ def main() -> int:
                 style_key=style_key,
                 pal=primary_pal,
                 max_inline=max_inline,
+                inline_mode=args.inline_mode,
             )
         if not art_plan:
             art_plan = fallback_article_visual_plan(
@@ -3859,6 +4117,7 @@ def main() -> int:
                 style_key=style_key,
                 pal=primary_pal,
                 max_inline=max_inline,
+                inline_mode=args.inline_mode,
             )
 
         pack_hook = args.hook_title or art_plan.get("hook_title") or hook_title
@@ -3868,6 +4127,7 @@ def main() -> int:
         pack_hl = args.highlight if args.highlight is not None else (art_plan.get("highlight") or highlight)
         if pack_hl and str(pack_hl) not in pack_hook:
             pack_hl = highlight
+        wf_lbls = parsed_wf_labels or art_plan.get("workflow_labels") or ["draft.md", "stage 1", "stage 2", "verify"]
 
         series_lock_note = (
             f"All images in this suite belong to ONE unified editorial feature in `{style_key}` × `{primary_pal_key}`. "
@@ -3881,12 +4141,13 @@ def main() -> int:
         inline_sp = RATIO_SPECS[args.inline_ratio]
 
         jobs: list[dict] = []
-        if args.cover_type in ("wordless", "both"):
+        if args.cover_type in ("wordless", "both", "all"):
             jobs.append(
                 {
                     "kind": "wordless_cover",
                     "base_name": "00_cover_wordless",
                     "visual_mode": "wordless-cover",
+                    "layout": effective_layout,
                     "targets": [cover_ratio],
                     "metaphor": args.metaphor or str(art_plan.get("wordless_cover_metaphor") or metaphor),
                     "hook_title": pack_hook,
@@ -3896,12 +4157,13 @@ def main() -> int:
                     "safe_zone_check": args.safe_zone_check,
                 }
             )
-        if args.cover_type in ("titled", "both"):
+        if args.cover_type in ("titled", "both", "all"):
             jobs.append(
                 {
                     "kind": "titled_cover",
                     "base_name": "00_cover_titled",
                     "visual_mode": "cover",
+                    "layout": effective_layout,
                     "targets": [cover_ratio],
                     "metaphor": args.metaphor or str(art_plan.get("titled_cover_metaphor") or metaphor),
                     "hook_title": pack_hook,
@@ -3911,24 +4173,60 @@ def main() -> int:
                     "safe_zone_check": args.safe_zone_check,
                 }
             )
+        if args.cover_type in ("workflow", "all"):
+            jobs.append(
+                {
+                    "kind": "workflow_cover",
+                    "base_name": "00_cover_workflow",
+                    "visual_mode": "cover",
+                    "layout": "workflow-split",
+                    "targets": [cover_ratio],
+                    "metaphor": "",
+                    "hook_title": pack_hook,
+                    "sub_hook": pack_sub,
+                    "highlight": pack_hl,
+                    "inline_caption": None,
+                    "safe_zone_check": args.safe_zone_check,
+                }
+            )
+        if args.cover_type in ("showcase", "all") and _collect_gallery_images(args.gallery_dir):
+            jobs.append(
+                {
+                    "kind": "showcase_cover",
+                    "base_name": "00_cover_showcase",
+                    "visual_mode": "cover",
+                    "layout": "showcase-wall",
+                    "targets": [cover_ratio],
+                    "metaphor": "",
+                    "hook_title": pack_hook,
+                    "sub_hook": pack_sub,
+                    "highlight": pack_hl,
+                    "inline_caption": None,
+                    "safe_zone_check": args.safe_zone_check,
+                }
+            )
 
         for idx_in, in_plan in enumerate(art_plan["inline_plans"], start=1):
+            is_diag = (in_plan.get("kind") == "diagram")
             jobs.append(
                 {
                     "kind": "inline",
+                    "inline_kind": "diagram" if is_diag else "art",
                     "order": idx_in,
                     "sec_id": in_plan["sec_id"],
                     "heading": in_plan["heading"],
                     "content_insight": in_plan["content_insight"],
                     "composition_posture": in_plan.get("composition_posture", "centered"),
+                    "diagram_spec": in_plan.get("diagram_spec") if is_diag else None,
                     "base_name": f"{idx_in:02d}_inline_sec{in_plan['sec_id']:02d}",
-                    "visual_mode": "inline",
+                    "visual_mode": "diagram" if is_diag else "inline",
+                    "layout": effective_layout,
                     "targets": [args.inline_ratio],
-                    "metaphor": in_plan["metaphor"],
+                    "metaphor": in_plan.get("metaphor") or metaphor,
                     "hook_title": in_plan["heading"],
                     "sub_hook": in_plan["content_insight"],
                     "highlight": None,
-                    "inline_caption": in_plan["content_insight"] if args.with_inline_captions else None,
+                    "inline_caption": (in_plan["content_insight"] if (args.with_inline_captions and not is_diag) else None),
                     "safe_zone_check": False,
                 }
             )
@@ -3938,6 +4236,7 @@ def main() -> int:
                 json.dumps(
                     {
                         "mode": "article-pack",
+                        "inline_mode": args.inline_mode,
                         "unified_style": style_key,
                         "unified_palette": primary_pal_key,
                         "cover_type": args.cover_type,
@@ -3947,14 +4246,17 @@ def main() -> int:
                         "hook_title": pack_hook,
                         "highlight": pack_hl,
                         "sub_hook": pack_sub,
+                        "workflow_labels": wf_lbls,
                         "total_jobs": len(jobs),
                         "jobs": [
                             {
                                 "base_name": jb["base_name"],
                                 "visual_mode": jb["visual_mode"],
+                                "layout": jb["layout"],
                                 "heading": jb.get("heading"),
                                 "content_insight": jb.get("content_insight"),
                                 "composition_posture": jb.get("composition_posture"),
+                                "diagram_spec": jb.get("diagram_spec"),
                                 "metaphor": jb["metaphor"],
                             }
                             for jb in jobs
@@ -3983,15 +4285,18 @@ def main() -> int:
                         style_ref=args.style_ref,
                         composite_only=None,
                         typo_style=typo_style,
-                        layout=effective_layout,
+                        layout=jb["layout"],
                         visual_mode=jb["visual_mode"],
+                        diagram_spec=jb.get("diagram_spec"),
+                        gallery_dir=args.gallery_dir,
+                        workflow_labels=wf_lbls,
                         series_lock_note=series_lock_note,
                         inline_caption=jb["inline_caption"],
                         eyebrow=eyebrow,
                         hook_title=jb["hook_title"],
                         highlight=jb["highlight"],
                         sub_hook=jb["sub_hook"],
-                        byline=effective_byline if jb["visual_mode"] != "inline" else None,
+                        byline=effective_byline if jb["visual_mode"] not in ("inline", "diagram") else None,
                         targets=jb["targets"],
                         crop_y=args.crop_y,
                         effort=args.effort,
@@ -4006,8 +4311,10 @@ def main() -> int:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 4
 
-        wordless_cov_p = (out_dir / f"00_cover_wordless_{cover_sp['suffix']}.png") if args.cover_type in ("wordless", "both") else None
-        titled_cov_p = (out_dir / f"00_cover_titled_{cover_sp['suffix']}.png") if args.cover_type in ("titled", "both") else None
+        wordless_cov_p = (out_dir / f"00_cover_wordless_{cover_sp['suffix']}.png") if any(j["kind"] == "wordless_cover" for j in jobs) else None
+        titled_cov_p = (out_dir / f"00_cover_titled_{cover_sp['suffix']}.png") if any(j["kind"] == "titled_cover" for j in jobs) else None
+        workflow_cov_p = (out_dir / f"00_cover_workflow_{cover_sp['suffix']}.png") if any(j["kind"] == "workflow_cover" for j in jobs) else None
+        showcase_cov_p = (out_dir / f"00_cover_showcase_{cover_sp['suffix']}.png") if any(j["kind"] == "showcase_cover" for j in jobs) else None
 
         inline_records = []
         for jb in jobs:
@@ -4017,10 +4324,12 @@ def main() -> int:
                     {
                         "order": jb["order"],
                         "sec_id": jb["sec_id"],
+                        "inline_kind": jb["inline_kind"],
                         "heading": jb["heading"],
                         "content_insight": jb["content_insight"],
                         "composition_posture": jb["composition_posture"],
-                        "metaphor": jb["metaphor"],
+                        "diagram_spec": jb.get("diagram_spec"),
+                        "metaphor": jb["metaphor"] if jb["inline_kind"] == "art" else None,
                         "image": str(img_file),
                     }
                 )
@@ -4035,6 +4344,8 @@ def main() -> int:
             pal=primary_pal,
             wordless_cover=wordless_cov_p,
             titled_cover=titled_cov_p,
+            workflow_cover=workflow_cov_p,
+            showcase_cover=showcase_cov_p,
             inline_records=inline_records,
         )
 
@@ -4049,11 +4360,14 @@ def main() -> int:
 
         manifest = {
             "version": VERSION,
+            "inline_mode": args.inline_mode,
             "unified_style": style_key,
             "unified_palette": primary_pal_key,
             "article_h1": parsed_doc["h1_title"],
             "wordless_cover": str(wordless_cov_p) if wordless_cov_p else None,
             "titled_cover": str(titled_cov_p) if titled_cov_p else None,
+            "workflow_cover": str(workflow_cov_p) if workflow_cov_p else None,
+            "showcase_cover": str(showcase_cov_p) if showcase_cov_p else None,
             "storyboard": str(storyboard_path),
             "illustrated_markdown": str(md_out),
             "inline_illustrations": inline_records,
@@ -4139,6 +4453,9 @@ def main() -> int:
                 typo_style=vp["typo"],
                 layout=effective_layout,
                 visual_mode=effective_mode,
+                diagram_spec=parsed_diagram_spec,
+                gallery_dir=args.gallery_dir,
+                workflow_labels=parsed_wf_labels,
                 inline_caption=args.inline_caption,
                 eyebrow=eyebrow,
                 hook_title=hook_title,
@@ -4174,6 +4491,9 @@ def main() -> int:
                         typo_style=vp["typo"],
                         layout=effective_layout,
                         visual_mode=effective_mode,
+                        diagram_spec=parsed_diagram_spec,
+                        gallery_dir=args.gallery_dir,
+                        workflow_labels=parsed_wf_labels,
                         inline_caption=args.inline_caption,
                         eyebrow=eyebrow,
                         hook_title=hook_title,

@@ -1,4 +1,4 @@
-# Hook & 24-Style Pure Sculptural Metaphor Playbook v8.0.1（去油腻真钩子 × 24 大流派 2 元素纯雕塑呼应谱系）
+# Hook & 27-Style Pure Sculptural Metaphor Playbook v10.0.0（去油腻真钩子 × 27 大流派 2 元素纯雕塑与爆款叙事呼应谱系）
 
 > **Golden Rule (`v8.0.1` · 神似而非形似)**: NEVER stuff literal narrative gadgets (mixing consoles, bowls, black UI bars, miniature furniture, extra icons) on top of a minimalist motif! Every cover uses **AT MOST 2 pure sculptural forms** (1 serene structural form + 1 luminous accent spark) suspended in generous archival paper space, paired with ultra-crisp **6–9 CJK chars/line** hooks.
 
@@ -28,3 +28,6 @@
 | `wireframe-axonometric` | `graphite-amber` | 工作流拆解、系统透明化、多步串联 | 6 格钛银轴测透视线框通透串联，内部锁定一颗熔岩橙实心内核 |
 | `frosted-dichroic` | `pearl-persimmon` | 边界划清、迷雾看清、去伪存真 | 一块立式喷砂磨砂玻璃半遮柿红圆球：左柔焦模糊，越界右瞬清 |
 | `letterpress-intaglio` | `oxford-cream` | 深度专栏、经典论述、历史纵深 | 18 世纪牛津铜版平行细线蚀刻天球仪 + 唯一一滴火漆红印 |
+| `editorial-sketch` | `klein-parchment` | 干货框架、AI Skill 指南、概念心智模型 | 暖白速写纸上钢笔淡彩手绘文件夹与折角卡片（支持极短 ASCII 标签） |
+| `noir-woodcut` | `gallery-mono` | 人生复盘、逆袭深思、清醒独白（Dan Koe 风） | 极黑底版上手工白线木刻林间通道背影 + 远端一粒绯红微光 |
+| `monolith-scale` | `linear-space` | 技术宣言、时代宏大拐点、前沿基建（Rauch 风） | 深邃暗夜中拔地而起的微光巨碑门洞与脚下渺小逆光独行剪影 |

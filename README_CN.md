@@ -1,17 +1,17 @@
-# 极简钩子标题图双擎制版室 · X Minimal Visual
+# 极简钩子标题图与长文全篇制版室 · X Minimal Visual
 
-> **X 长文全篇视觉统合制版室（`v9.0` 旗舰大师版 · 24 大流派 × 27 套色盘 × 带字/无字双模封面 × 逐节内容解析全篇统一内页配图）** — 专为 X（Twitter）长文（`5:2` 封面 + `16:9` / `3:2` 正文内页插图）与推文头图打造，一键搞定**4× 真字库零变形带字封面**、**黄金居中无字纯视觉封面（`--wordless`）**，以及**直读整篇 `.md` 逐节语义解析且全篇同色盘统一画风的内页配图套装（`--article-pack`）**。
+> **X 长文全篇爆款视觉与零变形框图制版室（`v10.0` 旗舰大师版 · 27 大流派 × 27 套色盘 × 5 种高转化封面版式 × 同色盘 `4×` 矢量信息框图）** — 基于对 **30 篇英文区万级~17.8万收藏爆款 X 长文**的实证拆解打造，一键搞定**黄金居中无字纯视觉封面（`--wordless`）**、**4× 真字库钩子封面**、**Anthropic 风左字右流程线框封面（`workflow-split`）**、**Amir 风左字右倾斜作品墙封面（`showcase-wall`）**，以及**全篇同色盘零变形的正文信息框图与插画套装（`--article-pack`）**。
 
 <p align="left">
   <a href="./README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-[![Version: 9.0.0](https://img.shields.io/badge/Version-v9.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
+[![Version: 10.0.0](https://img.shields.io/badge/Version-v10.0.0-111215.svg)](https://github.com/rch618/x-minimal-visual/releases/latest)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-1E40AF.svg)](./LICENSE)
-[![Styles & Palettes: 24 × 27](https://img.shields.io/badge/Matrix-24%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v90-旗舰版)
+[![Styles & Palettes: 27 × 27](https://img.shields.io/badge/Matrix-27%20%E5%A4%A7%E6%B5%81%E6%B4%BE%20%C3%97%2027%20%E5%A5%97%E8%89%B2%E7%9B%98-1D4ED8.svg)](#核心特性v100-旗舰版)
 [![Agents: Codex · Antigravity · Claude Code · Cursor](https://img.shields.io/badge/Agents-Codex%20%7C%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-16201D.svg)](#快速安装)
 
-纯 AI 生图写中文字体必变形、笔画必粘连；自己拉几何色块又干巴巴没质感；写长文配内页插图更容易东拼西凑导致整篇画风割裂。**X Minimal Visual（`v9.0`）** 复刻《纽约客》《Monocle》《Kinfolk》与宋画「计白当黑」的真实杂志专题视觉体系，把整篇 X 长文从头图到正文配图一次性统合：
+纯 AI 生图写中文字体必变形、画流程图必成乱码；自己拉几何色块又费时费力；写长文配内页图更容易东拼西凑导致整篇画风割裂。**X Minimal Visual（`v10.0`）** 将《纽约客》《Kinfolk》、宋画「计白当黑」与 X 英文区十万收藏级爆款长文的视觉打法融为一体，把整篇 X 长文从头图到正文信息框图一次性统合：
 
 1. **Stage 1 · 极简艺术插画师**：绘制全幅无缝肌理底纸 + **100% 纯无字极简主视觉**，并在数量、比例、物理状态与唯一焦点色上直接呼应标题矛盾——**简约而绝不简单**；
 2. **Stage 2 · `4×` Retina 真字库排印师**：直接调用本地矢量字库（`Noto Serif SC` + `Bodoni` 或 `Source Han Sans` + `Inter`）做 `6000×2400` 4 倍超采样叠印，内置 `getbbox` 像素级基线对齐、中英原生字偶距（Kerning）与 4% 纸纤维油墨微咬合——**字体 0.000% 变形，电脑端与手机端 `358×143px` 窄屏 `0.00%` 安全区零遮挡**。
@@ -27,11 +27,11 @@ npx skills add rch618/x-minimal-visual
 
 ---
 
-## `v9.0` 重磅升级：无字纯视觉封面 + 整篇长文逐节解析统一画风内页配图
+## `v10.0` 重磅升级：4 类爆款封面范式 + 同色盘 `4×` 矢量高收藏正文框图
 
-X 长文卡片在时间线上本身就会在封面下方展示大号标题，因此除了带字钩子封面外，许多创作者更偏爱**黄金居中构图的无字纯视觉封面（`--wordless`）**，同时希望**长文正文里的每一张内页配图既紧扣当节内容，又和封面保持完全统一的画风与色盘**。只需运行 `--article-pack --md-file 长文.md`，即可自动完成全篇章节语义拆解、全套同色盘封面+内页插图并行生成、分镜总览展板以及自动插好配图的 Markdown 成稿：
+通过对英文区 **30 篇高收藏爆款 X 长文（最高 17.8 万收藏）** 的视觉拆解，我们发现高转化长文不仅 `96.4%` 采用标准 `5:2` 封面（涵盖无字意象、极简雕塑、左字右流程线框、左字右倾斜作品墙四大范式），而且**正文内页配图几乎全是可以让人一眼看清逻辑、顺手截图收藏的清爽信息框图**。现在只需运行 `--article-pack --md-file 长文.md --cover-type all`，即可一键产出全套同色盘封面 + 零变形中文矢量信息框图 + 分镜总览板 + 自动插好配图的 Markdown 成稿：
 
-![v9.0 全篇统一画风封面与章节内容解析内页配图总览](./assets/v9_article_suite_storyboard.jpg)
+![v10.0 全篇统一画风四大封面与同色盘矢量正文框图总览](./assets/v10_viral_suite_storyboard.jpg)
 
 ---
 
@@ -73,11 +73,17 @@ X 长文卡片在时间线上本身就会在封面下方展示大号标题，因
 
 ---
 
-## 核心特性（`v9.0` 旗舰版）
+## 核心特性（`v10.0` 旗舰版）
 
-- **全篇统一视觉套装 & 黄金居中无字封面（`v9.0` · `--article-pack` / `--wordless` / `--mode inline`）**：
-  - **黄金居中无字纯视觉封面（`--wordless`）**：专为底部自带原生大标题的 X 长文卡片设计，主视觉稳立黄金居中安全区（`x: 32%–71%`），`100%` 避开左下角 `X 文章` 胶囊徽标与四周裁切出血线。
-  - **逐节内容解析 + 全篇统一画风内页配图（`--article-pack`）**：自动读取 `.md` 长文全部章节，全篇锁定**唯一统一流派与色盘锚点**，逐节提炼该段核心论点/转折并分配互不重复的构图姿态（对立转换、阶梯递进、微距定焦、门洞破界），并行生成 `16:9` / `3:2` 正文极简插图，同时输出全篇分镜总览板与自动插好配图的 `_illustrated.md`。
+- **智能段落分流 + 同色盘 `4×` 矢量高收藏信息框图引擎（`v10.0` · `scripts/diagram_engine.py`，`--inline-mode hybrid|diagram|art`）**：
+  - 遇到讲原理、步骤、架构、对比的干货章节，自动在 1 秒内用本地真字库矢量渲染**中文字 100% 零变形的正文信息框图**（支持 `flow-loop` 闭环步骤流程图、`hub-spoke` 多输入汇聚架构图、`split-compare` 改前改后对比卡、`matrix-2x2` 四象限策略矩阵），且与封面共享完全相同的纸纹底色、建筑制图暗格线与唯一点睛色！
+  - 遇到故事感悟段落则自动切换为 2 元素纯无字意象插画（`art`），末尾免责短声明自动跳过不硬塞废图。
+- **新增两大英文区顶流高转化封面版式（共 `5` 种封面构图，`0.00%` 双端徽标零遮挡）**：
+  - **`--layout workflow-split`（Anthropic 2.5万收藏同款）**：左 `4×` 真字库大标题 + 右侧建筑网格线、游标卡尺刻度、虚线贝塞尔分支节点与橙光验证菱形，2 秒纯矢量直出；
+  - **`--layout showcase-wall`（Amir 1.8万收藏同款）**：左 `4×` 真字库大标题 + 右侧 `-9.5°` 倾斜 3×3 纯无字作品微缩画廊墙（`--gallery-dir`），合集与盘点类长文吸睛神器；
+  - 连同 **`classic-left`**、**`editorial-split`**、**`cinematic-right`** 与 **`--wordless`** 黄金居中无字封面，覆盖全部长文场景。
+- **扩充至 `27` 大东西方极简与爆款叙事流派 × `27` 套高定色盘（`729` 种组合）**：
+  - 在原有 24 大博物馆极简流派基础上，新增三大英文区爆款叙事画风：**`editorial-sketch`（Greg Isenberg 10万收藏钢笔淡彩概念手绘）**、**`noir-woodcut`（Dan Koe 高反差黑白木刻叙事版画）**、**`monolith-scale`（Guillermo Rauch 暗夜巨碑与逆光独行者尺度反差）**。
 - **2 元素纯雕塑抽象铁律（`v8.0.1` · 神似而非形似）**：在 Stage 1 画师指令与 AI 主编提炼层双重硬约束——每张主视觉**最多只允许 2 个纯净雕塑/材质元素**（1 个克制结构主体 + 1 个唯一焦点色高光），严禁在极简画面里堆砌写实道具（控台、杯碗、黑横条、多余摆件等），确保每一篇真实长文封面都具备与 24 大样板模板同等的高级留白与超大号排版张力。
 - **AI 主编级语义抽标题 & 原子级中文断行引擎（`v8.0`）**：直读 `.md` 长文或推文时，自动进行深度语义提炼，输出对仗利落的双行短钩子（每行 6–9 字）、平实完整副标与「一物一光一动作反差」专属物理隐喻；内置「数字+量词原子锁」（绝不把 `3 分钟`、`2000 人`、`4000 多万` 劈成两行）与双向黄金视觉体量校准。
 - **单风格锁定 + 2~3 套专属栏目画风池锁定（`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`）**：既可锁定唯一固定风格，也可把最中意的 2–3 套同色温画风锁定为「个人专属栏目池」（写入 `~/.x-minimal-visual/profile.json`）；此后新帖自动在你的专属画风池内按题材智能匹配，传 `--variants 3` 则直接并行出齐你锁定的 3 套专属风格供三选一。
@@ -137,14 +143,16 @@ python scripts/generate.py \
   --sub-hook "所有命运馈赠的安逸，都在暗中标好了重量" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_paradox
 
-# 3. 整篇 .md 长文一键成套出图（v9.0）：同时出无字封面 + 带字封面 + 4 张逐节内容解析同画风内页配图 + 分镜总览板 + 插好图的 .md
+# 3. 整篇 .md 长文一键成套出图（v10.0）：四大范式封面 + 智能分流同色盘矢量正文框图 + 分镜总览板 + 插好图的 .md
 python scripts/generate.py \
-  --article-pack --md-file ./my_article.md --max-inline 4 --cover-type both \
+  --article-pack --md-file ./my_article.md --cover-type all --inline-mode hybrid --max-inline 4 \
   --safe-zone-check --out-dir ./article_visual_pack
 
-# 4. 单独生成黄金居中「无字纯视觉封面」(--wordless) 或单张「正文内页插图」(--mode inline)
+# 4. 2 秒直出左字右流程图封面 (workflow-split)、作品墙封面 (showcase-wall)、无字封面 (--wordless) 或单张正文矢量框图 (--mode diagram)
+python scripts/generate.py --layout workflow-split --workflow-labels "draft.md,AI 底图,真字库,零变形" --hook-title "27 种极简画风，\n中文字零变形" --highlight "零变形" --out-dir ./output --name cover_workflow
+python scripts/generate.py --layout showcase-wall --gallery-dir ./assets/showcase_examples --hook-title "27 种极简画风，\n中文字零变形" --highlight "零变形" --out-dir ./output --name cover_showcase
 python scripts/generate.py --wordless --md-file ./my_article.md --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_wordless
-python scripts/generate.py --mode inline --tweet "这一节要讲的核心内容..." --ratio 16:9 --out-dir ./output --name sec01_inline
+python scripts/generate.py --mode diagram --tweet "这一节要讲的核心步骤或对比..." --ratio 16:9 --out-dir ./output --name sec01_diagram
 
 # 4. 锁定唯一默认画风，或锁定 2~3 套专属栏目画风池（后续发帖自动保持统一主页视觉锤）
 python scripts/generate.py --lock-style --style architectural-light --palette nordic-petrol --layout classic-left

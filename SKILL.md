@@ -1,27 +1,28 @@
 ---
 name: x-minimal-visual
 description: >-
-  Flagship v9.0 Full-Article Editorial Visual Suite for X (Twitter) Articles
-  (5:2) and Posts (16:9 / 3:2): 24 Minimalist Art Traditions × 27 Couture
-  Palettes × Titled Hook Covers + Wordless Pure Covers (--wordless) +
-  Section-Parsed Unified Inline Illustrations (--article-pack / --mode inline).
-  Combines AI Chief Editorial Director semantic distillation, persistent Brand
+  Flagship v10.0 Full-Article Viral Editorial Visual Suite for X (Twitter)
+  Articles (5:2) and Posts (16:9 / 3:2): 27 Art Traditions × 27 Couture
+  Palettes × 5 Functional/Editorial Cover Layouts (including workflow-split &
+  showcase-wall) + Wordless Pure Covers (--wordless) + Smart Hybrid 4x Retina
+  Vector Bookmark-Bait Inline Diagrams (--article-pack / --mode diagram).
+  Combines AI Chief Editorial Director semantic routing, persistent Brand
   Style / Pool Lock (--lock-style / --lock-pool), Pure 2-Element Sculptural
-  Abstraction, and 4x Retina zero-deformation OpenType foundry typography.
+  Abstraction, and 100% zero-deformation OpenType foundry typography.
 license: AGPL-3.0-only
 metadata:
   author: rch618
   repository: https://github.com/rch618/x-minimal-visual
-  version: "9.0.0"
+  version: "10.0.0"
 ---
 
-# X Minimal Visual v9.0 · X 长文全篇视觉统合制版室
+# X Minimal Visual v10.0 · X 长文全篇爆款视觉与零变形框图制版室
 
-Replicates the real two-stage cover production pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, and Song-Dynasty Oriental minimalism (`计白当黑`) so every X Article (`5:2`) or X Post (`16:9`) header combines **scroll-stopping hook clarity, poetic visual wit, tactile museum craft, and 100.000% zero-deformation foundry typography**.
+Replicates the real two-stage editorial pipeline of *The New Yorker*, *Monocle*, *Kinfolk*, Song-Dynasty Oriental minimalism (`计白当黑`), and top 100K-bookmark X Articles (`@gregisenberg`, `@trq212` / Anthropic, `@AmirMushich`, `@thedankoe`, `@rauchg`) so every X Article (`5:2`) or X Post (`16:9`) combines **scroll-stopping hook clarity, bookmark-bait vector inline diagrams, tactile museum craft, and 100.000% zero-deformation foundry typography**.
 
 ---
 
-## 1. Twenty-Four Minimalist Art Traditions × Twenty-Seven Couture Palettes (`648` Preset Combinations)
+## 1. Twenty-Seven Art Traditions × Twenty-Seven Couture Palettes (`729` Preset Combinations)
 
 ### A. Oriental Zen, Mineral Fresco, Woodblock & Tactile Craft
 1. **`oriental-zen-ink` (`xuan-rice-paper`)**: Handmade Xuan rice paper negative space, one dry-brush sumi ink `feibai` arc, and one tiny vermilion cinnabar drop.
@@ -53,18 +54,26 @@ Replicates the real two-stage cover production pipeline of *The New Yorker*, *Mo
 23. **`parisian-luxury` (`bordeaux-gold`)**: Deep reserve Bordeaux matte board, rose-quartz translucent discs/scales, and Champagne-Gold sphere.
 24. **`tech-futurist` (`linear-space` / `zurich-cobalt`)**: Smoked twilight-indigo optical glass prism refracting chaotic threads into one pure ice-cyan beam.
 
+### D. Viral English X-Article Narrative Traditions (`v10.0`)
+25. **`editorial-sketch` (`klein-parchment` / `kinfolk-oat`)**: Greg Isenberg × *The New Yorker* hand-drawn architectural fountain-pen & translucent watercolor conceptual sketch on warm sketchbook paper (uniquely permits 1–4 short ASCII folder/tab labels when requested; CJK remains 100% foundry-only).
+26. **`noir-woodcut` (`gallery-mono`)**: Dan Koe × Frans Masereel stark high-contrast monochrome pen-and-ink woodcut engraving with contemplative human-scale presence and one optional Leica-crimson vanishing point.
+27. **`monolith-scale` (`linear-space` / `eclipse-obsidian`)**: Guillermo Rauch (`@rauchg`) atmospheric monumental scale — one towering luminous monolith portal contrasted against one tiny backlit solitary human silhouette.
+
 ---
 
-## 2. Three Visual Modes (`--mode` / `--wordless` / `--article-pack`) & Three Editorial Layouts
+## 2. Four Visual Modes (`--mode` / `--wordless` / `--article-pack`) & Five Cover Layouts
 
-- **Three Cohesive Editorial Visual Modes (`v9.0`)**:
-  1. **Titled Hook Cover (`--mode cover`, default)**: Two-stage hybrid cover (`5:2` `1500×600` or `16:9` `1600×900`) across `classic-left`, `editorial-split`, or `cinematic-right` (`0.00%` X badge & viewport bleed).
+- **Four Cohesive Editorial Visual Modes (`v10.0`)**:
+  1. **Titled Hook Cover (`--mode cover`, default)**: Two-stage hybrid or pure-vector functional cover (`5:2` `1500×600` or `16:9` `1600×900`) across all 5 safe-zone-verified layouts (`0.00%` X badge & viewport bleed).
   2. **Wordless Pure Cover (`--wordless` / `--mode wordless-cover`)**: Golden-centered (`x: 32%–71%`) **100% wordless** `5:2` / `16:9` cover built specifically for X Article cards (where X natively renders the bold H1 title right below the cover image!), keeping the bottom-left `X 文章` badge zone (`x: 0%–28%, y: 68%–100%`) `100.00%` clear.
-  3. **Full-Article Unified Inline Suite (`--article-pack` / `--mode inline`)**: Parses every `##` section (or narrative act) of a `--md-file`, locks **ONE unified `(style, palette)` visual anchor** across the entire article, analyzes each section's concrete insight (`distill_article_visual_plan`), and generates posture-varied Pure 2-Element inline illustrations (`16:9` `1600×900` default, or `3:2` / `5:2`) in parallel — exporting `00_article_visual_storyboard.png`, `<stem>_illustrated.md`, and `visual_manifest.json`!
-- **Three Safe-Zone-Verified Cover Layouts (`--layout`)**:
+  3. **4× Retina Vector Bookmark-Bait Inline Diagrams (`--mode diagram` / `--inline-mode hybrid|diagram`)**: Renders **100% zero-deformation CJK/Latin vector diagrams** (`flow-loop`, `hub-spoke`, `split-compare`, `matrix-2x2`) in ~1 second on the exact same tactile paper/obsidian ground, subtle drafting grid, and jewel-spark highlight as your cover!
+  4. **Full-Article Smart Hybrid Suite (`--article-pack`)**: Parses every `##` section of a `--md-file`, locks **ONE unified `(style, palette)` visual anchor**, and intelligently routes practical/mechanism/workflow/comparison sections to **4× Vector Bookmark-Bait Diagrams** (`diagram`), narrative/emotional sections to **Pure 2-Element Art** (`art`), and skips trivial closing disclaimers — exporting covers (`--cover-type both|all|wordless|titled|workflow|showcase`), `00_article_visual_storyboard.png`, `<stem>_illustrated.md`, and `visual_manifest.json`!
+- **Five Safe-Zone-Verified Cover Layouts (`--layout`)**:
   - `classic-left` *(default)*: Enlarged `4×` Retina typography at `x: 16.8%–52.2%`, bespoke artwork at `x: 54%–81%`;
   - `editorial-split`: Adds a `0.5pt` Kunsthalle vertical hairline divider (`x: 51.8%`) with cross-ticks and spark node;
-  - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`.
+  - `cinematic-right`: Reverse counter-balance — frames artwork compactly in `x: 29.5%–47.5%` (strictly clear of the bottom-left `x: 0%–28%, y: 68%–100%` `X 文章` badge!) and places commanding typography on `x: 53.0%–83.6%`;
+  - `workflow-split` *(`v10.0` · Anthropic 25.7K-bookmark style)*: Pure-vector instant cover — Left `4×` Retina hook headline + Right architectural drafting grid, caliper ticks, dashed Bézier schematic nodes (`--workflow-labels`), floating skeleton card, and glowing spark diamond;
+  - `showcase-wall` *(`v10.0` · Amir 18.2K-bookmark style)*: Pure-vector instant cover — Left `4×` Retina hook headline + Right `-9.5°` tilted 3×3 rounded masonry gallery wall of real pure artwork miniatures (`--gallery-dir`).
 - **Mandatory Pure 2-Element Sculptural Abstraction ("神似而非形似")**: Match the breathtaking museum restraint of the 24 style showcase templates! NEVER stuff literal narrative props (mixing consoles, coffee bowls, stacked black UI bars, miniature furniture, extra spheres, gadgets, or book spines) on top of a minimalist sculptural motif. Every artwork must use **AT MOST TWO pure sculptural forms** (1 calm structural form + 1 luminous/tactile accent spark) suspended in generous empty space, evoking the headline's tension through **pure geometry, light, and material**—never literal illustration. Always keep hook lines ultra-crisp (**6–9 CJK chars/line**) so typography locks at commanding `72–79px` scale.
 - **Persistent Brand Style Lock (`--lock-style` / `--lock-pool` / `--show-default` / `--unlock-style`)**:
   - Top X creators maintain **one signature style OR a cohesive 2–3 column visual trio** across their timeline rather than switching across 24 unrelated styles randomly.
@@ -90,18 +99,18 @@ python scripts/generate.py \
   --sub-hook "杀不死你的裂缝，是光进来的地方" \
   --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_kintsugi
 
-# 3. Full-Article Unified Visual Suite (v9.0): wordless cover + titled cover + 4 section-parsed inline illustrations + storyboard + illustrated .md
+# 3. Full-Article Viral Visual Suite (v10.0): all 4 cover paradigms (wordless + titled + workflow + showcase) + smart hybrid 4x vector inline diagrams + storyboard + illustrated .md
 python scripts/generate.py \
-  --article-pack --md-file ./article_draft.md --max-inline 4 --cover-type both \
+  --article-pack --md-file ./article_draft.md --cover-type all --inline-mode hybrid --max-inline 4 \
   --safe-zone-check --out-dir ./article_visual_pack
 
-# 4. Standalone 100% Wordless Golden-Centered X Article Cover (ideal when X's card title below is enough)
-python scripts/generate.py \
-  --wordless --md-file ./article_draft.md --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_wordless
+# 4. Instant 2-second Anthropic Workflow Cover (--layout workflow-split) or Amir Gallery Wall Cover (--layout showcase-wall)
+python scripts/generate.py --layout workflow-split --workflow-labels "draft.md,AI 底图,真字库,零变形" --hook-title "27 种极简画风，\n中文字零变形" --highlight "零变形" --out-dir ./output --name cover_workflow
+python scripts/generate.py --layout showcase-wall --gallery-dir ./assets/showcase_examples --hook-title "27 种极简画风，\n中文字零变形" --highlight "零变形" --out-dir ./output --name cover_showcase
 
-# 5. Standalone Section Inline Illustration (16:9 centered, unified with your locked brand style)
-python scripts/generate.py \
-  --mode inline --tweet "把出图拆成两步：AI 只管画无字底图，电脑本地真字体负责印字。" --ratio 16:9 --out-dir ./output --name sec01_inline
+# 5. Standalone 100% Wordless Golden-Centered X Article Cover (--wordless) or 4x Vector Inline Diagram (--mode diagram)
+python scripts/generate.py --wordless --md-file ./article_draft.md --ratio 5:2 --safe-zone-check --out-dir ./output --name cover_wordless
+python scripts/generate.py --mode diagram --tweet "把出图拆成两步：AI 只管画无字底图，电脑本地真字体负责印字。" --ratio 16:9 --out-dir ./output --name sec01_diagram
 
 # 6. Instant 1-second typography re-compositing on an existing wordless art master
 python scripts/generate.py \
@@ -118,4 +127,4 @@ python scripts/generate.py --show-default   # Inspect current lock (use --unlock
 python scripts/generate.py --contact-sheet ./output --out-dir ./output --name master_lookbook
 ```
 
-See [references/visual-dna.md](./references/visual-dna.md) for layout & safe-zone specifications and [references/hook-playbook.md](./references/hook-playbook.md) for the 24-style metaphor matrix.
+See [references/visual-dna.md](./references/visual-dna.md) for layout & safe-zone specifications and [references/hook-playbook.md](./references/hook-playbook.md) for the 27-style metaphor matrix.
